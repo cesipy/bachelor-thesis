@@ -122,3 +122,7 @@ $H(X)=- \sum_{x\in X}p(x)logp(x)$
 => maximize the mutual information $I(X;Y) = D_{KL}(P(X,Y) || P(X)P(Y))$
 
 ![](markdown_res/2025-05-15-16-53-17.png)
+
+
+## Lecture 3 - alignment
+ 
