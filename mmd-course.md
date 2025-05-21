@@ -125,4 +125,20 @@ $H(X)=- \sum_{x\in X}p(x)logp(x)$
 
 
 ## Lecture 3 - alignment
- 
+identifying cross-modal correspondences and identities between different modalities. Either explicit alignment, or representation + implicit alignment
+
+more easily done in implicit alignment. The goal is to have a representation of the same structure in diferent modalities. This leads to implicit alignment
+
+![](markdown_res/2025-05-21-11-17-41.png)
+
+This is easily done with *early fusion*:
+- concatenate raw data points from different modalities and input to self attention transformer. Transformer will hopefully extract the shared structure. 
+- self-attention does nothing different than comparing each raw data feature to all the others. But this is computationally expensive. 
+
+=> pair-wise cross-attention
+
+![](markdown_res/2025-05-21-11-24-16.png)
+
+Also graph theory and graphical representations are possible to lead to implicit alignment. This is also really expensive as you have to design the network on the graph; this is changing all the time => no static network. 
+
+
