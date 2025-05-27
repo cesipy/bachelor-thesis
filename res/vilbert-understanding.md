@@ -113,3 +113,37 @@ both use the cross entropy loss and the combined loss is a sum of both tasks. bo
 
 
 
+## current trends - 2022 survey
+tasks for Vision + language transformers: 
+- visual question answering: fragen zu bildern. 
+    - trainings-datenset: $(I, Q, A)$, prediction $\hat y: \mathbb I \times \mathbb Q \rightarrow \mathbb A$
+    - funktion $f$ erlernt um fürs trainingsset zu generalisieren$
+
+- image-caption generation
+    - prediction für $c_i \in (I, C)$“
+
+- visual commonsense reasoning: reasoning von visual input
+- Natural Language for Visual Reasoning: VCR mit nur binären output (wahr/falsch)
+
+- visual generation: wie diffusion modelle, basierend auf textinput sollen neue daten generiert werden
+
+- visual captioning: same as above, but for video and audio
+
+*visual question answering and visual capturing* sind stand 2022 die größten forschungsgebiete für dieses thema. 
+
+
+
+### more recent trends
+
+https://huggingface.co/blog/gigant/vlm-design
+
+no faster r-cnns anymore, transformer and ViT
+
+
+CLIP: contrastive image pretraining: uses InfoNCE loss to encourage embeddings of two modalities be close to each other. 
+- is weakly-supervised: needs images + captions, good and bad example to learn from
+![](../markdown_res/2025-05-21-17-31-55.png)
+
+
+### q
+
