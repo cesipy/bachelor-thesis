@@ -1,0 +1,226 @@
+%% Begin slides template file
+\documentclass[11pt,t,usepdftitle=false,aspectratio=169]{beamer}
+
+\usetheme[nototalframenumber,foot,logo]{uibk}
+
+
+\setbeamercolor{verbcolor}{fg=uibkorange}
+
+
+%% information for the title page ('short title' is the pdf-title that is shown in viewer's titlebar)
+\title[Your Short Title Here]{Probing Layer-wise Alignment Depth in Multimodal Transformers}
+\subtitle{Initial Presentation}
+% \URL{www.uibk.ac.at/statistics}
+
+\author[Cedric Immanuel Sillaber]{Cedric Immanuel Sillaber}
+%('short author' is the pdf-metadata Author)
+%% If multiple authors are required and the font size is too large you
+%% can overrule the font size of author and url by calling:
+\setbeamerfont{author}{size*={10pt}{10pt},series=\mdseries}
+%\setbeamerfont{url}{size*={10pt}{10pt},series=\mdseries}
+%\URL{}
+%\subtitle{}
+
+
+\date{\today}
+
+\headerimage{4}
+
+\begin{document}
+
+\maketitle
+
+%% this just generates PDF bookmarks
+% \subsection{Overview}
+% \begin{frame}
+% \frametitle{Overview}
+
+%   \textbf{Content:} Aligned with the header above and the text from the university logo in the footer.
+
+%   \bigskip
+
+%   \textbf{Subsequently:} A tour of the most important functionality in the beamer theme.
+
+% \end{frame}
+
+
+
+\subsection{Introduction}
+
+\begin{frame}
+   \frametitle{What are Transformers?}
+   \begin{itemize}
+      \item Neural Network architecture specialised for sequential input
+      \item \textit{transforms} input sequence to another sequence that is more useful for the task at hand
+      \item started revolution in NLP (GPTs, BERT, ...)
+      \item \textbf{self-attention} to compute importance of features in input
+   \end{itemize}
+   \begin{center}
+      \includegraphics[width=0.18\textwidth]{res/standard_decoder_block.png}
+      % \includegraphics[width=0.2\textwidth]{res/transformer-architecture.png}
+   \end{center}
+
+\end{frame}
+
+\begin{frame}
+   \frametitle{What is self-attention?}
+
+   Calculates importance for each word in the input sequence in relation to all other words. 
+    \begin{center}
+      \includegraphics[width=0.6\textwidth]{res/schematic-overview-attention.png}
+   \end{center}
+   \begin{block}{Attention}
+      $att[x_i, x_c] = softmax(x_i^T x_c) = \frac{\exp(x_i^T \cdot x_c)}{\sum_{j} \exp(x_j^T x_c)}$
+   \end{block}
+   This is the core idea of transformers
+
+\end{frame}
+
+\begin{frame}
+   \frametitle{Multimodal Transformers}
+   Works with several modalities
+   \begin{itemize}
+      \item Modality: way in which something is experienced or recorded. 
+      \item human perception is multimodal: we see and hear things, our brain abstracts and combines the sensations
+      \item example: petting a cat: sensory data from fur, hear purring, smell of cat food, etc.
+   \end{itemize}
+\end{frame}
+
+\begin{frame}
+   \frametitle{Challenge: Alignment}
+   Transformer learns to fuse/align modalities
+   \begin{center}
+      \includegraphics[width=0.9\textwidth]{./res/modalities2.png}
+   \end{center}
+
+   \textbf{Challenge:} Where does alignment happen?
+   \begin{itemize}
+      \item Multimodal transformers use co-attention for cross-modal fusion
+      \item But which layers are most important for this alignment?
+      \item Current models may be using more computational resources than needed
+   \end{itemize}
+   
+
+\end{frame}
+
+
+
+\begin{frame}
+   \frametitle{ViLBERT architecture}
+   \begin{itemize}
+      \item two streams: one for each Modality (vision and text)
+      \item each stream encoded separately with transformer layers
+      \item co-attention transformer blocks share information between streams
+   \end{itemize}
+   \begin{center}
+      \includegraphics[width=1\textwidth]{./res/multimodal-coattention.png}
+   \end{center}
+
+   Abstracting from both modalities = Alignment
+\end{frame}
+
+\begin{frame}
+   \frametitle{Coattention Layer}
+   \begin{itemize}
+      \item Queries and Keys are exchanged from other modality
+      \item \textit{6 Co-TRM blocks} used in original ViLBERT architecture
+      \item Each Co-TRM enables cross-modal information flow
+   \end{itemize}
+   \begin{center}
+      \includegraphics[width=0.5\textwidth]{res/coattention-transformer-layer.png}
+   \end{center}
+\end{frame}
+
+\begin{frame}
+   \frametitle{Research Question}
+   % Where is alignment between modalities happening?
+   At what depth is cross-modal alignment most effective?
+
+   \bigskip
+   \textbf{Specific Investigations:}
+   \begin{itemize}
+      \item which layers are critical for performance?
+      \item effect of layer depth for different downstream tasks?
+      \item asymmetries between vision and text alignment?
+   \end{itemize}
+
+   \bigskip
+   $\Rightarrow$ \textbf{Systematic coattention depth analysis through layer manipulation}
+\end{frame}
+
+\begin{frame}
+\frametitle{Swapping Coattentions}
+%how to do the swapping. 
+\textbf{Remove/swap/insert coattention layers systematically}
+\begin{itemize}
+   \item swap coattention layers with normal layers
+   \item retraining the model with different configurations of coattention layers
+   \item compare the performance with the original model
+   \item identify which layers are truly critical for alignment
+   % \item achieving same (or even higher) performance with fewer coattention layers
+\end{itemize}
+
+\begin{center}
+   \includegraphics[
+      width=0.8\textwidth
+   ]{res/multimodal-coattention.png}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Methodology}
+\textbf{Experimental Setup:}
+\begin{itemize}
+   \item \textbf{Model:} ViLBERT-Base (12 layers per stream: 6 Co-TRM + 6 TRM layers)
+   \item \textbf{Downstream Tasks:} Visual Question Answering (VQA) and Natural Language Visual Reasoning (NLVR2)
+\end{itemize}
+
+% \begin{center}
+%    \includegraphics[width=0.4\textwidth]{res/vqa.png}
+% \end{center}
+
+\textbf{Systematic Analysis:}
+\begin{itemize}
+   \item Compare performance against ViLBERT baselines (VQA: ~70.9\%, NLVR2: ~72.3\% val)
+   \item Analyze computational savings vs. performance trade-offs
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Proposed Timeline}
+\begin{center}
+\small
+\begin{tabular}{|l|c|c|c|c|c|c|c|}
+\hline
+\textbf{Task} & \textbf{Jun} & \textbf{Jul} & \textbf{Aug} & \textbf{Sep} & \textbf{Oct} & \textbf{Nov} & \textbf{Dec} \\
+\hline
+Literature Review & \cellcolor{blue!30}X & \cellcolor{blue!30}X & & & & & \\
+\hline
+Implementation & & \cellcolor{green!30}X & \cellcolor{green!30}X & & & & \\
+\hline
+Experiments & & & \cellcolor{red!30}X & \cellcolor{red!30}X & \cellcolor{red!30}X & & \\
+\hline
+Analysis & & & & & \cellcolor{yellow!30}X & \cellcolor{yellow!30}X & \\
+\hline
+Writing & & & & & & \cellcolor{purple!30}X & \cellcolor{purple!30}X \\
+\hline
+\end{tabular}
+\end{center}
+\bigskip
+\textbf{Key Milestones:}
+\begin{itemize}
+    \item End of July: Framework ready
+    \item End of September: Baseline results
+    \item End of November: Experiments complete
+    \item December: Thesis submission
+\end{itemize}
+\end{frame}
+
+\title{Thank you for your attention!}
+\subtitle{}
+\section{Thanks}
+
+
+
+\end{document}

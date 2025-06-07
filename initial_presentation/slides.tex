@@ -51,13 +51,13 @@
    \frametitle{What are Transformers?}
    \begin{itemize}
       \item Neural Network architecture specialised for sequential input
-      \item started the new technology revolution in NLP (GPTs, BERT, ...)
       \item \textit{transforms} input sequence to another sequence that is more useful for the task at hand
+      \item started revolution in NLP (GPTs, BERT, ...)
       \item \textbf{self-attention} to compute importance of features in input
    \end{itemize}
    \begin{center}
-
-      \includegraphics[width=0.2\textwidth]{res/transformer-architecture.png}
+      \includegraphics[width=0.18\textwidth]{res/standard_decoder_block.png}
+      % \includegraphics[width=0.2\textwidth]{res/transformer-architecture.png}
    \end{center}
 
 \end{frame}
@@ -151,13 +151,20 @@
 \begin{frame}
 \frametitle{Swapping Coattentions}
 %how to do the swapping. 
-\textbf{Remove/swap coattention layers systematically}
+\textbf{Remove/swap/insert coattention layers systematically}
 \begin{itemize}
    \item swap coattention layers with normal layers
    \item retraining the model with different configurations of coattention layers
    \item compare the performance with the original model
-   \item achieving same (or even higher) performance with fewer coattention layers
+   \item identify which layers are truly critical for alignment
+   % \item achieving same (or even higher) performance with fewer coattention layers
 \end{itemize}
+
+\begin{center}
+   \includegraphics[
+      width=0.8\textwidth
+   ]{res/multimodal-coattention.png}
+\end{center}
 \end{frame}
 
 \begin{frame}
@@ -165,12 +172,15 @@
 \textbf{Experimental Setup:}
 \begin{itemize}
    \item \textbf{Model:} ViLBERT-Base (12 layers per stream: 6 Co-TRM + 6 TRM layers)
-   \item \textbf{Datasets:} VQA v2.0 (~1.1M questions), NLVR2 (~107K examples)
-   \item \textbf{Metrics:} Accuracy, attention visualization, computational efficiency
+   \item \textbf{Downstream Tasks:} Visual Question Answering (VQA) and Natural Language Visual Reasoning (NLVR2)
 \end{itemize}
+
+% \begin{center}
+%    \includegraphics[width=0.4\textwidth]{res/vqa.png}
+% \end{center}
+
 \textbf{Systematic Analysis:}
 \begin{itemize}
-   \item Test coattention removal at different depths (early: 1-2, middle: 3-4, late: 5-6)
    \item Compare performance against ViLBERT baselines (VQA: ~70.9\%, NLVR2: ~72.3\% val)
    \item Analyze computational savings vs. performance trade-offs
 \end{itemize}
