@@ -6,6 +6,8 @@
 
 \setbeamercolor{verbcolor}{fg=uibkorange}
 
+% \bibliographystyle{plain}
+
 
 %% information for the title page ('short title' is the pdf-title that is shown in viewer's titlebar)
 \title[Your Short Title Here]{Probing Layer-wise Alignment Depth in Multimodal Transformers}
@@ -33,157 +35,217 @@
 \subsection{Introduction}
 
 \begin{frame}
-\frametitle{Overview}
+   \frametitle{Overview}
+   
+   \textbf{The Challenge:} Models that combine images and text are "black boxes" 
+   \begin{itemize}
+      \item ViLBERT and similar models use coattention at \textbf{all layers}
+      \item But which layers are actually critical for cross-modal alignment?
+      \item Current approach: place attention everywhere and hope for the best
+   \end{itemize}
+   
+   \textbf{Goal:} Understand where alignment really happens to build better, more efficient models
+   
+   \begin{center}
+      \includegraphics[width=0.3\textwidth]{res/woman_reading_newspaper.png}
+      % \includegraphics[
+         %    width=0.5\textwidth
+         % ]{res/vqa.png}
+      \end{center}
+   \end{frame}
+   
+   
+   \begin{frame}
+      \frametitle{Multimodality: Combining Different Data Types}
+      
+      \begin{block}{Multimodality in AI}
+         Different ways of representing the same information: text, images, audio, etc.
+      \end{block}
+      
+      \textbf{Why this matters for AI:}
+      \begin{itemize}
+         \item Humans naturally combine senses - we see an apple AND read "apple" 
+         \item AI models struggle: text is sequential, images are spatial grids
+         \item Current solution: throw attention mechanisms at everything
+      \end{itemize}
+      
+      \textbf{The Problem:}
+      \begin{itemize}
+         \item Models use cross-modal connections at \textbf{every layer}
+         \item But do we need all these connections?
+         \item No one knows which layers actually matter for alignment
+      \end{itemize}
+      
+   \end{frame}
+   
+   \begin{frame}
+      \frametitle{Multimodal Alignment}
+      \begin{center}
+         \includegraphics[width=0.4\textwidth]{./res/visual_language_alignment.png}
+      \end{center}
+      \textbf{Current Approach:} Deep learning models somehow learn to fuse modalities
+      \begin{itemize}
+         \item Models find shared representations between text and images
+         \item But we don't understand HOW or WHERE this happens in the network
+      \end{itemize}
+   \end{frame}
+   
+   \begin{frame}
+      \frametitle{Multimodal Alignment 2}
+      \textbf{Standard Pipeline:} Encode separately, then fuse everything
+      \begin{itemize}
+         \item Each modality gets its own encoder (CNN for images, BERT for text)
+         \item "Fusion" step combines all information at once
+         \item Works for tasks like visual question answering (VQA)
+      \end{itemize}
+      \begin{center}
+         \includegraphics[width=0.6\textwidth]{res/fusion.png}
+      \end{center}
+   \end{frame}
+   
+   \begin{frame}
+      \frametitle{What are Transformers?}
+      \begin{itemize}
+         \item Neural Network architecture specialised for sequential input
+         \item \textit{Transforms} input sequence to another sequence that is more useful for the task at hand
+         \item Started revolution in NLP (GPTs, BERT, ...)
+         \item \textbf{Self-attention} to compute importance of features in input
+         \item Learn to align information across different modalities
+      \end{itemize}
+      \begin{center}
+         \includegraphics[width=0.18\textwidth]{res/standard_decoder_block.png}
+         % \includegraphics[width=0.2\textwidth]{res/transformer-architecture.png}
+      \end{center}
+      
+   \end{frame}
+   
 
-\textbf{Motivation:} LLMs with vision and language capabilities
-\begin{itemize}
-   \item Multimodal Transformers are powerful models that process multiple modalities (e.g., text and images).
-   \item They use self-attention mechanisms to align information across modalities.
-   \item Depth at which this alignment occurs is not well understood.
-\end{itemize}
-
-\begin{center}
-   \includegraphics[width=0.3\textwidth]{res/woman_reading_newspaper.png}
-   % \includegraphics[
-   %    width=0.5\textwidth
-   % ]{res/vqa.png}
-\end{center}
-\end{frame}
-
-\begin{frame}
-\frametitle{Multimodality}
-
-   \begin{block}{What is a modality}
-      Modality: A distinct way of representing or perceiving information.
+      \begin{frame}
+      \frametitle{What is self-attention?}
+   
+      Calculates importance for each word in the input sequence in relation to all other words. 
+       \begin{center}
+         \includegraphics[width=0.6\textwidth]{res/schematic-overview-attention.png}
+      \end{center}
+      \begin{block}{Attention}
+      $att[x_i, x_c] = softmax(x_i^T x_c) = \frac{\exp(x_i^T \cdot x_c)}{\sum_{j} \exp(x_j^T x_c)}$
    \end{block}
-   \begin{itemize}
-      \item Humans are multimodal: senses (hearing, seeing, ...) produce different data, brain abstracts the idea from these modalities
-      \item Multimodal example - Eating an apple:
-         \begin{itemize}
-            \item Visual: Seeing the apple's color and shape
-            \item Touch: Feeling its texture and weight
-            \item Taste: Experiencing its flavor ...
-            \item All combined to perceive "appleness"
-         \end{itemize}
-      \item Modalities have different structures, e.g., text is sequential, images are spatial, even when representing the same information
-      \item \textbf{How to combine them?}
-   \end{itemize}
-\end{frame}
-
-\begin{frame}
-\frametitle{Multimodal Alignment}
-\begin{center}
-   \includegraphics[width=0.4\textwidth]{./res/visual_language_alignment.png}
-\end{center}
-\begin{itemize}
-   \item Alignment: The process of matching information from different modalities to create a unified representation.
-   \item Example: Aligning visual with textual information for downstream tasks.
-   \item Using Deep Learning to learn these alignments.
-\end{itemize}
-\end{frame}
-
-\begin{frame}
-   \frametitle{Multimodal Alignment 2}
-   \textbf{Basic intuition} Encode modalities using transformers, then align them
-   \begin{itemize}
-      \item results in unified representation for downstream tasks like Visual Question Answering (VQA)
-   \end{itemize}
-   \begin{center}
-      \includegraphics[width=0.6\textwidth]{res/fusion.png}
-   \end{center}
-\end{frame}
-
-\begin{frame}
-   \frametitle{What are Transformers?}
-   \begin{itemize}
-      \item Neural Network architecture specialised for sequential input
-      \item \textit{transforms} input sequence to another sequence that is more useful for the task at hand
-      \item started revolution in NLP (GPTs, BERT, ...)
-      \item \textbf{self-attention} to compute importance of features in input
-      \item learn to align information across different modalities
-   \end{itemize}
-   \begin{center}
-      \includegraphics[width=0.18\textwidth]{res/standard_decoder_block.png}
-      % \includegraphics[width=0.2\textwidth]{res/transformer-architecture.png}
-   \end{center}
-
-\end{frame}
-
+      $\Rightarrow$ Can be extended to \textit{multimodal data}. (Co-attention)
+   
+   \end{frame}
+   % \begin{frame}
+   %    \frametitle{Coattention Layer}
+   %    \textbf{How cross-modal information flows:}
+   %    \begin{itemize}
+   %       \item Queries and Keys are exchanged from other modality
+   %       \item \textit{6 Co-TRM blocks} used in original ViLBERT architecture
+   %       \item Each Co-TRM enables cross-modal information flow
+   %    \end{itemize}
+   %    \begin{center}
+   %       \includegraphics[width=0.45\textwidth]{res/coattention-transformer-layer.png}
+   %    \end{center}
+   % \end{frame}
+   
+   
 \begin{frame}
    \frametitle{ViLBERT architecture}
    \begin{itemize}
-      \item two streams: one for each Modality (vision and text)
-      \item each stream encoded separately with transformer layers
-      \item co-attention transformer blocks share information between streams
+      \item Two streams: one for each Modality (vision and text)
+      \item Each stream encoded separately with transformer layers
+      \item Co-attention transformer blocks share information between streams
    \end{itemize}
    \begin{center}
       \includegraphics[width=1\textwidth]{./res/multimodal-coattention.png}
    \end{center}
+   
+   \textbf{Question:} Are all 6 co-attention layers necessary?
 
-   % Abstracting from both modalities = Alignment
 \end{frame}
+   \begin{frame}
+      \frametitle{Research Question}
+      % Where is alignment between modalities happening?
+      At what depth is cross-modal alignment most effective?
+      
+      \bigskip
+      \textbf{Specific Investigations:}
+      \begin{itemize}
+         \item Which layers are critical for performance?
+         \item Effect of layer depth for different downstream tasks?
+         \item Asymmetries between vision and text alignment?
+      \end{itemize}
+      
+      \bigskip
+      $\Rightarrow$ \textbf{Systematic coattention depth analysis through layer manipulation}
+   \end{frame}
+   
 
 \begin{frame}
-   \frametitle{Coattention Layer}
-   \begin{itemize}
-      \item Queries and Keys are exchanged from other modality
-      \item \textit{6 Co-TRM blocks} used in original ViLBERT architecture
-      \item Each Co-TRM enables cross-modal information flow
-   \end{itemize}
-   \begin{center}
-      \includegraphics[width=0.5\textwidth]{res/coattention-transformer-layer.png}
-   \end{center}
-\end{frame}
+\frametitle{Layer Manipulation Experiments}
 
-
-\begin{frame}
-   \frametitle{Research Question}
-   % Where is alignment between modalities happening?
-   At what depth is cross-modal alignment most effective?
-
-   \bigskip
-   \textbf{Specific Investigations:}
-   \begin{itemize}
-      \item which layers are critical for performance?
-      \item effect of layer depth for different downstream tasks?
-      \item asymmetries between vision and text alignment?
-   \end{itemize}
-
-   \bigskip
-   $\Rightarrow$ \textbf{Systematic coattention depth analysis through layer manipulation}
-\end{frame}
-
-
-
-% ...
-
-\begin{frame}
-\frametitle{Wrap-Up}
-
+\textbf{Core Methodology:} Systematically remove/replace coattention layers
 \begin{itemize}
-   \item Alignment of vision and language is crucial for multimodal tasks.
-   \item Transformers learn to align different representations.
-   \item \textbf{Task:} Understand which layers are most important for this alignment.
+   \item Start with initial architecture
+   \item Test different configurations: early layers only, late layers only, etc.
+   \item Measure performance on VQA and NLVR2 tasks
+\end{itemize}
+
+\textbf{Key Experiments:}
+\begin{itemize}
+   \item \textit{Ablation study:} Remove layers one by one
+   \item \textit{Positioning study:} Move coattention to different depths  
+   \item \textit{Minimal configuration:} Find smallest number of layers needed
 \end{itemize}
 \end{frame}
+   
+   
+   % ...
+   
+\begin{frame}
+\frametitle{Summary: Probing Alignment Depth}
 
 
-% \begin{frame}
-%    \frametitle{What is self-attention?}
+\textbf{The Problem:}
+\begin{itemize}
+   \item No understanding of which layers matter for alignment
+\end{itemize}
 
-%    Calculates importance for each word in the input sequence in relation to all other words. 
-%     \begin{center}
-%       \includegraphics[width=0.6\textwidth]{res/schematic-overview-attention.png}
-%    \end{center}
-%    \begin{block}{Attention}
-%    \[att[x_i, x_c] = softmax(x_i^T x_c) = \frac{\exp(x_i^T \cdot x_c)}{\sum_{j} \exp(x_j^T x_c)}\]
-% \end{block}
-%    This is the core idea of transformers
 
-% \end{frame}
+\begin{itemize}
+   \item Systematic layer manipulation experiments on ViLBERT
+   \item Identify critical depths for cross-modal alignment
+\end{itemize}
 
-% \begin{frame}
-%    \frametitle{Multimodal Transformers}
+\textbf{Impact:} Better understanding of alignment
+
+
+\begin{center}
+   \includegraphics[width=\textwidth]{./res/Untitled Diagram.drawio(1).png}
+
+\end{center}
+
+\end{frame}
+   
+
+   
+   % \begin{frame}
+   % \frametitle{Overview}
+   
+   % \textbf{Motivation:} LLMs with vision and language capabilities
+   % \begin{itemize}
+   %    \item Multimodal Transformers are powerful models that process multiple modalities (e.g., text and images).
+   %    \item They use self-attention mechanisms to align information across modalities.
+   %    \item Depth at which this alignment occurs is not well understood.
+   % \end{itemize}
+   
+   % \begin{center}
+   %    \includegraphics[width=0.3\textwidth]{res/woman_reading_newspaper.png}
+   %    % \includegraphics[
+   %    %    width=0.5\textwidth
+   %    % ]{res/vqa.png}
+   % \end{center}
+   % \end{frame}
+   % \begin{frame}
+   %    \frametitle{Multimodal Transformers}
 %    Works with several modalities
 %    \begin{itemize}
 %       \item Modality: way in which something is experienced or recorded. 
@@ -205,12 +267,31 @@
 %       \item But which layers are most important for this alignment?
 %       \item Current models may be using more computational resources than needed
 %    \end{itemize}
-   
+
 
 % \end{frame}
 
 
 
+% \begin{frame}
+% \frametitle{Multimodality}
+
+%    \begin{block}{What is a modality}
+%       Modality: A distinct way of representing or perceiving information.
+%    \end{block}
+%    \begin{itemize}
+%       \item Humans are multimodal: senses (hearing, seeing, ...) produce different data, brain abstracts the idea from these modalities
+%       \item Multimodal example - Eating an apple:
+%          \begin{itemize}
+%             \item Visual: Seeing the apple's color and shape
+%             \item Touch: Feeling its texture and weight
+%             \item Taste: Experiencing its flavor ...
+%             \item All combined to perceive "appleness"
+%          \end{itemize}
+%       \item Modalities have different structures, e.g., text is sequential, images are spatial, even when representing the same information
+%       \item \textbf{How to combine them?}
+%    \end{itemize}
+% \end{frame}
 
 
 
