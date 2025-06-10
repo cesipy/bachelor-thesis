@@ -42,8 +42,8 @@
    \textbf{The Challenge:} Models that combine images and text are "black boxes" 
    \begin{itemize}
       % \item ViLBERT and similar models use coattention at \textbf{all layers}
-      \item But which layers are actually critical for cross-modal alignment?
       \item Current approach: place attention everywhere and hope for the best
+      \item But which layers are actually critical for cross-modal alignment?
    \end{itemize}
 
    
@@ -67,13 +67,20 @@
       \begin{block}{Multimodality}
          Different ways of representing the same information: text, images, audio, etc.
       \end{block}
+
+      \bigskip
       
       \textbf{Why this matters for AI:}
       \begin{itemize}
          \item Humans naturally combine senses - we see, taste and feel apple => "appleness" 
          \item AI models struggle: text is sequential, images are spatial grids
-         \item Current solution: throw attention mechanisms at everything
+         % \item Current solution: throw attention mechanisms at everything
       \end{itemize}
+
+      % \begin{center}
+      % \includegraphics[width=0.2\textwidth]{./res/modality-human.png}\\
+      % \tiny \color{gray} Source: \cite{piazza}
+      % \end{center}
 
       
       
