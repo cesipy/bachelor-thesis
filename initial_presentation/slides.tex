@@ -5,8 +5,9 @@
 
 
 \setbeamercolor{verbcolor}{fg=uibkorange}
+\setbeamertemplate{footline}{}
 
-% \bibliographystyle{plain}
+\bibliographystyle{plain}
 
 
 %% information for the title page ('short title' is the pdf-title that is shown in viewer's titlebar)
@@ -14,7 +15,9 @@
 \subtitle{Initial Presentation}
 % \URL{www.uibk.ac.at/statistics}
 
-\author[Cedric Immanuel Sillaber]{Cedric Immanuel Sillaber}
+\author[Cedric Immanuel Sillaber]{Cedric Immanuel Sillaber
+\hfill \small Supervisor: Prof. Antonio Rodriguez-Sanchez 
+}
 %('short author' is the pdf-metadata Author)
 %% If multiple authors are required and the font size is too large you
 %% can overrule the font size of author and url by calling:
@@ -22,7 +25,6 @@
 %\setbeamerfont{url}{size*={10pt}{10pt},series=\mdseries}
 %\URL{}
 %\subtitle{}
-
 
 \date{\today}
 
@@ -39,54 +41,62 @@
    
    \textbf{The Challenge:} Models that combine images and text are "black boxes" 
    \begin{itemize}
-      \item ViLBERT and similar models use coattention at \textbf{all layers}
+      % \item ViLBERT and similar models use coattention at \textbf{all layers}
       \item But which layers are actually critical for cross-modal alignment?
       \item Current approach: place attention everywhere and hope for the best
    \end{itemize}
+
    
-   \textbf{Goal:} Understand where alignment really happens to build better, more efficient models
-   
+   \textbf{Goal:} Understand where alignment really happens
+   \bigskip
    \begin{center}
-      \includegraphics[width=0.3\textwidth]{res/woman_reading_newspaper.png}
+      \includegraphics[width=0.35\textwidth]{res/woman_reading_newspaper.png}\\
+      \tiny \color{gray} Source: \cite{piazza}
       % \includegraphics[
          %    width=0.5\textwidth
          % ]{res/vqa.png}
       \end{center}
+   
+   
    \end{frame}
    
    
    \begin{frame}
       \frametitle{Multimodality: Combining Different Data Types}
       
-      \begin{block}{Multimodality in AI}
+      \begin{block}{Multimodality}
          Different ways of representing the same information: text, images, audio, etc.
       \end{block}
       
       \textbf{Why this matters for AI:}
       \begin{itemize}
-         \item Humans naturally combine senses - we see an apple AND read "apple" 
+         \item Humans naturally combine senses - we see, taste and feel apple => "appleness" 
          \item AI models struggle: text is sequential, images are spatial grids
          \item Current solution: throw attention mechanisms at everything
       \end{itemize}
+
       
-      \textbf{The Problem:}
-      \begin{itemize}
-         \item Models use cross-modal connections at \textbf{every layer}
-         \item But do we need all these connections?
-         \item No one knows which layers actually matter for alignment
-      \end{itemize}
+      
+   
       
    \end{frame}
    
    \begin{frame}
       \frametitle{Multimodal Alignment}
       \begin{center}
-         \includegraphics[width=0.4\textwidth]{./res/visual_language_alignment.png}
+         \includegraphics[width=0.55\textwidth]{./res/visual_language_alignment.png}\\
+         \tiny \color{gray} Source: \cite{piazza}
       \end{center}
-      \textbf{Current Approach:} Deep learning models somehow learn to fuse modalities
+      \textbf{Current Approach:} Deep learning models \textit{somehow} learn to fuse modalities
       \begin{itemize}
          \item Models find shared representations between text and images
-         \item But we don't understand HOW or WHERE this happens in the network
+      \end{itemize}
+
+       \textbf{The Problem:}
+      \begin{itemize}
+         \item Models use cross-modal connections at \textbf{every layer}
+         \item No understanding of HOW or WHERE this happens
+         \item But do we need all these connections?
       \end{itemize}
    \end{frame}
    
@@ -98,8 +108,12 @@
          \item "Fusion" step combines all information at once
          \item Works for tasks like visual question answering (VQA)
       \end{itemize}
+
+      \bigskip
+
       \begin{center}
-         \includegraphics[width=0.6\textwidth]{res/fusion.png}
+         \includegraphics[width=0.65\textwidth]{res/fusion.png}\\
+         \tiny \color{gray} Source: \cite{piazza}
       \end{center}
    \end{frame}
    
@@ -108,12 +122,12 @@
       \begin{itemize}
          \item Neural Network architecture specialised for sequential input
          \item \textit{Transforms} input sequence to another sequence that is more useful for the task at hand
-         \item Started revolution in NLP (GPTs, BERT, ...)
-         \item \textbf{Self-attention} to compute importance of features in input
          \item Learn to align information across different modalities
+         \item \textbf{Self-attention} to compute importance of features in input
       \end{itemize}
       \begin{center}
-         \includegraphics[width=0.18\textwidth]{res/standard_decoder_block.png}
+         \includegraphics[width=0.18\textwidth]{res/standard_decoder_block.png}\\
+         \tiny \color{gray} Source: \cite{lu2019vilbert}
          % \includegraphics[width=0.2\textwidth]{res/transformer-architecture.png}
       \end{center}
       
@@ -125,7 +139,8 @@
    
       Calculates importance for each word in the input sequence in relation to all other words. 
        \begin{center}
-         \includegraphics[width=0.6\textwidth]{res/schematic-overview-attention.png}
+         \includegraphics[width=0.6\textwidth]{res/schematic-overview-attention.png}\\
+         \tiny \color{gray} Source: \cite{bishop2023deep}
       \end{center}
       \begin{block}{Attention}
       $att[x_i, x_c] = softmax(x_i^T x_c) = \frac{\exp(x_i^T \cdot x_c)}{\sum_{j} \exp(x_j^T x_c)}$
@@ -156,9 +171,9 @@
    \end{itemize}
    \begin{center}
       \includegraphics[width=1\textwidth]{./res/multimodal-coattention.png}
+      \tiny \color{gray} Source: \cite{lu2019vilbert}
    \end{center}
    
-   \textbf{Question:} Are all 6 co-attention layers necessary?
 
 \end{frame}
    \begin{frame}
@@ -189,41 +204,112 @@
    \item Measure performance on VQA and NLVR2 tasks
 \end{itemize}
 
-\textbf{Key Experiments:}
-\begin{itemize}
-   \item \textit{Ablation study:} Remove layers one by one
-   \item \textit{Positioning study:} Move coattention to different depths  
-   \item \textit{Minimal configuration:} Find smallest number of layers needed
-\end{itemize}
-\end{frame}
-   
-   
-   % ...
-   
-\begin{frame}
-\frametitle{Summary: Probing Alignment Depth}
-
-
-\textbf{The Problem:}
-\begin{itemize}
-   \item No understanding of which layers matter for alignment
-\end{itemize}
-
-
-\begin{itemize}
-   \item Systematic layer manipulation experiments on ViLBERT
-   \item Identify critical depths for cross-modal alignment
-\end{itemize}
-
-\textbf{Impact:} Better understanding of alignment
-
-
+% \textbf{Key Experiments:}
+% \begin{itemize}
+%    \item \textit{Ablation study:} Remove layers one by one
+%    \item \textit{Positioning study:} Move coattention to different depths  
+%    \item \textit{Minimal configuration:} Find smallest number of layers needed
+% \end{itemize}
+\bigskip
 \begin{center}
-   \includegraphics[width=\textwidth]{./res/Untitled Diagram.drawio(1).png}
+   % \includegraphics[width=0.6\textwidth]{./res/vqa.png}\\
+   % \tiny \color{gray} Source: \cite{rodriguez}
+   \includegraphics[width=0.5\textwidth]{./res/visual_qa.png}\\
+   \tiny \color{gray} Source: \cite{VQA}
+\end{center}
+\end{frame}
 
+% \begin{frame}
+% \frametitle{Proposed Timeline}
+% \begin{center}
+% \small
+% \begin{tabular}{|l|c|c|c|c|c|c|c|}
+% \hline
+% \textbf{Task} & \textbf{Jun} & \textbf{Jul} & \textbf{Aug} & \textbf{Sep} & \textbf{Oct} & \textbf{Nov} & \textbf{Dec} \\
+% \hline
+% Literature Review & \cellcolor{blue!30}X & \cellcolor{blue!30}X & & & & & \\
+% \hline
+% Implementation & & \cellcolor{green!30}X & \cellcolor{green!30}X & & & & \\
+% \hline
+% Experiments & & & \cellcolor{red!30}X & \cellcolor{red!30}X & \cellcolor{red!30}X & & \\
+% \hline
+% Analysis & & & & & \cellcolor{yellow!30}X & \cellcolor{yellow!30}X & \\
+% \hline
+% Writing & & & & & & \cellcolor{purple!30}X & \cellcolor{purple!30}X \\
+% \hline
+% \end{tabular}
+% \end{center}
+% \bigskip
+% \textbf{Key Milestones:}
+% \begin{itemize}
+%  \item End of July: Framework ready
+%  \item End of September: Baseline results
+%  \item End of November: Experiments complete
+%  \item December: Thesis submission
+% \end{itemize}
+% \end{frame}
+   
+
+\begin{frame}
+\frametitle{Proposed Timeline}
+\begin{center}
+\small
+\begin{tabular}{|l|c|c|c|c|c|c|c|}
+\hline
+\textbf{Task} & \textbf{Jun} & \textbf{Jul} & \textbf{Aug} & \textbf{Sep} & \textbf{Oct} & \textbf{Nov} & \textbf{Dec} \\
+\hline
+Literature Review & \cellcolor{blue!30} & \cellcolor{blue!30} & \cellcolor{blue!30}  & & & & \\
+\hline
+Implementation & & \cellcolor{green!30} & \cellcolor{green!30} & & & & \\
+\hline
+Experiments & & & \cellcolor{red!30} & \cellcolor{red!30} & \cellcolor{red!30}& & \\
+\hline
+Analysis & & & & & \cellcolor{yellow!30} & \cellcolor{yellow!30} & \\
+\hline
+Writing & & & & & & \cellcolor{purple!30} & \cellcolor{purple!30} \\
+\hline
+\end{tabular}
 \end{center}
 
+\begin{itemize}
+    \item End of July: Framework ready
+    \item End of September: Baseline results
+    \item End of November: Experiments complete
+    \item December: Thesis submission
+\end{itemize}
+
+
 \end{frame}
+
+\begin{frame}
+   \frametitle{Summary: Probing Alignment Depth}
+   
+   
+   \textbf{The Problem:}
+   \begin{itemize}
+      \item No understanding of which layers matter for alignment
+   \end{itemize}
+   
+   
+   \begin{itemize}
+      \item Systematic layer manipulation experiments on ViLBERT
+      \item Identify critical depths for cross-modal alignment
+   \end{itemize}
+   
+   \textbf{Impact:} Better understanding of alignment
+   
+   
+   \begin{center}
+      \includegraphics[width=\textwidth]{./res/Untitled Diagram.drawio(1).png}\\
+      \tiny \color{gray} Source: \cite{lu2019vilbert}
+   \end{center}
+   
+\end{frame}
+
+\bibliography{bibtex.bib}
+
+\end{document}
+
    
 
    
@@ -335,40 +421,8 @@
 
 % \end{frame}
 
-% \begin{frame}
-% \frametitle{Proposed Timeline}
-% \begin{center}
-% \small
-% \begin{tabular}{|l|c|c|c|c|c|c|c|}
-% \hline
-% \textbf{Task} & \textbf{Jun} & \textbf{Jul} & \textbf{Aug} & \textbf{Sep} & \textbf{Oct} & \textbf{Nov} & \textbf{Dec} \\
-% \hline
-% Literature Review & \cellcolor{blue!30}X & \cellcolor{blue!30}X & & & & & \\
-% \hline
-% Implementation & & \cellcolor{green!30}X & \cellcolor{green!30}X & & & & \\
-% \hline
-% Experiments & & & \cellcolor{red!30}X & \cellcolor{red!30}X & \cellcolor{red!30}X & & \\
-% \hline
-% Analysis & & & & & \cellcolor{yellow!30}X & \cellcolor{yellow!30}X & \\
-% \hline
-% Writing & & & & & & \cellcolor{purple!30}X & \cellcolor{purple!30}X \\
-% \hline
-% \end{tabular}
-% \end{center}
-% \bigskip
-% \textbf{Key Milestones:}
-% \begin{itemize}
-%     \item End of July: Framework ready
-%     \item End of September: Baseline results
-%     \item End of November: Experiments complete
-%     \item December: Thesis submission
-% \end{itemize}
-% \end{frame}
+
 
 % \title{Thank you for your attention!}
 % \subtitle{}
 % \section{Thanks}
-
-
-
-\end{document}
