@@ -1,7 +1,5 @@
 # Meetings
 
-# Meetings
-
 ## July 8
 **main focus this month: research!**
 
