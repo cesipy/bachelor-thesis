@@ -1,0 +1,3 @@
+[submodule "bsc-code"]
+	path = bsc-code
+	url = https://github.com/cesipy/bsc-code.git
