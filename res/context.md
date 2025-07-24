@@ -10,11 +10,9 @@ abstract: Multimodal transformers typically use separate encoders for different 
 ## idea: 
 Idea 1: Depth of alignment — where exactly does alignment between modalities happen in a multimodal model? Is it the deeper co-attention layers doing the heavy lifting, or the shallower ones?
 
-    Might a middle ground actually perform better?
-
-    One way to test this: swap co-attention heads between deep and shallow layers and compare performance.
-
-    Use benchmarks like vanilla ViLBERT (full co-attention stack) as a baseline.
+- Might a middle ground actually perform better?
+- One way to test this: swap co-attention heads between deep and shallow layers and compare performance.
+- Use benchmarks like vanilla ViLBERT (full co-attention stack) as a baseline.
 
 
     

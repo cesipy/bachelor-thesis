@@ -1,14 +1,36 @@
-# Research
+# Research - Probing Layer-wise Alignment Depth in Multimodal Transformers
 
 This document is my brainstorming place for research ideas and projects. It also includes individual papers with their own sections.
 
 
+## current understandings of the project
+
+### 24.07.25
+- find the best configuration for alignment, perform tests on the different cross-attention placements in vilbert
+
+- analysis of alignment
+    - quantify alignment in transformers
+    - visualization for cross-modal attention (https://github.com/jessevig/bertviz)
+    - why a specific configuration works for the problem
+
+- maybe compare alignment metrics with CLIP
+
+
+- measurement of alignment using: 
+    - wasserstein distance: distribution proximity
+    - cka/cca: structural similarities
+
+    - cka from Similarity of Neural Network Representations Revisited paper
+    - t-SNE/PCA: qualitative cluster separation.
+- use t-SNE for visualization of the embeddings
 
 ## Multimodal Alignment and Fusion: A Survey, songtao li (26 Nov 2024)
 
 abundance of data=> use multiple modalities to complement each other, profit from abundance of data. Eg. better understanding of emotions/sentiment in social media analysis. two challenges: 
 - alignment: how to align semantic relationships accross different modalities
 - fusion: how to fuse together modalities to a unified representation
+
+
 
 
 #### mm alignment
@@ -103,10 +125,38 @@ using clustering, they measured similarities of heads
 seems like a really interesting, relevant paper for my thesis
 
 ## Vision-and-Language or Vision-for-Language? - On Cross-Modal Influence in Multimodal Transformers
-seems also like a really relevant paper
+until now the most relevant paper for my thesis!
+introduces an ablation study mechanism, without training additional classifiers/models, but utilizes systematic input manipulation to measure the influence of each modality on the other. Eg. mask image, mask text and mask both
+
+they find that modality representations are not symmetrical. alignment is happening more in the language-for-vision predition not vice versa. 
+- meaning that language is more important for vision than the other way around.
+
+the paper showed it in a comparision by masking different parts (same for vision and language): 
+- none: nothing is masked
+- object: the important object is masked
+- all: all input is masked
+
+
+paper focusses on different bert V&L architectures: 
+- single stream: UNITER, VL-BERT, visualbert
+- dual stream: ViLBERT, LXMBERT
+
+all have similar problems, but in vision-for-language VL-BERT performs the worst, while in Language-for-vision VisualBERT performs the worst.
+
+VILBERT is in both the second worst, authors guess its because of lack of further processing in ViLBERTs Vision stream. This is now no longer valid, as im using ViT instead of the simple faster RCNN. 
+
+<figure>
+    <img src="./research-res/vision-for-language_or_language-for-vision.png" width=400>
+</figure>
+
 
 
 ## AttentionViz: A Global View of Transformer Attention
+Framework to visualize queries and keys for unimodal transformers
+
+
+## Seeing past words: Testing the cross-modal capabilities of pretrained V&L models on counting tasks
+direct comparision of ViLBERT and LXMERT
 
 
 ## Decoupling the Role of Data, Attention, and Losses in Multimodal Transformers
@@ -139,6 +189,30 @@ experimental settings
 - 3.1 million image-caption pairs, scraped from alt-texts
 - linguistic branch: bert-base with 12 layers of 12- headed transformer block (144 attention heads in total), hidden dim 762
 - bs 512, 10 epochs
+
+
+## Multimodal Representation Alignment for Cross-modal Information Retrieval
+use simple alignment metrics like cosine similarity, wasserstein similarity, manhatten and euclidian distance
+
++ use embedding analysis using t-sne
+
+but only small and simple alignment measurements, could benefit from more sophisticated ones like canoncial correlation analysis
+
+- cosine similiarty is most robust metric for cross-modal matching
+- Canonical Correlation Analysis (CCA) is a Strong Baseline for Measuring Alignment, good complement to cosine similarity
+
+## Understanding the Emergence of Multimodal Representation Alignment
+use CKA alignment measuring, some sort of canonical correlation analysis (cca), called cka from Similarity of Neural Network Representations Revisited paper
+
+
+## Mutual Information Analysis in Multimodal Learning Systems
+high mutual information != better performance
+
+i could show in my thesis by achieving higher alignment, performance drops. there is some tradeoff between alignment and performance. 
+"Our experiments on this system suggest that a lower MI between modalities is beneficial for detection accuracy. This new insight may facilitate improvements in the development of future multimodal learning systems."
+- propose infoMeter, to estimate mutual information between high-dimensional vectors. 
+
+- over-alignment can collapse useful distinctions
 
 
 
@@ -210,3 +284,15 @@ alignment:
     - so have clustering maybe
     - probe specific layers alone, "Probing = Systematic analysis of what information is captured at each layer"
     - clustering in the attention weights - how is it done? conceptually i have no clue....
+
+- use for visualization: https://github.com/jessevig/bertviz
+- t-SNE
+- sparse ae - overcomplete AE, then t-sne, pca on the latent space
+
+- alignment measurement methods: 
+    - cosine similarity
+    - wasserstein distance
+
+
+from Mutual Information Analysis in Multimodal Learning Systems: 
+- maximizing mutual information is not the best objective, we want 

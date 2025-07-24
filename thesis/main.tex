@@ -18,6 +18,8 @@
 %TODO: only temporary abstract
 Multimodal transformers typically use separate encoders for different modalities—such as vision and language—before integrating them via cross-attention. However, it remains unclear at what layer depth this alignment between modalities is most effective. In this work, we investigate two-stream multimodal transformers to identify where cross-modal alignment emerges and how it influences performance on alignment-sensitive tasks. We systematically insert cross-attention modules at various depths and evaluate the resulting models on tasks such as image-text retrieval and referring expression comprehension. As there are indicates that alignment is not purely architectural but also data-driven, understanding the alignment depth may help optimize model efficiency, improve task performance, and reduce unnecessary complexity by targeting fusion where it matters most. These findings offer new insights into the interplay between model design and dataset characteristics, pointing toward more adaptable and efficient multimodal architectures. 
 
+
+
 % \chapternn{Acknowledgments}
 % Thank you to the friendly members of the IIS Team
 
@@ -28,20 +30,26 @@ Multimodal transformers typically use separate encoders for different modalities
 \label{chap:declare}
 
 \chapter{Introduction}
-% The transformer \cite{vaswani2023attention} and the inherent attention mechanism revolutionized natural language processing (NLP) and diverged in all the other machine learning fields. 
-% With the rise of large language models (LLMs) hundred millions of users first where introduced to the capabilities of these models. 
-% Human's perception is multimodal, meaning that we use multiple senses to understand the world around us. The fact that human users like to interact with LLMs in different modalities lead to developments in multimodal LLMs (MLLMs). 
 
-Human's perception is mutlimodal, meaning that we use multiple senses to understand the world around us. This fact brings it near that humans want to develop artificial intelligence systems that  can handle various modalities and use them for tasks in our daily lives. 
+Human's perception is fundamentally mutlimodal, integrating multiple senses to understand the world around us. 
+This naturally inspires researchers to develop artifical intelligence systems with the same capabilities. In fields like autonomous driving, medical data analysis and robotics, systems processing vision, language and audio are essential for understanding complex environments.
 
-In the field of representation learning the goal is to find a representation in tensor form that is suitable for a specific task. In the case of multimodal representation learning, the task of combining information of the same idea to one representation is called alignment.
+The transformer architecture \cite{vaswani2023attention} and the inherent attention mechanism have revolutionized machine learning and lead to the best performance in many tasks. This is also the case in Multimodal Large Language Models (MLLMs), where transformers are used to align different modalities such as vision and language.
+
+In the field of mutlimodal Transformers are several architectures. Dual-stream architctures like ViLBERT \cite{lu2019vilbert} use seperate encoders for each modality before integrating them via several layers of cross-attention to achieve alignment. 
+
+However alignment in mutlimodal transformers is not understood well
 
 \chapter{Related Work}
 
 Several recent works analyzed attention mechanisms in transformer architectures. 
-\citey{stella2021} analyzed Vision and Language (V &L) BERT models alignment with ablations at inference time and found asymmetries in the alignment between vision and language.
+\cite{stella2021} analyzed Vision and Language (V \& L) BERT models alignment with ablations at inference time and found asymmetries in the alignment between vision and language.
 
-\chapter{Mutlimodality Learning}
+\chapter{Background}
+Current Multimodal Transformers are based on several topics I will elabroate here. 
+
+\section{Multimodality Learning}
+
 
 
 
