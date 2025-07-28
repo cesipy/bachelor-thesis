@@ -64,6 +64,16 @@ Still problem with alignment, current approach only heuristics. too many simplif
 still problems with misalignment (wrong alignment), noisy data and others
 
 
+## SIMILARITY OF NEURAL NETWORK MODELS: A SURVEY OF FUNCTIONAL AND REPRESENTATIONAL MEASURES
+[link](https://arxiv.org/abs/2405.07987)
+
+
+Survey about comparing neural networks; especially interesting: how to compare two representations?
+- they focus on representational & functional similarity
+- cka seems to be a good fit for various tasks like: accuracy, discriminatory tasks, etc. 
+
+
+
 ## Learning Transferable Visual Models From Natural Language Supervision (CLIP, 2021)
 
 clip has two streams: encoder for each modality. 
@@ -123,6 +133,9 @@ using clustering, they measured similarities of heads
 
 ## How Does BERT Answer Questions? - A Layer-Wise Analysis of Transformer Representations
 seems like a really interesting, relevant paper for my thesis
+
+instead of analyzing attentions for different inputs, the hidden states between layers is investigated. 
+
 
 ## Vision-and-Language or Vision-for-Language? - On Cross-Modal Influence in Multimodal Transformers
 until now the most relevant paper for my thesis!
