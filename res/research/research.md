@@ -134,7 +134,30 @@ using clustering, they measured similarities of heads
 ## How Does BERT Answer Questions? - A Layer-Wise Analysis of Transformer Representations
 seems like a really interesting, relevant paper for my thesis
 
-instead of analyzing attentions for different inputs, the hidden states between layers is investigated. 
+instead of analyzing attentions for different inputs, the hidden states between layers is investigated. (hidden representations between layers)
+
+they follow one token through the network. after each layer, they remove padding and compare the representations. #
+
+approach: 
+- similarity measurements
+- t-sne
+- k means
+
+beim beantworten von fragen geht modell spezifische phasen durch, im paper wurden 4 phasen extrahiert
+- ähnlich für thesis: für jeden text token, welches patch hat höchstes alignment measure? => quantitative aufnehmen
+```python
+alignment_avgs = []
+patches = ... # patches von bild, encoded
+for layer in layers: 
+    layer_total_alignment = 0
+    for token in text_tokens: 
+        patch = get_aligned_patch(token)
+        alignment_measure = get_alignment_measure(patch, token)
+        layer_total_alignment += alignment_measure
+
+    avg_alignment = layer_total_alignment / len(text_tokens)
+    alignment_avgs.append(avg_alignment)
+```
 
 
 ## Vision-and-Language or Vision-for-Language? - On Cross-Modal Influence in Multimodal Transformers
@@ -213,6 +236,7 @@ but only small and simple alignment measurements, could benefit from more sophis
 
 - cosine similiarty is most robust metric for cross-modal matching
 - Canonical Correlation Analysis (CCA) is a Strong Baseline for Measuring Alignment, good complement to cosine similarity
+
 
 ## Understanding the Emergence of Multimodal Representation Alignment
 use CKA alignment measuring, some sort of canonical correlation analysis (cca), called cka from Similarity of Neural Network Representations Revisited paper

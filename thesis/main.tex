@@ -8,8 +8,7 @@
 
 \title{Probing Layer-wise Alignment Depth in Multimodal Transformers}
 \author{Cedric Immanuel Sillaber}
-\supervisor{Antonio Rodriguez-Sanchez\\ Javier Urena}
-
+\supervisor{Prof. Dr. Antonio Rodriguez-Sanchez\\ Javier Urena, MSc}
 
 \begin{document}
 \maketitle
@@ -31,14 +30,25 @@ Multimodal transformers typically use separate encoders for different modalities
 
 \chapter{Introduction}
 
-Human's perception is fundamentally mutlimodal, integrating multiple senses to understand the world around us. 
+Human's perception is fundamentally mutlimodal, integrating multiple senses to understand the world.
 This naturally inspires researchers to develop artifical intelligence systems with the same capabilities. In fields like autonomous driving, medical data analysis and robotics, systems processing vision, language and audio are essential for understanding complex environments.
 
-The transformer architecture \cite{vaswani2023attention} and the inherent attention mechanism have revolutionized machine learning and lead to the best performance in many tasks. This is also the case in Multimodal Large Language Models (MLLMs), where transformers are used to align different modalities such as vision and language.
+The transformer architecture \cite{vaswani2023attention} and the inherent attention mechanism have revolutionized machine learning and lead to the state-of-the-art (SOTA) performance in many tasks.
+Furthermore, great innovation in computer vision was made. Since Alexnet and the scalable CNN human performance was reached. Recently transformers achieve SOTA performance in computer vision tasks  \cite{dosovitskiy2021vit} and further showed the capabilities of this architecture with minimal inductive bias. 
+In the field Multimodal Large Language Models (MLLMs) recent developments in NLP and CV converged to have LLMs operating on both modalities. Here transformers are used to align different modalities such as but not limited to vision and language. 
 
-In the field of mutlimodal Transformers are several architectures. Dual-stream architctures like ViLBERT \cite{lu2019vilbert} use seperate encoders for each modality before integrating them via several layers of cross-attention to achieve alignment. 
+MLLM research employs several architectures to achieve alignment. Typically separate encoders transform the modalities in the first layers before they are integrated together in later layers.
+Dual-stream architctures like ViLBERT \cite{lu2019vilbert} use several layers of cross-attention to achieve alignment between the two modalities vision and language. More prominent architectures like CLIP \cite{radford2021clip} use separate encoders before learning an unified representation using contrastive learning. The loss function encourages similar concepts to have similar representations, while dissimilar concepts are pushed apart in the latent space. This leads to a joint representation of vision and language, allowing the model to understand and relate both modalities.
 
-However alignment in mutlimodal transformers is not understood well
+However alignment in mutlimodal transformers is not understood well. Despite the success, it is unclear at what layer depth the alignment between modalities is most effective. This thesis investihates alignment in dual-stream multimodal transformers like ViLBERT. Through systematic insertion of cross-attention modules at various depths, we aim to identify where cross-modal alignment emerges and how it influences performance on alignment-sensitive tasks. Alignment of hidden representations in different depths are measured using alignment measures like cosine similarity and Canonical Correlation Analysis \cite{golub1995cca}. The former provides end-to-end alignment measures, while the latter allows for a more detailed analysis of the structure of alignment between modalities. We evaluate the resulting models on tasks such as image-text retrieval and referring expression comprehension. Furthermore this thesis visually analyses hidden states after cross-attention modules to gain insights into the alignment process. \\
+
+\textbf{Research Question:} This work investigates alignment in dual-stream multimodal transformers like ViLBERT by addressing the following questions:
+\begin{itemize}
+    \item At which layer depths does meaningful cross-modal alignment emerge?
+    \item How does alignment depth affect performance on alignment-sensitive tasks?
+    % \item Can alignment at optimal depths achieve comparable performance with reduced computational cos t than base ViLBERT?
+    \item Are there alignment asymmetries in V\&L transformers, and how do they manifest in different layers?
+\end{itemize}
 
 \chapter{Related Work}
 
@@ -52,13 +62,11 @@ Current Multimodal Transformers are based on several topics I will elabroate her
 
 
 
-
 \chapter{Technical Content}
-This is the bulk of your thesis, several chapters with lots of nice illustrations.
+
 
 
 \chapter{Conclusion}
-Your thesis should conclude with a summary of the highlights, any conclusions to be drawn, and descriptions of possible future work. And before you print your thesis, remember to use a spell-checker!
 
 \bibliography{main.bib}
 
