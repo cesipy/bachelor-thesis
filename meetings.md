@@ -1,5 +1,34 @@
 # Meetings
 
+
+
+## August 5
+
+what did i do?
+- cc download
+- research on the problem, different architectures. etc 
+- implement vilbert
+- 2 pretraining tasks for vilbert: 
+    - masked language modeling
+    - masked region modeling
+
+points to address: 
+- currently implemented ViLBERT architecture from scratch, using the transformer lib. maybe changing to other ViT implementations, saw problems with transformer one, also too much overhead
+
+- do i have to pretrain on CC with 3million points? takes long to train. currently on my hardware 200k images 30 min per epoch
+    - can i have access to university gpu? keep running overnight, etc
+    - i have a download script for CC, but only about 60-70% of links are valid
+
+- next step: measuring alignment measurements
+    - CKA, CCA, cosine sim. for representational alignment
+    - inference time alignment test, proposed in a paper. Masking a part of image (with importance) and then measuring the difference in performance
+
+- visualizations: 
+    - t-SNE/PCA: qualitative cluster separation.
+    - use t-SNE for visualization of the embeddings
+    - maybe some kind of sparse ae, like anthropic does for their interpretability
+
+
 ## July 8
 **main focus this month: research!**
 
