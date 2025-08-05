@@ -332,4 +332,8 @@ alignment:
 
 
 from Mutual Information Analysis in Multimodal Learning Systems: 
-- maximizing mutual information is not the best objective, we want 
+- maximizing mutual information is not the best objective, we want to have diverse information in each modality => leads to new information in different modalities of same object. 
+
+
+different alignment measuring: global and local, like in Probing Multimodal Large Language Models for Global and Local Semantic Representations.
+
