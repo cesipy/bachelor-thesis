@@ -1,8 +1,32 @@
 # Meetings
 
-
-
 ## August 5
+
+mim - predict latents for masked patches.  (masked image modeling: a survey)
+- predict latent patches. 
+
+- visualizations are good, start with eas implementations. 
+
+
+zotero- keep track of bibliography.
+
+
+faster rcnn - extracted features for cc. download should be in the vilbert repo. 
+
+no freezing of encoders in the beginning. 
+
+introduction + related literature. 
+
+
+one pretraining, then finetuning on the task of the proper alignment deopt of the transformer. 
+
+forget conceptual c. 
+maybe pretraining is not even helpful, do ginetunegrande tasks. 
+
+
+
+
+### ...
 
 what did i do?
 - cc download
@@ -20,7 +44,7 @@ points to address:
     - i have a download script for CC, but only about 60-70% of links are valid
 
 - next step: measuring alignment measurements
-    - CKA, CCA, cosine sim. for representational alignment
+    - CKA (centered kernel alignment), CCA, cosine sim. for representational alignment
     - inference time alignment test, proposed in a paper. Masking a part of image (with importance) and then measuring the difference in performance
 
 - visualizations: 
