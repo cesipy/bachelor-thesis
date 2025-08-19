@@ -11,9 +11,11 @@ mim - predict latents for masked patches.  (masked image modeling: a survey)
 zotero- keep track of bibliography.
 
 
-faster rcnn - extracted features for cc. download should be in the vilbert repo. 
+faster rcnn - extracted features for cc. download should be in the vilbert repo. (maybe) 
 
-no freezing of encoders in the beginning. 
+no freezing of encoders in the beginning, also they can learn.
+- dont freeze bert, dont freeze ViT
+- 
 
 introduction + related literature. 
 
@@ -21,12 +23,20 @@ introduction + related literature.
 one pretraining, then finetuning on the task of the proper alignment deopt of the transformer. 
 
 forget conceptual c. 
-maybe pretraining is not even helpful, do ginetunegrande tasks. 
+- maybe pretraining is not even helpful, do finegraned tasks. and evaluate here. 
+- ap alone was pretty nice, but then doing mlm just was important for a few points
+
+
+remember: I don t want to create a new SOTA model, only experiment with alignment and performance + visualization in it
+
+analysis: 
+- quantitatively
+- qualitatively
 
 
 
 
-### ...
+### current progress
 
 what did i do?
 - cc download
