@@ -14,12 +14,12 @@
 \maketitle
 
 \chapternn{Abstract}
-% Multimodal transformers typically use separate encoders for different modalities—such as vision and language—before integrating them via cross-attention. However, it remains unclear at what layer depth this alignment between modalities is most effective. In this work, we investigate two-stream multimodal transformers to identify where cross-modal alignment emerges and how it influences performance on alignment-sensitive tasks. We systematically insert cross-attention modules at various depths and evaluate the resulting models on tasks such as image-text retrieval and referring expression comprehension. As there are indicates that alignment is not purely architectural but also data-driven, understanding the alignment depth may help optimize model efficiency, improve task performance, and reduce unnecessary complexity by targeting fusion where it matters most. These findings offer new insights into the interplay between model design and dataset characteristics, pointing toward more adaptable and efficient multimodal architectures. 
+% Multimodal transformers typically use separate encoders for different modalities—such as vision and language—before integrating them via cross-attention. However, it remains unclear at what layer depth this alignment between modalities is most effective. In this work, we investigate two-stream multimodal transformers to identify where cross-modal alignment emerges and how it influences performance on alignment-sensitive tasks. We systematically insert cross-attention modules at various depths and evaluate the resulting models on tasks such as image-text retrieval and referring expression comprehension. As there are indicates that alignment is not purely architectural but also data-driven, understanding the alignment depth may help optimize model efficiency, improve task performance, and reduce unnecessary complexity by targeting fusion where it matters most. These findings offer new insights into the interplay between model design and dataset characteristics, pointing toward more adaptable and efficient multimodal architectures.
 
 
-Multimodal transformers achieve cross-modal understanding by implicitly learning to align representations from different modalities such as vision and language. 
-Dual-stream architectures utilize separate encoders for each modality before attending between hidden representations in later layers via cross-attention. 
-Despite its success, the optimal depth for cross-modal alignment in these architectures remains unclear. This thesis investigates alignment depth by systematically inserting cross-attention modules at various depths in dual-stream multimodal transformers. 
+Multimodal transformers achieve cross-modal understanding by implicitly learning to align representations from different modalities such as vision and language.
+Dual-stream architectures utilize separate encoders for each modality before attending between hidden representations in later layers via cross-attention.
+Despite its success, the optimal depth for cross-modal alignment in these architectures remains unclear. This thesis investigates alignment depth by systematically inserting cross-attention modules at various depths in dual-stream multimodal transformers.
 We measure alignment of hidden representations using alignment measures like Centered Kernel Alignment (CKA) and cosine similarity. Furthermore we quantitatively evaluate the models on alignment-sensitive tasks such as visual question answering and referring expression comprehension. We conduct experiments to analyze performance and examine asymmetries in alignment between modalities.
 In addition, we visually analyze the hidden states after cross-attention modules to gain insights into the alignment process.
 
@@ -40,15 +40,15 @@ In addition, we visually analyze the hidden states after cross-attention modules
 Human perception is fundamentally multimodal, integrating multiple senses to understand the world.
 This naturally inspires researchers to develop artificial intelligence systems with the same capabilities. In fields like autonomous driving, medical data analysis and robotics, systems processing vision, language and audio are essential for understanding complex environments.
 
-The transformer architecture \cite{vaswani2023attention} and the inherent attention mechanism have revolutionized machine learning and led to the state-of-the-art (SOTA) performance in many tasks.
+The transformer architecture \cite{vaswani_attention_2023} and the inherent attention mechanism revolutionized machine learning and led to the state-of-the-art (SOTA) performance in many tasks.
 At first transformers were utilized for natural language processing (NLP) and sequential data modelling.
-Building on this success, transformers were later adapted for computer vision tasks, achieving SOTA performance \cite{dosovitskiy2021vit} and demonstrating the architecture's versatility with minimal inductive bias.
-In the field of pretrained vision-and-language (V\&L) models recent developments in NLP and CV converged to have Deep Learning models operating on both modalities. Here transformers are used to align different modalities such as but not limited to vision and language. 
+Building on this success, transformers were later adapted for computer vision tasks, achieving SOTA performance \cite{dosovitskiy_image_2021} and demonstrating the architecture's versatility with minimal inductive bias.
+In the field of pretrained vision-and-language (V\&L) models recent developments in NLP and CV converged to have Deep Learning models operating on both modalities. Here transformers are used to align different modalities such as but not limited to vision and language.
 Multimodal transformer research employs several architectural approaches to achieve joint representations. Typically separate encoders transform the modalities in the first layers before they are integrated together in later layers.
-Dual-stream architectures like ViLBERT \cite{lu2019vilbert} use several layers of cross-attention to achieve alignment between the two modalities vision and language. More prominent architectures like CLIP \cite{radford2021clip} also use separate encoders before learning a unified representation using contrastive learning. The loss function encourages similar concepts to have similar representations, while dissimilar concepts are pushed apart in the latent space. 
+Dual-stream architectures like ViLBERT \cite{lu_vilbert_2019} use several layers of cross-attention to achieve alignment between the two modalities vision and language. More prominent architectures like CLIP \cite{radford_learning_2021} also use separate encoders before learning a unified representation using contrastive learning. The loss function encourages similar concepts to have similar representations, while dissimilar concepts are pushed apart in the latent space.
 % This leads to a joint representation of vision and language, allowing the model to understand and relate both modalities.
 
-However alignment in multimodal transformers is not well understood. Despite their success, it is unclear at what layer depth alignment between modalities is most effective. This thesis investigates optimal depth for dual-stream multimodal transformers like ViLBERT. Through systematic insertion of cross-attention modules at various depths, we aim to identify where cross-modal alignment emerges and how it influences performance on alignment-sensitive tasks. Alignment of hidden representations in different depths are measured using alignment measures like CKA \cite{kornblith2019cka} and cosine similarity. The former allows for detailed structural analysis of cross modal interactions, while the latter provides simple pairwise similarity measures. We evaluate the resulting models on tasks such as image-text retrieval and referring expression comprehension. Furthermore this thesis visually analyses hidden states after cross-attention modules to gain insights into the alignment process. 
+However alignment in multimodal transformers is not well understood. Despite their success, it is unclear at what layer depth alignment between modalities is most effective. This thesis investigates optimal depth for dual-stream multimodal transformers like ViLBERT. Through systematic insertion of cross-attention modules at various depths, we aim to identify where cross-modal alignment emerges and how it influences performance on alignment-sensitive tasks. Alignment of hidden representations in different depths are measured using alignment measures like CKA \cite{kornblith_similarity_2019} and cosine similarity. The former allows for detailed structural analysis of cross modal interactions, while the latter provides simple pairwise similarity measures. We evaluate the resulting models on tasks such as image-text retrieval and referring expression comprehension. Furthermore this thesis visually analyses hidden states after cross-attention modules to gain insights into the alignment process.
 
 \textbf{Research Question:} This work investigates alignment in dual-stream multimodal transformers like ViLBERT by addressing the following questions:
 \begin{itemize}
@@ -58,12 +58,30 @@ However alignment in multimodal transformers is not well understood. Despite the
     \item Are there alignment asymmetries in V\&L transformers, and how do they manifest in different layers?
 \end{itemize}
 
+
+% really use related works, or simple doing a big background chapter?
 \chapter{Related Work}
-Several recent works analyzed attention mechanisms in transformer architectures. 
-\cite{stella2021} analyzed V \& L BERT models alignment with ablations at inference time and found asymmetries in the alignment between vision and language.
+After the success of transformers in NLP \cite{vaswani_attention_2023} the architecture was adopted to two modalities in \cite{lu_vilbert_2019} with a dual-stream architecture. Furthermore CLIP \cite{radford_learning_2021} applied contrastive losses to bring representations together and achieved new SOTA benchmark results.
+
+
+Several recent works analyzed attention mechanisms in transformer architectures.
+
+This lead to the question of alignment: where and how do different modalities interact in multimodal transformers?
+There are two main approaches to analyze alignment in multimodal transformers. Namely probing at inference time and representation analyses.
+\cite{frank_vision-and-language_2021} analyzed V \& L BERT models alignment with ablations at inference time and found asymmetries in the alignment between vision and language. In this sense they employed a work with the first approach of probing the model.
+Representational alignment analysis focuesses on similarity functions to compare the latent representations between modalities. However, as \cite{sucholutsky_getting_2024} concluded, this field is still in its infancy and there is no consensus on the best approach to measure alignment. In their work, they proposed a unified framework for alignment.
+This work utilized prior work from Hinton et. al \cite{kornblith_similarity_2019} investigating similarity measures for neural network representations. They found that Centered Kernel Alignment (CKA) is a robust similarity measure for comparing representations across different architectures and layers.
+
+The "Platonic Representation Hypothesis" \cite{huh_platonic_2024} suggest that strong enough encoders on different modalities lead to implicitly alignemd models. In my work I use the encoded representations for each modality, concattenate them and use it as a baseline.
+%TODO here: maybe mention, that uninitialized model was also pretty okay; maybe i could also test this with just concatted model then look if vit and bert are strong enough
+
+
+
+
+
 
 \chapter{Background}
-
+%write about representational alignmen: whats the idea of an alignment measure, mathematical definition, etx
 
 \section{Multimodality Learning}
 

@@ -1,35 +1,112 @@
+<div align="center">
+
 # Meetings
+
+</div>
+
+## august 19
+
+
+max token length=> no spikes in gpu memory.
+mutlimodal imdb dataset
+ubmc food.
+
+- 12-in-1 vilbert dataset
+
+finegraded tasks:
+hateful memes datset with data augmentation. should get better results
+
+not maximaze performance on pretrain, then try to achieve better post-training performce.
+=> simply train from scratch on the augmented hateful memes.
+
+
+what to do next:
+- write introduction and related works 
+- use different seeds -
+- visualization
+- include dataset, make all runnable
+
+
+### current progress
+- switched from ViT `transformer` lib to `timm-torch` ViT
+    - downloaded and preprocessed the dataset again
+
+- adapt current code to university gpus
+    - problems with multithreading in my original code
+    - cpu resources are limited/ slower than on my machine -> adjust
+    - problems with cuda memory
+
+- implemented masked image modelling using contrastive approach:
+    - data augmentation: unmasked only weak data aug, masked gets strong data aug.
+    - mask image
+    - encode both images
+    - compute infonce loss between encodings of masked and unmasked
+
+- implemented dualAttention:
+    - use either cross attention or self attention; dual attention is just self attention on each modality.
+
+- started with alignment measures:
+    - cosine similarity: still testing how to do exactly. only cls, avg pooling or on all seqs?
+        - not getting any useful values here: no real difference between
+    - cka: found implementation online, but was problematic; will implement it by myself
+
+
+- next steps:
+    - implement pipeline: pretraining, finetune; on evaluation collect alignment metrics
+    - visualization: simple attention heat maps. etc
+
+    - other datasets for training?
+    - given cosine similarity is really weak, what to do?
+        - bigger training run and see something changes?
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
 
 ## August 5
 
 mim - predict latents for masked patches.  (masked image modeling: a survey)
-- predict latent patches. 
+- predict latent patches.
 
-- visualizations are good, start with eas implementations. 
+- visualizations are good, start with eas implementations.
 
 
 zotero- keep track of bibliography.
 
 
-faster rcnn - extracted features for cc. download should be in the vilbert repo. (maybe) 
+faster rcnn - extracted features for cc. download should be in the vilbert repo. (maybe)
 
 no freezing of encoders in the beginning, also they can learn.
 - dont freeze bert, dont freeze ViT
-- 
+-
 
-introduction + related literature. 
+introduction + related literature.
 
 
-one pretraining, then finetuning on the task of the proper alignment deopt of the transformer. 
+one pretraining, then finetuning on the task of the proper alignment deopt of the transformer.
 
-forget conceptual c. 
-- maybe pretraining is not even helpful, do finegraned tasks. and evaluate here. 
+forget conceptual c.
+- maybe pretraining is not even helpful, do finegraned tasks. and evaluate here.
 - ap alone was pretty nice, but then doing mlm just was important for a few points
 
 
 remember: I don t want to create a new SOTA model, only experiment with alignment and performance + visualization in it
 
-analysis: 
+analysis:
 - quantitatively
 - qualitatively
 
@@ -40,13 +117,13 @@ analysis:
 
 what did i do?
 - cc download
-- research on the problem, different architectures. etc 
+- research on the problem, different architectures. etc
 - implement vilbert
-- 2 pretraining tasks for vilbert: 
+- 2 pretraining tasks for vilbert:
     - masked language modeling
     - masked region modeling
 
-points to address: 
+points to address:
 - currently implemented ViLBERT architecture from scratch, using the transformer lib. maybe changing to other ViT implementations, saw problems with transformer one, also too much overhead
 
 - do i have to pretrain on CC with 3million points? takes long to train. currently on my hardware 200k images 30 min per epoch
@@ -57,7 +134,7 @@ points to address:
     - CKA (centered kernel alignment), CCA, cosine sim. for representational alignment
     - inference time alignment test, proposed in a paper. Masking a part of image (with importance) and then measuring the difference in performance
 
-- visualizations: 
+- visualizations:
     - t-SNE/PCA: qualitative cluster separation.
     - use t-SNE for visualization of the embeddings
     - maybe some kind of sparse ae, like anthropic does for their interpretability
@@ -78,7 +155,7 @@ tokenize text, images, what normalization, preprocessing everything
 
 make the full pipeline running, dataloader, datasets custom, how to preprocessing
 
-neural architectural search, similar to optuna. (plausible option). 
+neural architectural search, similar to optuna. (plausible option).
 
 write abstract
 
