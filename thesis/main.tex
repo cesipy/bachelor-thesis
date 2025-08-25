@@ -4,6 +4,8 @@
 % These two packages are highly recommended:
 \usepackage[T1]{fontenc} % make non-ASCII characters cut&pastable in PDF
 \usepackage{lmodern}     % easiest way to get outline fonts with T1 encoding
+\usepackage{amsmath}
+\usepackage{amssymb}
 
 
 \title{Probing Layer-wise Alignment Depth in Multimodal Transformers}
@@ -30,12 +32,13 @@ In addition, we visually analyze the hidden states after cross-attention modules
 % Thank you to the friendly members of the IIS Team
 
 \tableofcontents
-% \listoffigures
-% \listoftables
-% \uibkdeclaration
+\listoffigures
+\listoftables
+\uibkdeclaration
 \label{chap:declare}
 
 \chapter{Introduction}
+
 
 Human perception is fundamentally multimodal, integrating multiple senses to understand the world.
 This naturally inspires researchers to develop artificial intelligence systems with the same capabilities. In fields like autonomous driving, medical data analysis and robotics, systems processing vision, language and audio are essential for understanding complex environments.
@@ -60,30 +63,59 @@ However alignment in multimodal transformers is not well understood. Despite the
 
 
 % really use related works, or simple doing a big background chapter?
-\chapter{Related Work}
-After the success of transformers in NLP \cite{vaswani_attention_2023} the architecture was adopted to two modalities in \cite{lu_vilbert_2019} with a dual-stream architecture. Furthermore CLIP \cite{radford_learning_2021} applied contrastive losses to bring representations together and achieved new SOTA benchmark results.
+% \chapter{Related Work}
+% After the success of transformers in NLP \cite{vaswani_attention_2023} the architecture was adopted to two modalities in \cite{lu_vilbert_2019} with a dual-stream architecture. Furthermore CLIP \cite{radford_learning_2021} applied contrastive losses to bring representations together and achieved new SOTA benchmark results.
 
 
-Several recent works analyzed attention mechanisms in transformer architectures.
+% Several recent works analyzed attention mechanisms in transformer architectures.
 
-This lead to the question of alignment: where and how do different modalities interact in multimodal transformers?
-There are two main approaches to analyze alignment in multimodal transformers. Namely probing at inference time and representation analyses.
-\cite{frank_vision-and-language_2021} analyzed V \& L BERT models alignment with ablations at inference time and found asymmetries in the alignment between vision and language. In this sense they employed a work with the first approach of probing the model.
-Representational alignment analysis focuesses on similarity functions to compare the latent representations between modalities. However, as \cite{sucholutsky_getting_2024} concluded, this field is still in its infancy and there is no consensus on the best approach to measure alignment. In their work, they proposed a unified framework for alignment.
-This work utilized prior work from Hinton et. al \cite{kornblith_similarity_2019} investigating similarity measures for neural network representations. They found that Centered Kernel Alignment (CKA) is a robust similarity measure for comparing representations across different architectures and layers.
+% This lead to the question of alignment: where and how do different modalities interact in multimodal transformers?
+% There are two main approaches to analyze alignment in multimodal transformers. Namely probing at inference time and representation analyses.
+% \cite{frank_vision-and-language_2021} analyzed V \& L BERT models alignment with ablations at inference time and found asymmetries in the alignment between vision and language. In this sense they employed a work with the first approach of probing the model.
+% Representational alignment analysis focuesses on similarity functions to compare the latent representations between modalities. However, as \cite{sucholutsky_getting_2024} concluded, this field is still in its infancy and there is no consensus on the best approach to measure alignment. In their work, they proposed a unified framework for alignment.
+% This work utilized prior work from Hinton et. al \cite{kornblith_similarity_2019} investigating similarity measures for neural network representations. They found that Centered Kernel Alignment (CKA) is a robust similarity measure for comparing representations across different architectures and layers.
 
-The "Platonic Representation Hypothesis" \cite{huh_platonic_2024} suggest that strong enough encoders on different modalities lead to implicitly alignemd models. In my work I use the encoded representations for each modality, concattenate them and use it as a baseline.
-%TODO here: maybe mention, that uninitialized model was also pretty okay; maybe i could also test this with just concatted model then look if vit and bert are strong enough
-
-
-
-
-
+% The "Platonic Representation Hypothesis" \cite{huh_platonic_2024} suggest that strong enough encoders on different modalities lead to implicitly alignemd models. In my work I use the encoded representations for each modality, concattenate them and use it as a baseline.
+% %TODO here: maybe mention, that uninitialized model was also pretty okay; maybe i could also test this with just concatted model then look if vit and bert are strong enough
 
 \chapter{Background}
+
+\section{Multimodal Learning}
+
+The world consists of physical objects that follow the laws of physics. Humans interacting with the world, sample data about the physical objects in various ways. The signals we get from the different senses are inhomogeneous. While there are sensory data points from our skin, we also sample auditory and visual signals from the environment. The brain collects the signals and processes them for us to have an abstract model of the world.
+Here the different data streams of different kinds of data represent modalities.
+
+%maybe remove
+Different animals have different perceptions of the same world, so you can think of different encoders for different species.
+
+When we perceive a tree in the world, we combine multiple sensory signals to one platonic idea of "treeness".
+
+This idea of our own perception sparked interest in the machine learning community to combine different modalities to achieve a more holistic understanding of the world. Here a modality is simply a specific way of recording data from the world to a digitized format. For example, when there is a tree, one could capture an audio recording of the leaves rustling in the wind, capture a picture of the tree and describing it in natural language. The modalities here have different data formats, but convey a shared information.
+
+The central challenge is learning to align these heterogeneous representations.
+
+With the rise of encoder models like word2vec \cite{mikolov_efficient_2013} and later BERT \cite{devlin_bert_2019} vector representations of data became popular. The core idea is to have a function $enc: \mathbb{R}^n \rightarrow \mathbb{R}^m$ that maps the data points to a vector space of dimensionality $m$. Here in the training step a matrix $W$ is estimated/calculated, so that the vector for a datapoint is calculated using $z = W x +B$. The high dimensional vector $z$ is referred to as the representation, latent representation or activations. In this work, those terms are used interchangeably.
+The learned representation is then used for a down-stream task like classification, regression or databases in form of vector databases.
+
+There are multiple benefits of having a learned hidden representation. First, the representation has a fixed dimensionality. For natural language texts with different lengths can be encoded to a fixed length. The major advantage is the ability to use mathematical operations on the vectors. Thus dot products, Euclidian distances, outer products and other operations are well-defined and have a meaning.
+
+Multimodal research focuses on encoding two or more different data formats to one latent representation.
+
+\section{Architectures}
+
+Finding a shared transformation in for the encoder is a non-trivial task, which lead to different developments in multimodal machine learning research. 
+
+
+
+\section{Contrastive Alignment}
+
+
+
+
+
+
 %write about representational alignmen: whats the idea of an alignment measure, mathematical definition, etx
 
-\section{Multimodality Learning}
 
 
 \chapter{Technical Content}

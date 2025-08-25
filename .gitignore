@@ -12,4 +12,6 @@
 *.nav
 *.snm
 *.toc
+*.lot
+*.lof
 res/data/hateful_memes_data
