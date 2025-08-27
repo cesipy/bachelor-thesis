@@ -99,16 +99,104 @@ The learned representation is then used for a down-stream task like classificati
 
 There are multiple benefits of having a learned hidden representation. First, the representation has a fixed dimensionality. For natural language texts with different lengths can be encoded to a fixed length. The major advantage is the ability to use mathematical operations on the vectors. Thus dot products, Euclidian distances, outer products and other operations are well-defined and have a meaning.
 
-Multimodal research focuses on encoding two or more different data formats to one latent representation.
+Multimodal research focuses on encoding two or more different data formats to a representation including information from multiple modalities.
+The task of bringing the modalities together is called fusion \cite{liang_foundations_2023}
+In modality theory there is the destinction of raw and abstract modalities \cite{liang_foundations_2023}. The distinction is not binary, but rather continuous and also rather a philosophical concept. Data signals detected by a sensor are raw, while processed data and further away are abstract.
+The notion of abstract representations of modalities was also discussed in \cite{huh_platonic_2024} where they investigate the hypothesis, that models trained with stochastic gradient descent on different data and different modalities converge to a shared model. This hypothesis indicates a platonic ground truth towards models converge. When models with enough parameters are trained on a sufficiently large dataset, they converge to a latent representation in diverse modalities.
+This hypothesis is relevant for dual-stream architectures like ViLBERT. In this work, I focus individually encoded modalities interacting at various depths after the initial encoding step.
+As a baseline I will take the output of the encoder stage and compare them to the cross-attention version. This will further shed light on the platonic representation hypothesis.
+
+% TODO: is this even true? maybe it say only that with the dependence on a few foundational models, this will further have more dependencies?
+
+
+
+
+
+Modalities are in
 
 \section{Architectures}
 
-Finding a shared transformation in for the encoder is a non-trivial task, which lead to different developments in multimodal machine learning research. 
+Finding a shared transformation in for the encoder is a non-trivial task, which led to different architectural decisions to solve the problem. The most prominent approaches are Multi-stream models and contrastive learning methods that are based on coordinated approaches.
 
+
+\subsection{Multistream Alignment}
+Multistream architectures use separate encoders for each modality.
+Encoding raw sensory signals results in an abstract representation of the modality that is easier to align.
+
+Raw sensory data of modalities like vision and language have different structures of information. While vision data is inherently spatio-temporal and continuous, natural language is sequential and discrete.
+Ergo, %or consequentially
+combining the data is inherently difficult. By encoding each modality to a more suitable vector representation and given the convergence hypothesis of \cite{huh_platonic_2024}, the task of aligning is easier to solve with the latent representations.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.6\textwidth]{res/fusion.png}
+  \caption{Timing of interaction between modalities in multistream models. \cite{liang_foundations_2023}.}
+  \label{fig:fusion}
+\end{figure}
+
+In \cite{liang_foundations_2023} the classification for multistream models is based on the timing of interaction between the streams.
+While early interaction is referred to as early fusion, late interaction is called late fusion. Note that in the survey the authors differentiate between coordination and fusion. While fusion creates one final representation, in coordination the two streams interact, creating to seperate representations. In this thesis I will refer to both as fusion, as the two streams interact to create a joint representation.
+
+In the fusion process, alignment is achieved between the streams using implicit or explicit alignment methods.
+This thesis focuses on implicit alignment using cross-modal transformers.
 
 
 \section{Contrastive Alignment}
+Models like CLIP \cite{radford_learning_2021} use contrastive learning based on cosine similarity to align modalities. The
 
+The cosine similarity between two latents is a simple similarity function which is covered in more detail in Section \ref{sec:alignment_measures}.
+
+
+Pretraining in the model consist of one task, namely the following function $\phi: I \times T \rightarrow \{0,1\}$ that predicts if a given image $I$ and text $T$ match.
+
+The contrastive loss function below \ref{eq:clip_loss} encourages similar concepts to have similar representations, while dissimilar concepts are pushed apart in the latent space.
+Similarity scores of a batch of $N$ (image, caption) pairs are calculated, resulting in a $N \times N$ matrix. The logits of the scores are learned using cross entropy.
+
+
+
+
+% \begin{equation}
+% L = \text{cross\_entropy}(|V_e \cdot L_e^T| \cdot \exp(t))
+% \label{eq:clip_loss}
+% \end{equation}
+
+\begin{align}
+\text{logits} &= V_e \cdot L_e^T \cdot \exp(t) \\
+L_{CLIP} &= \frac{1}{2}\left[\text{cross\_entropy}(\text{logits}, \text{labels}, \text{axis}=0) + \text{cross\_entropy}(\text{logits}, \text{labels}, \text{axis}=1)\right]
+\label{eq:clip_loss}
+\end{align}
+
+where $V_e$ and $L_e$ are the encoded vision and language representations with same dimensionality $m$, and $t$ is a learned temperature parameter \cite{radford_learning_2021}. The loss consists of two cross entropy losses, one for each modality.
+
+While CLIP still resembles the dual stream architecture, as V&L are encoded using BERT \cite{devlin_bert_2019} and ViT \cite{dosovitskiy_image_2021}, there is no interaction between the modalities in the architecture. The alignment is purely driven by the contrastive loss function.
+In ouf approach of dual stream architecture, modality correspondence is only implicitly achieved in the cross-attention layers.
+
+
+\section{Cross-Attention}
+
+In \cite{lu_vilbert_2019} the authors proposed the coattention modules in specific depths to achieve alignment in pretraining. This is an extention to the single-stream BERT transformers \cite{devlin_bert_2019}.
+While BERT employs self-attention modules, ViLBERT strategically inserts cross-attention modules embedded in between of self-attention modules.
+
+Pretraining was realized in three tasks, similar to the pretraining tasks in BERT. Namely Masked Image Modelling (MIM), Masked Language Modelling (MLM) and alignment prediction (AP).
+
+%further explain exact implementation decisions, eg what probabilities, etc
+In the MIM step, 45\% %???!
+of the image regions are masked. The model has to learn to unmask the regions. In this work, I decided to implement a contrastive MIM approach as in \cite{hondru_masked_2025, }
+
+
+\section{Alignment}
+
+In the dual-stream architecture we use in our experiments utilize cross-attention transformer blocks to achieve implicit alignment. In order to analyze at what depth cross-modal correspondence occurs, it is mandatory have quantitative measures of alignment.
+
+
+\subsection{Representational Alignment}
+
+\subsubsection{Alignment Measures}
+\label{sec:alignment_measures}
+
+\subsection{Layerwise Probing}
+
+\subsection{Visualizations}
 
 
 
@@ -118,7 +206,11 @@ Finding a shared transformation in for the encoder is a non-trivial task, which 
 
 
 
-\chapter{Technical Content}
+% \chapter{Technical Content}
+
+\chapter{Experiments}
+
+In the initial phase the three pretraining tasks were implemented and tested. To test effeciveness of each task, different subsets of the three pretraining tasks where evaluated. Experiments showed, that the
 
 
 \chapter{Conclusion}
