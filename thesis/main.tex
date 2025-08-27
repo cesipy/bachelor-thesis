@@ -21,9 +21,9 @@
 
 Multimodal transformers achieve cross-modal understanding by implicitly learning to align representations from different modalities such as vision and language.
 Dual-stream architectures utilize separate encoders for each modality before attending between hidden representations in later layers via cross-attention.
-Despite its success, the optimal depth for cross-modal alignment in these architectures remains unclear. This thesis investigates alignment depth by systematically inserting cross-attention modules at various depths in dual-stream multimodal transformers.
+Despite its success, the optimal depth for cross-modal correspondence in these architectures remains unclear. This thesis investigates alignment depth by systematically inserting cross-attention modules at various depths in dual-stream multimodal transformers.
 We measure alignment of hidden representations using alignment measures like Centered Kernel Alignment (CKA) and cosine similarity. Furthermore we quantitatively evaluate the models on alignment-sensitive tasks such as visual question answering and referring expression comprehension. We conduct experiments to analyze performance and examine asymmetries in alignment between modalities.
-In addition, we visually analyze the hidden states after cross-attention modules to gain insights into the alignment process.
+In addition, we visually analyze the hidden states after cross-attention modules to gain insights into the fusion process.
 
 % Our findings show that \dots
 
@@ -112,7 +112,8 @@ As a baseline I will take the output of the encoder stage and compare them to th
 
 
 
-Modalities are in
+%mention mutual information in modalities. so how homogeneous or heterogenous
+
 
 \section{Architectures}
 
@@ -168,8 +169,8 @@ L_{CLIP} &= \frac{1}{2}\left[\text{cross\_entropy}(\text{logits}, \text{labels},
 
 where $V_e$ and $L_e$ are the encoded vision and language representations with same dimensionality $m$, and $t$ is a learned temperature parameter \cite{radford_learning_2021}. The loss consists of two cross entropy losses, one for each modality.
 
-While CLIP still resembles the dual stream architecture, as V&L are encoded using BERT \cite{devlin_bert_2019} and ViT \cite{dosovitskiy_image_2021}, there is no interaction between the modalities in the architecture. The alignment is purely driven by the contrastive loss function.
-In ouf approach of dual stream architecture, modality correspondence is only implicitly achieved in the cross-attention layers.
+While CLIP still resembles the dual stream architecture, as V\&L are encoded using BERT \cite{devlin_bert_2019} and ViT \cite{dosovitskiy_image_2021}, there is no interaction between the modalities in the architecture. The alignment is purely driven by the contrastive loss function.
+In our approach of dual stream architecture, modality correspondence is only implicitly achieved in the cross-attention layers.
 
 
 \section{Cross-Attention}
@@ -181,13 +182,39 @@ Pretraining was realized in three tasks, similar to the pretraining tasks in BER
 
 %further explain exact implementation decisions, eg what probabilities, etc
 In the MIM step, 45\% %???!
-of the image regions are masked. The model has to learn to unmask the regions. In this work, I decided to implement a contrastive MIM approach as in \cite{hondru_masked_2025, }
+of the image regions are masked. The model has to learn to unmask the regions. In this work, I decided to implement a contrastive MIM approach as proposed in \cite{hondru_masked_2025,wu_denoising_2023}.
+Although contrastive approaches are different from direct image reconstruction using regression, \cite{wu_denoising_2023} showed that contrastive approaches result in similar latent representations as regression based approaches.
+
+Cross-attention is an adaptation of the typical attention mechanism \cite{vaswani_attention_2023}. The fundamental idea of the transformer is to learn a transformation of the input to make similarity search easier afterward.
+Technically, the transformer learns three transformation matrices $W_Q, W_K, W_V$ that project input $X$ to a new representation. Those representations maximize the equation $\text{Attention}(Q,K,V) = \text{softmax}(\frac{QK^T}{\sqrt{d_k}})V$.
+In the cross-attention layer keys and values are exchanged between modalities, as shown in
+
+\begin{figure}[h]
+  \centering
+  \begin{minipage}{0.45\textwidth}
+    \centering
+    \includegraphics[width=0.4\textwidth]{res/attention-module.png}
+    \caption{Encoder block. \cite{vaswani_attention_2023}.}
+    \label{fig:attention-module}
+  \end{minipage}
+  \hfill
+  \begin{minipage}{0.45\textwidth}
+    \centering
+    \includegraphics[width=0.8\textwidth]{res/co-attention-module.png}
+    \caption{ViLBERT's cross-attention block. \cite{lu_vilbert_2019}.}
+    \label{fig:co-attention-module}
+  \end{minipage}
+\end{figure}
+
+
 
 
 \section{Alignment}
 
 In the dual-stream architecture we use in our experiments utilize cross-attention transformer blocks to achieve implicit alignment. In order to analyze at what depth cross-modal correspondence occurs, it is mandatory have quantitative measures of alignment.
 
+
+Experiments showed that the original pretraining tasks of ViLBERT produces weak representational alignment scores. Therefore a contrastive loss term was added to the pretraining tasks to further encourage cross-modal correspondence.
 
 \subsection{Representational Alignment}
 
@@ -210,7 +237,13 @@ In the dual-stream architecture we use in our experiments utilize cross-attentio
 
 \chapter{Experiments}
 
-In the initial phase the three pretraining tasks were implemented and tested. To test effeciveness of each task, different subsets of the three pretraining tasks where evaluated. Experiments showed, that the
+In the initial phase the three pretraining tasks were implemented and tested. To test effeciveness of each task, different subsets of the three pretraining tasks where evaluated. Experiments showed, that the AP alone did not work at all. Even after training for  four epochs on a subset of Conceptual captions of 200k samples, the model did not learn anything useful. The loss stayed constant and the accuracy of the alignment prediction was at chance level. In combination with other tasks, the AP task achieved a accuracy of around 90 \%.
+
+To get better alignment incentives experiments with the AP loss replaced with Info-NCE %cite this!
+loss were conducted.
+This achieved significantly better results for the alignment task and produced better alignment scores with the metrics CKA, SVCCA, cosine similarity.
+
+
 
 
 \chapter{Conclusion}
