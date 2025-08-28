@@ -6,6 +6,7 @@
 \usepackage{lmodern}     % easiest way to get outline fonts with T1 encoding
 \usepackage{amsmath}
 \usepackage{amssymb}
+\usepackage{float}
 
 
 \title{Probing Layer-wise Alignment Depth in Multimodal Transformers}
@@ -130,7 +131,7 @@ combining the data is inherently difficult. By encoding each modality to a more 
 
 \begin{figure}[h]
   \centering
-  \includegraphics[width=0.6\textwidth]{res/fusion.png}
+  \includegraphics[width=0.7\textwidth]{res/fusion.png}
   \caption{Timing of interaction between modalities in multistream models. \cite{liang_foundations_2023}.}
   \label{fig:fusion}
 \end{figure}
@@ -213,17 +214,104 @@ In the cross-attention layer keys and values are exchanged between modalities, a
 
 In the dual-stream architecture we use in our experiments utilize cross-attention transformer blocks to achieve implicit alignment. In order to analyze at what depth cross-modal correspondence occurs, it is mandatory have quantitative measures of alignment.
 
+In the literature there emerged two main methods: Analysis of latent representations (eg. \cite{kornblith_similarity_2019}) and probing at inference time (eg. \cite{frank_vision-and-language_2021}).
+\\
 
+%TODO: add somewhere else, here not apt
 Experiments showed that the original pretraining tasks of ViLBERT produces weak representational alignment scores. Therefore a contrastive loss term was added to the pretraining tasks to further encourage cross-modal correspondence.
 
+
 \subsection{Representational Alignment}
+
+Multi-layer neural networks compute hidden representations as input for the next layer. Representational analysis examines similarities in those representations. The analysis can be multifacetted with possible comparisons across different layers and different architectures.
+\cite{kornblith_similarity_2019} establish a framework of a \textit{similarity function} with Centered Kernel Alignment (CKA) to compare activations between different layers and models.
+\\
+
+A similarity function is a funtion $\varphi: \mathbb R^n \times \mathbb R^n \rightarrow \mathbb R$.
+Therefore two vectors of same dimensionality $n$ compared. $u,v \in \mathbb{R}^n: \varphi(u, v)$ and result in a scalar.
+\cite{kornblith_similarity_2019} showed, that such functions demand the following properties:
+\begin{enumerate}
+  \item \label{prop:orthogonal} Invariance to orthogonal transformations: For orthogonal matrices $A, B$ (where $A^T A = I \Rightarrow A^{-1} = A^T$), the similarity score remains unchanged: $\varphi(Au, Bv) = \varphi(u, v)$
+
+  \item \label{prop:scaling} Invariance to isotropic scaling: For scalars $c, d \in \mathbb R ^+$, uniform scaling preserves similarity: $\varphi(cu, dv) = \varphi(u, v)$
+
+  \item \label{prop:invertible} No invariance to invertible transformations: A regular invertible linear transformation.
+\end{enumerate}
+
 
 \subsubsection{Alignment Measures}
 \label{sec:alignment_measures}
 
+In the literature several measures where proposed. In the structural analysis of ViLVERT's learned representations between modalities in this work I implemented several measurements.
+
+In this section the focus is on Centered Kernel Alignment (CKA) \cite{kornblith_similarity_2019}.
+
+The basic idea behind this measurement is to establish a scalar value for the structure of a given representation. Especially, CKA utilizes a dot product-based similarity between examples and combines it with dot products between features.
+
+Let $X, Y$ be the activations of two models to compare. $x_{i,:}$, or in language terms, the row, represents the activations of a single sample. Therefore, for a fixed $i$, $x_{i,j}$ are the features in an example.
+
+By computing $XX^T$, the similarities between examples are calculated. On the other hand, $X^TX$ computes the similarities between features across all samples.
+The relationship between $XX^T$ and $X^TX$, represented by the dot product of flattened samples is the core idea of CKA.
+
+\begin{equation}
+  \centering
+  < flatten(XX^T), flatten(YY^T) > = tr(XX^TYY^T) = ||Y^TX||_F^2
+  \label{eq:cka_unnormalized}
+\end{equation}
+
+The intuition behind \ref{eq:cka_unnormalized} is to measure the similarity between features from X and Y.
+The equation still unnormalized and requires enormous compute resources for large datasets.
+
+For centered $X, Y$, the following equation holds, as shown by \cite{bojar_findings_2018}:
+
+\begin{equation}
+  \frac{1}{(n-1)^2} tr(XX^TYY^T) = ||cov(X^T, Y^T)||_F^2
+  \label{eq:hilbert-schimdt independence}
+\end{equation}
+
+which leads to the \textbf{HSIC}\:
+
+\begin{equation}
+  HSIC(K,L) = \frac{1}{(n-1)^2} tr(KHLH)
+\end{equation}
+
+where $H = I - \frac{1}{n}\textbf{11}^T$ is the centering matrix, and $K, L$ are kernel matrices.
+The function holds the property \ref{prop:orthogonal}, but not the isotropic scaling property \ref{prop:scaling}. Therefore it is extendet to
+
+\begin{equation}
+  CKA(K,L) = \frac{HSIC(K,L)}{\sqrt{HSIC(K, K) HSIC(L,L)}}
+\end{equation}
+
+In order to compute the CKA score for a sufficiently parameterized model and a datasets with substantial size, all the latent representations have to be kept in memory.
+As this is not feasible on the hardware used for this work, the minibatch version proposed by \cite{nguyen_wide_2021} was adapted. The biased original \textbf{HSIC} estimator was substituted with a unbiased version of \textbf{HSIC} \cite{song_feature_2012}.
+
+Using this adaptation, the HSIC estimator is independent of the batch size.
+
+As noted in \cite{tjandrasuwita_understanding_2025,huh_platonic_2024} in large vision and language models, the individual structures can be quite dissimilar. Although for some tokens $t_i \in T$ there exists one or more corresponding image patch $p_j \in P$, the overall structure of the representations can be quite different. Both modalities can be really heterogeneous and contain only few mutual information.
+
+% add example here
+A supporting example is the following from the pretraining set of Conceptual Captions \cite{sharma_conceptual_2018}:
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\textwidth]{res/conceptual-captions-example.png}
+  \caption{Sample from conceptual captions with caption: "a commuter train travels next" \cite{sharma_conceptual_2018}.}
+  % this is from validation set, maybe i need further citation: a commuter train travels next	http://l7.alamy.com/zooms/aa08dbd5cc744c708c7b5683d78dcb3c/a-metro-north-commuter-train-travels-next-to-the-harlem-river-in-the-eyf61w.jpg
+  \label{fig:conceptual-caption}
+\end{figure}
+
+The caption is "a commuter train travels next". Only a small portion of the image contains really the train, so only very few of the 196 patches have the train in it. The upper $\frac1 4$ of the image has nothing to do with it at all.
+Therefore, the representations for V\&L can be quite different and only share a small amount of mutual information. Thus the global alignment which is calculated using CKA over all intermediate representations is quite low.
+
+Hence this thesis utilizes mutual k-nearest neighbor (k-NN) based cosine similarity as a local alignment measure.
+
+
+
 \subsection{Layerwise Probing}
 
+
 \subsection{Visualizations}
+
 
 
 
@@ -242,6 +330,19 @@ In the initial phase the three pretraining tasks were implemented and tested. To
 To get better alignment incentives experiments with the AP loss replaced with Info-NCE %cite this!
 loss were conducted.
 This achieved significantly better results for the alignment task and produced better alignment scores with the metrics CKA, SVCCA, cosine similarity.
+
+
+As the original CKA implementation is computationally expensive, \cite{nguyen_wide_2021} implemented a more efficient version working with minibatches.
+
+
+\textbf{Datasets: } For the pretraining process, this work's architecture was trained on a subset of the Conceptual Captions dataset \cite{sharma_conceptual_2018}. The dataset contains around 3.3 million image-caption pairs scraped from the internet. The captions were generated using an alt-text algorithm, so the quality of the captions is quite noisy. However, the dataset is large and diverse, making it suitable for pretraining multimodal models.
+As about one third of the links were broken and we only downloaded a subset, the dataset shrunk in size to around 700k. For different training runs, a randomized subset was used, as the hardware was limited.
+For testing, the \textit{Hateful Memes dataset} \cite{kiela_hateful_2021} was used. This data collection is well suited for multimodal models, as the hateful memes require both modalities to be understood. In addition, cross-modality correspondence is more complex than simple caption matching, as humour has complex relationships between the vision and language modalities.
+The dataset contains around 10k samples, with a balanced distribution of hateful and non-hateful memes.
+
+To also test alignment on a different task, the 
+
+
 
 
 
