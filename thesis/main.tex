@@ -83,37 +83,67 @@ However alignment in multimodal transformers is not well understood. Despite the
 
 \section{Multimodal Learning}
 
-The world consists of physical objects that follow the laws of physics. Humans interacting with the world, sample data about the physical objects in various ways. The signals we get from the different senses are inhomogeneous. While there are sensory data points from our skin, we also sample auditory and visual signals from the environment. The brain collects the signals and processes them for us to have an abstract model of the world.
-Here the different data streams of different kinds of data represent modalities.
+The world consists of physical objects that follow the laws of physics. Humans interacting with the world sample data about the physical objects in various ways. The signals we get from the different senses are inhomogeneous. While there are sensory data points from our skin, we also sample auditory and visual signals from the environment. The brain collects the signals and processes them to have an abstract model of the world.
+In this metonomy the senses represent different \textit{modalities}.
+
+%Here the different data streams of different kinds of data represent modalities.
 
 %maybe remove
-Different animals have different perceptions of the same world, so you can think of different encoders for different species.
+Different animals have different perceptions of the same world, as dogs only see in two colors, while humans have trichromatic vision. Bats use echolocation to navigate in the dark, so you can think of different encoders for different species.
 
 When we perceive a tree in the world, we combine multiple sensory signals to one platonic idea of "tree-ness".
 
-This idea of our own perception sparked interest in the machine learning community to combine different modalities to achieve a more holistic understanding of the world. Here a modality is simply a specific way of recording data from the world to a digitized format. For example, when there is a tree, one could capture an audio recording of the leaves rustling in the wind, capture a picture of the tree and describing it in natural language. The modalities here have different data formats, but convey a shared information.
+This notion of our own perception sparked interest in the machine learning community to combine different modalities to achieve a more holistic understanding of the world. Here a modality is simply a specific way of recording data from the world to a digitized format. For example, when there is a tree, one could capture an audio recording of the leaves rustling in the wind, capture a picture of the tree and describing it in natural language. The modalities here have different data formats, but convey a shared information.
 
-The central challenge is learning to align these heterogeneous representations.
+The central challenge is learning to align these heterogeneous representations. This results in a new representation combining mutual information of the distinct embeddings and their distinct information.
 
-With the rise of encoder models like word2vec \cite{mikolov_efficient_2013} and later BERT \cite{devlin_bert_2019} vector representations of data became popular. The core idea is to have a function $enc: \mathbb{R}^n \rightarrow \mathbb{R}^m$ that maps the data points to a vector space of dimensionality $m$. Here in the training step a matrix $W$ is estimated/calculated, so that the vector for a datapoint is calculated using $z = W x +B$. The high dimensional vector $z$ is referred to as the representation, latent representation or activations. In this work, those terms are used interchangeably.
+With the rise of encoder models like word2vec \cite{mikolov_efficient_2013} and later BERT \cite{devlin_bert_2019} vector representations of data became popular. The core idea is to have a function $enc: \mathbb{R}^n \rightarrow \mathbb{R}^m$ that maps the data points to a vector space of dimensionality $m$. Here in the training step the matrix $W$ is estimated/calculated, so that the vector for a datapoint is calculated using $z = W x +B$. The high dimensional vector $z$ is referred to as the representation, latent representation or activations. In this work, those terms are used interchangeably.
 The learned representation is then used for a down-stream task like classification, regression or databases in form of vector databases.
 
 There are multiple benefits of having a learned hidden representation. First, the representation has a fixed dimensionality. For natural language texts with different lengths can be encoded to a fixed length. The major advantage is the ability to use mathematical operations on the vectors. Thus dot products, Euclidean distances, outer products and other operations are well-defined and have a meaning.
 
 Multimodal research focuses on encoding two or more different data formats to a representation including information from multiple modalities.
 The task of bringing the modalities together is called fusion \cite{liang_foundations_2023}
+
+
+\subsection{To be named}
+A modality in machine learning refers to a way data is recorded and stored in different data formats.
+With the enormous corpus of data available in the internet there is a lot of data spread in various modalities. For example videos on YouTube include relevant information that is not available in the corpus of natural language alone \cite{li_multimodal_2024}. Current machine learning models utilize self-supervised learning to pretrain only on the language modality of the internet. Extending pretraining on other modalities
+prevalent in the web can increase performance significantly \cite{boehm_harnessing_2022}.
+
+Therefore multimodality in machine learning refers to multiple modalities interacting with each other.
+
 In modality theory there is the distinction of raw and abstract modalities \cite{liang_foundations_2023}. The distinction is not binary, but rather continuous and also rather a philosophical concept. Data signals detected by a sensor are raw, while processed data and further away are abstract.
 The notion of abstract representations of modalities was also discussed in \cite{huh_platonic_2024} where they investigate the hypothesis, that models trained with stochastic gradient descent on different data and different modalities converge to a shared model. This hypothesis indicates a platonic ground truth towards models converge. When models with enough parameters are trained on a sufficiently large dataset, they converge to a latent representation in diverse modalities.
 This hypothesis is relevant for dual-stream architectures like ViLBERT. In this work, I focus individually encoded modalities interacting at various depths after the initial encoding step.
 As a baseline I will take the output of the encoder stage and compare them to the cross-attention version. This will further shed light on the platonic representation hypothesis.
 
-% TODO: is this even true? maybe it say only that with the dependence on a few foundational models, this will further have more dependencies?
+
+There is also the disinction between homogeneous and heterogeneous modalities \cite{liang_foundations_2023}. While points of data sampled from homogeneous distributions share structure, qualities and result in similar representations, heterogeneous modalities are inherently different. For example, vision and language are heterogeneous, as the data structure is different. Vision data is continuous and spatiotemporal, while natural language is discrete and sequential.
+
+%TODO: replace this fid with better one.
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.7\textwidth]{res/venn-diagram2.png}
+  \caption{Different . \cite{liang_foundations_2023}.}
+  %from morency's paper
+  \label{fig:homogeneous-vs-heterogeneous}
+\end{figure}
+
+
+In general there are two main properties in multimodal learning \cite{li_multimodal_2024,liang_foundations_2023}.
+\\
+
+i) Different modalities are heterogeneous. In \cite{liang_foundations_2023} is argued that information in modalities has different structures, amount of noise and varied distributions.
+
+ii) Modalities share some information about an underlying ground truth. The mutual information can be aligned between them and further complement each other with new information.
 
 
 
 
 
-%mention mutual information in modalities. so how homogeneous or heterogenous
+%mention mutual information in modalities. so how homogeneous or heterogeneous
+
 
 
 \section{Architectures}
@@ -171,24 +201,22 @@ L_{CLIP} &= \frac{1}{2}\left[\text{cross\_entropy}(\text{logits}, \text{labels},
 where $V_e$ and $L_e$ are the encoded vision and language representations with same dimensionality $m$, and $t$ is a learned temperature parameter \cite{radford_learning_2021}. The loss consists of two cross entropy losses, one for each modality.
 
 While CLIP still resembles the dual stream architecture, as V\&L are encoded using BERT \cite{devlin_bert_2019} and ViT \cite{dosovitskiy_image_2021}, there is no interaction between the modalities in the architecture. The alignment is purely driven by the contrastive loss function.
-In our approach of dual stream architecture, modality correspondence is only implicitly achieved in the cross-attention layers.
+In our approach of dual stream architecture, modality correspondence is only implicitly achieved in the cross-attention \cite{lu_vilbert_2019} layers.
 
 
 \section{Cross-Attention}
 
-In \cite{lu_vilbert_2019} the authors proposed the co-attention modules in specific depths to achieve alignment in pretraining. This is an extension to the single-stream BERT transformers \cite{devlin_bert_2019}.
-While BERT employs self-attention modules, ViLBERT strategically inserts cross-attention modules embedded in between of self-attention modules.
+In \cite{lu_vilbert_2019} the authors proposed co-attention modules at intermediate depths to achieve cross-modal alignment during pretraining. This extends the single-stream BERT architecture \cite{devlin_bert_2019}, where only self-attention is used. In ViLBERT, cross-attention layers are inserted between self-attention layers, enabling vision and language representations to interact explicitly.
 
-Pretraining was realized in three tasks, similar to the pretraining tasks in BERT. Namely Masked Image Modelling (MIM), Masked Language Modelling (MLM) and alignment prediction (AP).
+Pretraining in ViLBERT was realized using three tasks: Masked Language Modelling (MLM), Masked Image Modelling (MIM), and Alignment Prediction (AP). In the MIM task, a portion of the image regions are masked and the model has to reconstruct them. In this work, I adapt contrastive MIM approaches as proposed in \cite{hondru_masked_2025,wu_denoising_2023}. Although these differ from regression-based reconstruction, \cite{wu_denoising_2023} showed that contrastive methods lead to comparable latent representations.
 
-%further explain exact implementation decisions, eg what probabilities, etc
-In the MIM step, 45\% %???!
-of the image regions are masked. The model has to learn to unmask the regions. In this work, I decided to implement a contrastive MIM approach as proposed in \cite{hondru_masked_2025,wu_denoising_2023}.
-Although contrastive approaches are different from direct image reconstruction using regression, \cite{wu_denoising_2023} showed that contrastive approaches result in similar latent representations as regression based approaches.
+Cross-attention itself is a modification of the standard attention mechanism \cite{vaswani_attention_2023}. The transformer computes three projections of the input, $Q, K, V$, with trainable matrices $W_Q, W_K, W_V$. The attention operation is then
 
-Cross-attention is an adaptation of the typical attention mechanism \cite{vaswani_attention_2023}. The fundamental idea of the transformer is to learn a transformation of the input to make similarity search easier afterward.
-Technically, the transformer learns three transformation matrices $W_Q, W_K, W_V$ that project input $X$ to a new representation. Those representations maximize the equation $\text{Attention}(Q,K,V) = \text{softmax}(\frac{QK^T}{\sqrt{d_k}})V$.
-In the cross-attention layer keys and values are exchanged between modalities, as shown in
+\[
+\text{Attention}(Q,K,V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V.
+\]
+
+In cross-attention, queries are taken from one modality while keys and values come from another, allowing direct information exchange between modalities. This mechanism is illustrated in Figure \ref{fig:co-attention-module}.
 
 \begin{figure}[h]
   \centering
@@ -202,17 +230,52 @@ In the cross-attention layer keys and values are exchanged between modalities, a
   \begin{minipage}{0.45\textwidth}
     \centering
     \includegraphics[width=0.8\textwidth]{res/co-attention-module.png}
-    \caption{ViLBERT's cross-attention block. \cite{lu_vilbert_2019}.}
+    \caption{ViLBERT cross-attention block. \cite{lu_vilbert_2019}.}
     \label{fig:co-attention-module}
   \end{minipage}
 \end{figure}
+
+While ViLBERT fixed the placement of co-attention to specific depths, it is still unclear at which layer alignment is most effective. This motivates the experiments in this thesis, where cross-attention modules are systematically inserted at different depths and their effect on representational alignment is evaluated.
+
+
+
+% In \cite{lu_vilbert_2019} the authors proposed the co-attention modules in specific depths to achieve alignment in pretraining. This is an extension to the single-stream BERT transformers \cite{devlin_bert_2019}.
+% While BERT employs self-attention modules, ViLBERT strategically inserts cross-attention modules embedded in between of self-attention modules.
+
+% Pretraining was realized in three tasks, similar to the pretraining tasks in BERT. Namely Masked Image Modelling (MIM), Masked Language Modelling (MLM) and alignment prediction (AP).
+
+% %further explain exact implementation decisions, eg what probabilities, etc
+% In the MIM step, 45\% %???!
+% of the image regions are masked. The model has to learn to unmask the regions. In this work, I decided to implement a contrastive MIM approach as proposed in \cite{hondru_masked_2025,wu_denoising_2023}.
+% Although contrastive approaches are different from direct image reconstruction using regression, \cite{wu_denoising_2023} showed that contrastive approaches result in similar latent representations as regression based approaches.
+
+% Cross-attention is an adaptation of the typical attention mechanism \cite{vaswani_attention_2023}. The fundamental idea of the transformer is to learn a transformation of the input to make similarity search easier afterward.
+% Technically, the transformer learns three transformation matrices $W_Q, W_K, W_V$ that project input $X$ to a new representation. Those representations maximize the equation $\text{Attention}(Q,K,V) = \text{softmax}(\frac{QK^T}{\sqrt{d_k}})V$.
+% In the cross-attention layer keys and values are exchanged between modalities, as shown in
+
+% \begin{figure}[h]
+%   \centering
+%   \begin{minipage}{0.45\textwidth}
+%     \centering
+%     \includegraphics[width=0.4\textwidth]{res/attention-module.png}
+%     \caption{Encoder block. \cite{vaswani_attention_2023}.}
+%     \label{fig:attention-module}
+%   \end{minipage}
+%   \hfill
+%   \begin{minipage}{0.45\textwidth}
+%     \centering
+%     \includegraphics[width=0.8\textwidth]{res/co-attention-module.png}
+%     \caption{ViLBERT's cross-attention block. \cite{lu_vilbert_2019}.}
+%     \label{fig:co-attention-module}
+%   \end{minipage}
+% \end{figure}
 
 
 
 
 \section{Alignment}
 
-In the dual-stream architecture we use in our experiments utilize cross-attention transformer blocks to achieve implicit alignment. In order to analyze at what depth cross-modal correspondence occurs, it is mandatory have quantitative measures of alignment.
+The dual-stream architecture we use in our experiments utilizes cross-attention transformer blocks to achieve implicit alignment. In order to analyze at what depth cross-modal correspondence occurs, it is mandatory have quantitative measures of alignment.
 
 In the literature there emerged two main methods: Analysis of latent representations (eg. \cite{kornblith_similarity_2019}) and probing at inference time (eg. \cite{frank_vision-and-language_2021}).
 \\
@@ -349,7 +412,7 @@ As the original CKA implementation is computationally expensive, \cite{nguyen_wi
 
 \textbf{Datasets: } For the pretraining process, this work's architecture was trained on a subset of the Conceptual Captions dataset \cite{sharma_conceptual_2018}. The collection bears around 3.3 million image-caption pairs scraped from the internet. The captions were generated using an alt-text algorithm, so the quality of the captions is quite noisy. However, the data corpus is large and diverse, making it suitable for pretraining multimodal models.
 As about one third of the links were broken and we only downloaded a subset, the dataset shrunk in size to around 700k. For different training runs, a randomized subset was used, as the hardware was limited.
-For testing, the \textit{Hateful Memes set} \cite{kiela_hateful_2021} was used. This data collection is well suited for multimodal models, as the hateful memes require both modalities to be understood. In addition, cross-modality correspondence is more complex than simple caption matching, as humour has complex relationships between the vision and language modalities.
+For testing, the \textit{Hateful Memes set} \cite{kiela_hateful_2021} was used. This data collection is well suited for multimodal models, as the hateful memes require both modalities to be understood. In addition, cross-modality correspondence is more complex than simple caption matching, as humor has complex relationships between the vision and language modalities.
 The dataset consists of around 10k samples, with a balanced distribution of hateful and non-hateful memes.
 
 Furthermore we test alignment on another multimodal dataset, namely the \textit{MM-IMDb dataset} \cite{arevalo_gated_2017}. This dataset contains movie plots and posters, with the task of predicting the genre of the movie. The dataset includes around 25k samples, with a multi-label classification task of 23 genres.
