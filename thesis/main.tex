@@ -43,7 +43,6 @@ In addition, we visually analyze the hidden states after cross-attention modules
 
 Human perception is fundamentally multimodal, integrating multiple senses to understand the world.
 This naturally inspires researchers to develop artificial intelligence systems with the same capabilities. In fields like autonomous driving, medical data analysis and robotics, systems processing vision, language and audio are essential for understanding complex environments.
-
 The transformer architecture \cite{vaswani_attention_2023} and the inherent attention mechanism revolutionized machine learning and led to the state-of-the-art (SOTA) performance in many tasks.
 At first transformers were utilized for natural language processing (NLP) and sequential data modelling.
 Building on this success, transformers were later adapted for computer vision tasks, achieving SOTA performance \cite{dosovitskiy_image_2021} and demonstrating the architecture's versatility with minimal inductive bias.
@@ -52,8 +51,7 @@ Multimodal transformer research employs several architectural approaches to achi
 Dual-stream architectures like ViLBERT \cite{lu_vilbert_2019} use several layers of cross-attention to achieve alignment between the two modalities vision and language. More prominent architectures like CLIP \cite{radford_learning_2021} also use separate encoders before learning a unified representation using contrastive learning. The loss function encourages similar concepts to have similar representations, while dissimilar concepts are pushed apart in the latent space.
 % This leads to a joint representation of vision and language, allowing the model to understand and relate both modalities.
 
-However alignment in multimodal transformers is not well understood. Despite their success, it is unclear at what layer depth alignment between modalities is most effective. This thesis investigates optimal depth for dual-stream multimodal transformers like ViLBERT. Through systematic insertion of cross-attention modules at various depths, we aim to identify where cross-modal alignment emerges and how it influences performance on alignment-sensitive tasks. Alignment of hidden representations in different depths are measured using alignment measures like CKA \cite{kornblith_similarity_2019} and cosine similarity. The former allows for detailed structural analysis of cross modal interactions, while the latter provides simple pairwise similarity measures. We evaluate the resulting models on tasks such as image-text retrieval and referring expression comprehension. Furthermore this thesis visually analyses hidden states after cross-attention modules to gain insights into the alignment process.
-
+However alignment in multimodal transformers is not well understood. Despite their success, it is unclear at what layer depth alignment between modalities is most effective. This thesis investigates optimal depth for dual-stream multimodal transformers like ViLBERT. Through systematic insertion of cross-attention modules at various depths, we aim to identify where cross-modal alignment emerges and how it influences performance on alignment-sensitive tasks. Alignment of hidden representations in different depths are measured using alignment measures like CKA \cite{kornblith_similarity_2019} and cosine similarity. The former allows for detailed structural analysis of cross modal interactions, while the latter provides simple pairwise similarity measures. We evaluate the resulting models on tasks such as image-text retrieval and referring expression comprehension. Furthermore this thesis visually analyses hidden states after cross-attention modules to gain insights into the alignment process.\\
 \textbf{Research Question:} This work investigates alignment in dual-stream multimodal transformers like ViLBERT by addressing the following questions:
 \begin{itemize}
     \item At which layer depths does meaningful cross-modal alignment emerge?
@@ -85,12 +83,9 @@ However alignment in multimodal transformers is not well understood. Despite the
 
 The world consists of physical objects that follow the laws of physics. Humans interacting with the world sample data about the physical objects in various ways. The signals we get from the different senses are inhomogeneous. While there are sensory data points from our skin, we also sample auditory and visual signals from the environment. The brain collects the signals and processes them to have an abstract model of the world.
 In this metonomy the senses represent different \textit{modalities}.
-
 %Here the different data streams of different kinds of data represent modalities.
-
 %maybe remove
 Different animals have different perceptions of the same world, as dogs only see in two colors, while humans have trichromatic vision. Bats use echolocation to navigate in the dark, so you can think of different encoders for different species.
-
 When we perceive a tree in the world, we combine multiple sensory signals to one platonic idea of "tree-ness".
 
 This notion of our own perception sparked interest in the machine learning community to combine different modalities to achieve a more holistic understanding of the world. Here a modality is simply a specific way of recording data from the world to a digitized format. For example, when there is a tree, one could capture an audio recording of the leaves rustling in the wind, capture a picture of the tree and describing it in natural language. The modalities here have different data formats, but convey a shared information.
@@ -101,10 +96,8 @@ With the rise of encoder models like word2vec \cite{mikolov_efficient_2013} and 
 The learned representation is then used for a down-stream task like classification, regression or databases in form of vector databases.
 
 There are multiple benefits of having a learned hidden representation. First, the representation has a fixed dimensionality. For natural language texts with different lengths can be encoded to a fixed length. The major advantage is the ability to use mathematical operations on the vectors. Thus dot products, Euclidean distances, outer products and other operations are well-defined and have a meaning.
-
 Multimodal research focuses on encoding two or more different data formats to a representation including information from multiple modalities.
 The task of bringing the modalities together is called fusion \cite{liang_foundations_2023}
-
 
 \subsection{Modality Theory and Representation Learning}
 A modality in machine learning refers to a way data is recorded and stored in different data formats.
@@ -113,17 +106,14 @@ prevalent in the web can increase performance significantly \cite{boehm_harnessi
 
 % Therefore multimodality in machine learning refers to multiple modalities interacting with each other.
 
-In modality theory there is the distinction of raw and abstract modalities \cite{liang_foundations_2023}. The distinction is not binary, but rather continuous and also rather a philosophical concept. Data signals recorded by a sensor are raw, while processed data and further away are abstract. This thesis focuses on abstract modalities, where each modality is encoded byg a pretrained model (BERT \cite{devlin_bert_2019} and ViT \cite{dosovitskiy_image_2021}).
-
-The notion of abstract representations of modalities is also discussed in \cite{huh_platonic_2024}. Their work investigates the hypothesis stating that sufficiently large models trained with stochastic gradient descent on different data and different modalities converge to a shared model.
-This hypothesis indicates a platonic ground truth towards models converge. When models with enough parameters are trained on a sufficiently large dataset, they converge to a latent representation in diverse modalities.
+In modality theory there is the distinction of raw and abstract modalities \cite{liang_foundations_2023}. The distinction is not binary, but rather continuous and also rather a philosophical concept. Data signals recorded by a sensor are raw, while processed data and further away are abstract. This thesis focuses on abstract modalities, where each modality is encoded byg a pretrained model (BERT \cite{devlin_bert_2019} and ViT \cite{dosovitskiy_image_2021}).\\
+The notion of abstract representations of modalities is also discussed in \cite{huh_platonic_2024}. Their work investigates the hypothesis stating that sufficiently large models trained with stochastic gradient descent on different data and different modalities converge to a shared model.This hypothesis indicates a platonic ground truth towards models converge. When models with enough parameters are trained on a sufficiently large dataset, they converge to a latent representation in diverse modalities.
 This hypothesis is relevant for dual-stream architectures like ViLBERT. In this work, I focus individually encoded modalities interacting at various depths after the initial encoding step.
 The idea is an extension to the manifold hypothesis \cite{bengio_representation_2014,Goodfellow-et-al-2016} stating that real world data lies on a low-dimensional manifold embedded in a high-dimensional space. The platonic representation hypothesis expands this theory to multiple modalities.
 As a baseline, outputs of the pretrained unimodal encoder stage are concatenated
 and compared to the cross-attention version. This will further shed light on the platonic representation hypothesis.
 
-
-In the literature there is also the disinction between \textit{homogeneous} and \textit{heterogeneous} modalities \cite{liang_foundations_2023}. While points of data sampled from homogeneous distributions share structure, qualities and result in similar representations, heterogeneous modalities are inherently different. For example, vision and language are heterogeneous, as the data structure is different. Vision data is continuous and spatiotemporal, while natural language is discrete and sequential.
+In the literature there exists the disinction between \textit{homogeneous} and \textit{heterogeneous} modalities \cite{liang_foundations_2023}. While points of data sampled from homogeneous distributions share structure, qualities and result in similar representations, heterogeneous modalities are inherently different. For example, vision and language are heterogeneous, as the data structure is different. Vision data is continuous and spatiotemporal, while natural language is discrete and sequential.
 
 %TODO: replace this fid with better one.
 \begin{figure}[h]
@@ -133,13 +123,11 @@ In the literature there is also the disinction between \textit{homogeneous} and 
   %from morency's paper
   \label{fig:homogeneous-vs-heterogeneous}
 \end{figure}
-
+The term \textit{Alignment} refers to aligning mutual information and integrate distinct information from the heterogeneous data points in the modalities.
 
 These theoretical foundations lead to two key properties that guide multimodal learning approaches \cite{li_multimodal_2024,liang_foundations_2023}:
 \\
-
-i) Different modalities are heterogeneous. In \cite{liang_foundations_2023} is argued that information in modalities has different structures, amount of noise and varied distributions.
-
+i) Different modalities are heterogeneous. In \cite{liang_foundations_2023} is argued that information in modalities has different structures, amount of noise and varied distributions.\\
 ii) Modalities share some information about an underlying ground truth. The mutual information can be aligned between them and further complement each other with new information.
 
 
@@ -148,12 +136,11 @@ ii) Modalities share some information about an underlying ground truth. The mutu
 
 
 \section{Architectures}
-
 Finding a shared transformation in for the encoder is a non-trivial task, which led to different architectural decisions to solve the problem. The most prominent approaches are Multi-stream models and contrastive learning methods that are based on coordinated approaches.
 
 
-\subsection{Multi stream Alignment}
-Multi stream architectures use separate encoders for each modality.
+\subsection{Multi-stream Alignment}
+Multi-stream architectures use separate encoders for each modality.
 Encoding raw sensory signals results in an abstract representation of the modality that is easier to align.
 
 Raw sensory data of modalities like vision and language have different structures of information. While vision data is inherently spatiotemporal and continuous, natural language is sequential and discrete.
@@ -163,25 +150,20 @@ combining the data is inherently difficult. By encoding each modality to a more 
 \begin{figure}[h]
   \centering
   \includegraphics[width=0.7\textwidth]{res/fusion.png}
-  \caption{Timing of interaction between modalities in multi stream models. \cite{liang_foundations_2023}.}
+  \caption{Timing of interaction between modalities in multi-stream models. \cite{liang_foundations_2023}.}
   \label{fig:fusion}
 \end{figure}
 
-In \cite{liang_foundations_2023} the classification for multi stream models is based on the timing of interaction between the streams.
+In \cite{liang_foundations_2023} the classification for multi-stream models is based on the timing of interaction between the streams.
 While early interaction is referred to as early fusion, late interaction is called late fusion. Note that in the survey the authors differentiate between coordination and fusion. While fusion creates one final representation, in coordination the two streams interact, creating to seperate representations. In this thesis I will refer to both as fusion, as the two streams interact to create a joint representation.
-
 In the fusion process, alignment is achieved between the streams using implicit or explicit alignment methods.
 This thesis focuses on implicit alignment using cross-modal transformers.
 
 
-\section{Contrastive Alignment}
-Models like CLIP \cite{radford_learning_2021} use contrastive learning based on cosine similarity to align modalities. The
-
+\subsection{Contrastive Alignment}
+Models like CLIP \cite{radford_learning_2021} use contrastive learning based on cosine similarity to align modalities.
 The cosine similarity between two latents is a simple similarity function which is covered in more detail in Section \ref{sec:alignment_measures}.
-
-
 Pretraining in the model consist of one task, namely the following function $\phi: I \times T \rightarrow \{0,1\}$ that predicts if a given image $I$ and text $T$ match.
-
 The contrastive loss function below \ref{eq:clip_loss} encourages similar concepts to have similar representations, while dissimilar concepts are pushed apart in the latent space.
 Similarity scores of a batch of $N$ (image, caption) pairs are calculated, resulting in a $N \times N$ matrix. The logits of the scores are learned using cross entropy.
 
@@ -206,11 +188,10 @@ In our approach of dual stream architecture, modality correspondence is only imp
 
 
 \section{Cross-Attention}
-
 In \cite{lu_vilbert_2019} the authors proposed co-attention modules at intermediate depths to achieve cross-modal alignment during pretraining. This extends the single-stream BERT architecture \cite{devlin_bert_2019}, where only self-attention is used. In ViLBERT, cross-attention layers are inserted between self-attention layers, enabling vision and language representations to interact explicitly.
 
 Pretraining in ViLBERT was realized using three tasks: Masked Language Modelling (MLM), Masked Image Modelling (MIM), and Alignment Prediction (AP). In the MIM task, a portion of the image regions are masked and the model has to reconstruct them. In this work, I adapt contrastive MIM approaches as proposed in \cite{hondru_masked_2025,wu_denoising_2023}. Although these differ from regression-based reconstruction, \cite{wu_denoising_2023} showed that contrastive methods lead to comparable latent representations.
-
+\\
 Cross-attention itself is a modification of the standard attention mechanism \cite{vaswani_attention_2023}. The transformer computes three projections of the input, $Q, K, V$, with trainable matrices $W_Q, W_K, W_V$. The attention operation is then
 
 \[
@@ -239,11 +220,10 @@ In cross-attention, queries are taken from one modality while keys and values co
 While ViLBERT fixed the placement of co-attention to specific depths, it is still unclear at which layer alignment is most effective. This motivates the experiments in this thesis, where cross-attention modules are systematically inserted at different depths and their effect on representational alignment is evaluated.
 
 
-
-\section{Alignment}
-
+\chapter{Alignment}
+% \section{Alignment}
+Alignment refers to the notion of identifying mutual information in different modalities and integrate them to a cross-modal representation.
 The dual-stream architecture we use in our experiments utilizes cross-attention transformer blocks to achieve implicit alignment. In order to analyze at what depth cross-modal correspondence occurs, it is mandatory have quantitative measures of alignment.
-
 In the literature there emerged two main methods: Analysis of latent representations (eg. \cite{kornblith_similarity_2019}) and probing at inference time (eg. \cite{frank_vision-and-language_2021}).
 \\
 
@@ -251,7 +231,7 @@ In the literature there emerged two main methods: Analysis of latent representat
 Experiments showed that the original pretraining tasks of ViLBERT produces weak representational alignment scores. Therefore a contrastive loss term was added to the pretraining tasks to further encourage cross-modal correspondence.
 
 
-\subsection{Representational Alignment}
+\section{Representational Alignment}
 
 Multi-layer neural networks compute hidden representations as input for the next layer. Representational analysis examines similarities in those representations. The analysis can be multifacetted with possible comparisons across different layers and different architectures.
 \cite{kornblith_similarity_2019} establish a framework of a \textit{similarity function} with Centered Kernel Alignment (CKA) to compare activations between different layers and models.
@@ -270,31 +250,22 @@ Therefore two vectors of same dimensionality $n$ compared. $u,v \in \mathbb{R}^n
 
   \item \label{prop:invertible} No invariance to invertible transformations: A regular invertible linear transformation.
 \end{enumerate}
-
-
 \textbf{Global vs. local alignment}: Representational alignment can be assessed in terms of different scales \cite{liang_foundations_2023}. When measuring local similarity between activations, measurements of discrete pairs of representations are compared. For example in the case of vision and language, tokens in a text correspond to one or a few image patches with the same concept. This is termed as local alignment \cite{liang_foundations_2023}.
-
 On the other hand, global alignment measures structural similarity across entire representation spaces of both modalities. This approach is more holistic and covers similarities in activations on the whole dataset.
-
 This distinction is important to our experiments with dual-stream architectures. As vision and language is inherently heterogeneous
-
 In the evaluation global alignment is measured using CKA, while local alignment is measured using maximal mutual cosine similarity of mutual k-nearest neighbors.
 
 
 
 
-\subsubsection{Alignment Measures}
+\subsection{Alignment Measures}
 \label{sec:alignment_measures}
-
 In the literature several measures where proposed. \cite{klabunde_similarity_2025} discuss a variety of representational similarity measures with respect to their invariances. Their work included a ranking of methods and proposed practical recommondations for usage in further studies.
 They found that representational similarities vary significantly between different measures \cite{klabunde_towards_2023,klabunde_similarity_2025}
-
 In the structural analysis of ViLBERT's learned representations between modalities in this work I implemented several measurements, but this section mainly focuses on \textit{Centered Kernel Alignment (CKA) }\cite{kornblith_similarity_2019}.
-
 The basic idea behind this measurement is to establish a scalar value for the structure of a given representation. Especially, CKA utilizes a dot product-based similarity between examples and combines it with dot products between features.
 
 Let $X, Y$ be the activations of two models to compare. $x_{i,:}$, or in language terms, the row, represents the activations of a single sample. Therefore, for a fixed $i$, $x_{i,j}$ are the features in an example.
-
 By computing $XX^T$, the similarities between examples are calculated. On the other hand, $X^TX$ computes the similarities between features across all samples.
 The relationship between $XX^T$ and $X^TX$, represented by the dot product of flattened samples is the core idea of CKA.
 
@@ -303,33 +274,27 @@ The relationship between $XX^T$ and $X^TX$, represented by the dot product of fl
   < flatten(XX^T), flatten(YY^T) > = tr(XX^TYY^T) = ||Y^TX||_F^2
   \label{eq:cka_unnormalized}
 \end{equation}
-
 The intuition behind \ref{eq:cka_unnormalized} is to measure the similarity between features from X and Y.
 The equation still unnormalized and requires enormous compute resources for large datasets.
-
 For centered $X, Y$, the following equation holds, as shown by \cite{bojar_findings_2018}:
 
 \begin{equation}
   \frac{1}{(n-1)^2} tr(XX^TYY^T) = ||cov(X^T, Y^T)||_F^2
   \label{eq:hilbert-schimdt independence}
 \end{equation}
-
 which leads to the \textbf{HSIC}\ \cite{gretton_measuring_2005}:
 
 \begin{equation}
   HSIC(K,L) = \frac{1}{(n-1)^2} tr(KHLH)
 \end{equation}
-
 where $H = I - \frac{1}{n}\textbf{11}^T$ is the centering matrix, and $K, L$ are kernel matrices.
 The function holds the property \ref{prop:orthogonal}, but not the isotropic scaling property \ref{prop:scaling}. Therefore it is extendet to
 
 \begin{equation}
   CKA(K,L) = \frac{HSIC(K,L)}{\sqrt{HSIC(K, K) HSIC(L,L)}}
 \end{equation}
-
 In order to compute the CKA score for a sufficiently parameterized model and a datasets with substantial size, all the latent representations have to be kept in memory.
 As this is not feasible on the hardware used for this work, the mini-batch version proposed by \cite{nguyen_wide_2021} was adapted. The biased original \textbf{HSIC} estimator \cite{gretton_measuring_2005} was substituted with a unbiased version of \textbf{HSIC} \cite{song_feature_2012}.
-
 Using this adaptation, the HSIC estimator is independent of the batch size.
 
 As noted in \cite{tjandrasuwita_understanding_2025,huh_platonic_2024} in large vision and language models, the individual structures can be quite dissimilar. Although for some tokens $t_i \in T$ there exists one or more corresponding image patch $p_j \in P$, the overall structure of the representations can be quite different. Both modalities can be really heterogeneous and contain only few mutual information.
@@ -344,19 +309,27 @@ A supporting example is the following from the pretraining set of Conceptual Cap
   % this is from validation set, maybe i need further citation: a commuter train travels next	http://l7.alamy.com/zooms/aa08dbd5cc744c708c7b5683d78dcb3c/a-metro-north-commuter-train-travels-next-to-the-harlem-river-in-the-eyf61w.jpg
   \label{fig:conceptual-caption}
 \end{figure}
-
 The caption is "a commuter train travels next". Only a small portion of the image contains really the train, so only very few of the 196 patches have the train in it. The upper $\frac1 4$ of the image has nothing to do with it at all.
 Therefore, the representations for V\&L can be quite different and only share a small amount of mutual information. Thus the global alignment which is calculated using CKA over all intermediate representations is quite low.
-
 Hence this thesis utilizes mutual k-nearest neighbor (mkNN) \cite{huh_platonic_2024,klabunde_similarity_2025} based cosine similarity as a local alignment measure.
-The mkNN is a variant of CKA
+
+
+The mkNN is a variant of CKA as showed in \cite{huh_platonic_2024}. In general nearest neighbor methods compare representations in the k-nearest-neighbors space.
+Let $x \in \mathbb{R}^n$ be a latent representation.
+
+Specifically, $u$ is compared to all the other representations using some similarity function $\varphi(.,.)$ and the top $k$ matching representations $v_1, v_2, \dots, v_k$ are stored.
+Mathematically, this is $\forall x \in X: \varphi(u, x)$
+Afterwards the another similarity function $\psi$ is utilized to compare $u$ with its kNNs. Thus the general formula for the final scalar $s$ is as follows:
+$\frac{1}{N} \sum_{i=0}^N \psi(u, v_i)$
+% Specifically, the kNN of a data point $x_i \in X$ are calculated using some similarity function $\varphi$.
 
 
 
-\subsection{Layerwise Probing}
+
+\section{Layerwise Probing}
 
 
-\subsection{Visualizations}
+\section{Visualizations}
 
 
 
