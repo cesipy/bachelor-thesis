@@ -4,9 +4,75 @@
 
 </div>
 
+## september 2
+
+focus on experiments now - until end of next session (16. sept) experiments should be running
+no fancy data augments needed, normal torchvision should suffice
+
+really use javiers datasets
+
+new structure, no need of really deep dive on all metrics
+
+keep contrastive loss as baseline, as it is widely used. maybe even add contrastive method to my code in order to also target modern multi-modal research
+
+abot 50 pages in total
+
+
+
+
+### current progress
+training with augmented hateful memes
+- what augmentations? experimented with:
+    ```python
+    transform_hm = transforms.Compose([
+        transforms.ColorJitter(brightness=0.3, contrast=0.3, saturation=0.3, hue=0.15),
+        transforms.RandomResizedCrop(size=224, scale=(0.85, 1.0), ratio=(0.9, 1.1)),
+        transforms.RandomAffine(
+            degrees=10,
+            translate=(0.05, 0.05),
+            scale=(0.95, 1.05),
+            shear=2
+        ),
+        transforms.RandomApply([
+            transforms.GaussianBlur(kernel_size=3, sigma=(0.1, 0.5))
+        ], p=0.2),
+        transforms.RandomGrayscale(p=0.1),
+        transforms.RandomHorizontalFlip(p=0.2),
+        # Randomly selects a rectangle region in a torch.Tensor image and erases its pixels. https://docs.pytorch.org/vision/main/generated/torchvision.transforms.RandomErasing.html
+        transforms.RandomErasing(),
+    ])
+    ```
+- what other augmentations?
+
+implemented mm-imdb dataset yesterda
+
+lots of writing on background and alignment measurements
+- current structure:
+    - background        - 5 pages total
+        - multimodal learning
+        - different architectures
+            - multi stream
+            - contrastive (clip)
+        - cross-attention
+
+    - alignmernt - methods
+        - representational alignment
+            - alignment measures
+                - cka, cosine sim, svcca, mutual knn
+            - layervise probing - still unsure
+            - functional similarity measures
+
+    - experiments
+
+contrastive loss between cls tokens - for benchmark/ baseline
+- is my implementation of contrastive loss even working?
+
+no related works?
+
+how many pages in total?
+
+
 ## august 19
-
-
 max token length=> no spikes in gpu memory.
 mutlimodal imdb dataset
 ubmc food.
@@ -21,7 +87,7 @@ not maximaze performance on pretrain, then try to achieve better post-training p
 
 
 what to do next:
-- write introduction and related works 
+- write introduction and related works
 - use different seeds -
 - visualization
 - include dataset, make all runnable

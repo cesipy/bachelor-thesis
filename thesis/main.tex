@@ -220,29 +220,28 @@ In cross-attention, queries are taken from one modality while keys and values co
 While ViLBERT fixed the placement of co-attention to specific depths, it is still unclear at which layer alignment is most effective. This motivates the experiments in this thesis, where cross-attention modules are systematically inserted at different depths and their effect on representational alignment is evaluated.
 
 
-\chapter{Alignment}
-% \section{Alignment}
+% \chapter{Alignment}
+\chapter{Methology}
 Alignment refers to the notion of identifying mutual information in different modalities and integrate them to a cross-modal representation.
 The dual-stream architecture we use in our experiments utilizes cross-attention transformer blocks to achieve implicit alignment. In order to analyze at what depth cross-modal correspondence occurs, it is mandatory have quantitative measures of alignment.
-In the literature there emerged two main methods: Analysis of latent representations (eg. \cite{kornblith_similarity_2019}) and probing at inference time (eg. \cite{frank_vision-and-language_2021}).
-\\
-
-%TODO: add somewhere else, here not apt
-Experiments showed that the original pretraining tasks of ViLBERT produces weak representational alignment scores. Therefore a contrastive loss term was added to the pretraining tasks to further encourage cross-modal correspondence.
 
 
-\section{Representational Alignment}
+\section{Theoretical Framework}
 
-Multi-layer neural networks compute hidden representations as input for the next layer. Representational analysis examines similarities in those representations. The analysis can be multifacetted with possible comparisons across different layers and different architectures.
+
+
+Multi-layer neural networks compute hidden representations as input for the consequent layer. Representational analysis examines similarities in those latent representations. The analysis can be multifacetted with possible comparisons across different layers and different architectures.
 \cite{kornblith_similarity_2019} establish a framework of a \textit{similarity function} with Centered Kernel Alignment (CKA) to compare activations between different layers and models.
 \\
-A similarity function is a function % $\varphi: \mathbb R^n \times \mathbb R^n \rightarrow \mathbb R$.
+A \textbf{similarity function} is a function
 
 \[
 \varphi: \mathbb R^n \times \mathbb R^n \rightarrow \mathbb R
 \]
-Therefore two vectors of same dimensionality $n$ compared. $u,v \in \mathbb{R}^n: \varphi(u, v)$ and result in a scalar.
-\cite{kornblith_similarity_2019} showed, that such functions demand the following properties:
+comparing two vectors of same dimensionality $n$.
+$u,v \in \mathbb{R}^n$ are hidden activations from two distinct layers, models or modalities that are being compared. The function  $\varphi(u, v)$ performs the similarity comparison and results in a scalar value.
+
+\cite{kornblith_similarity_2019} showed, that such functions demand specific invariances. In representational analysis, the structure is compared and therefore some invariances are mandatory. One intuitive example is the following. For representation $u,v \in \mathbb{R}^n$, where $v = -u$, the representations are structurally identical, but mirrored. A similarity function should therefore be invariant to such transformations.
 \begin{enumerate}
   \item \label{prop:orthogonal} Invariance to orthogonal transformations: For orthogonal matrices $A, B$ (where $A^T A = I \Rightarrow A^{-1} = A^T$), the similarity score remains unchanged: $\varphi(Au, Bv) = \varphi(u, v)$
 
@@ -250,6 +249,8 @@ Therefore two vectors of same dimensionality $n$ compared. $u,v \in \mathbb{R}^n
 
   \item \label{prop:invertible} No invariance to invertible transformations: A regular invertible linear transformation.
 \end{enumerate}
+Note here that other invariances are also applicable for specific problems, as discussed extensively in \cite{klabunde_similarity_2025}.
+
 \textbf{Global vs. local alignment}: Representational alignment can be assessed in terms of different scales \cite{liang_foundations_2023}. When measuring local similarity between activations, measurements of discrete pairs of representations are compared. For example in the case of vision and language, tokens in a text correspond to one or a few image patches with the same concept. This is termed as local alignment \cite{liang_foundations_2023}.
 On the other hand, global alignment measures structural similarity across entire representation spaces of both modalities. This approach is more holistic and covers similarities in activations on the whole dataset.
 This distinction is important to our experiments with dual-stream architectures. As vision and language is inherently heterogeneous
@@ -258,11 +259,49 @@ In the evaluation global alignment is measured using CKA, while local alignment 
 
 
 
-\subsection{Alignment Measures}
+In the literature, two primary methods have emerged for understanding neural network representations: analysis of latent representations (e.g., \cite{kornblith_similarity_2019}) and probing at inference time (e.g., \cite{frank_vision-and-language_2021}). Building on this, \cite{klabunde_similarity_2025} provides a more refined classification, distinguishing between representational similarity, which measures the structural closeness of internal representations, and functional similarity, which assesses how models differ in their outputs and task performance.
+
+This thesis adopts a combined approach. Our primary focus is on representational similarity, as we aim to systematically analyze the learned representations at various depths. We will use functional similarity on downstream tasks to validate our findings, thereby linking the internal representational properties to the model's practical capabilities.
+
+
+%As  previous works suggest that the original pretraining tasks of ViLBERT produce weak representational alignment, we incorporate a contrastive loss term to further encourage cross-modal correspondence.
+
+%TODO: add somewhere else, here not apt
+% Experiments showed that the original pretraining tasks of ViLBERT produces weak representational alignment scores. Therefore a contrastive loss term was added to the pretraining tasks to further encourage cross-modal correspondence.
+
+
+\section{Alignment Measures}
 \label{sec:alignment_measures}
 In the literature several measures where proposed. \cite{klabunde_similarity_2025} discuss a variety of representational similarity measures with respect to their invariances. Their work included a ranking of methods and proposed practical recommondations for usage in further studies.
 They found that representational similarities vary significantly between different measures \cite{klabunde_towards_2023,klabunde_similarity_2025}
 In the structural analysis of ViLBERT's learned representations between modalities in this work I implemented several measurements, but this section mainly focuses on \textit{Centered Kernel Alignment (CKA) }\cite{kornblith_similarity_2019}.
+
+Experiment on Decoder-only transformers showed highly variant similarity scores for different measures, even with the same invariances \cite{klabunde_towards_2023}. Some representations with high similarty scores on one measurement, resulted in low scores in another. Furthermore, scores are often hard to interpret, since a range of measures is not bounded.
+Evaluation on different tasks \cite{klabunde_towards_2023} indicated inconsistencies in similarity implying task dependence in alignment.
+The research in the above paper was conducted on decoder-only models, modern Large Language Models. Our research extends this to the quite different paradigm of encoder-only models, like BERT \cite{devlin_bert_2019}. Also autoregressive LLMs have the property of being indeterministic, while this is not the case for encoder-only models.
+The field of systematically analysing the models is still in its infancy and require further research.
+Research suggests a combination of different measurements to have a robust analysis \cite{klabunde_similarity_2025,klabunde_towards_2023}.
+
+% to review and rephrase
+\subsection{Cosine Similarity}
+Cosine similarity the fundamental equation behind encoding models. With the proposal of word2vec \cite{mikolov_efficient_2013} as a transformation of natural language to a vector space $V \subset \mathbb R^n$ dot products were at the core of natural language processing.
+
+Modern architectures \cite{vaswani_attention_2023} utilize dot products as well for calculating similarity of the attention mechanism. Therefore those architectures are directly related to cosine similarity.
+
+The idea of cosine similarity is directly deducted from the definition of two vector's dot product.
+Let $u, v$ be two vector, where their dotproduct is defined as $u \cdot v = |u| |v| \cos(\theta)$. With trivial rewriting this leads to the definition of the cosine similarity:
+
+\[
+\cos(\theta) = \frac{u \cdot v}{|u| |v|}
+\]
+where $|.|$ resembles the normalized vector using a $L^p$ norm \cite{Goodfellow-et-al-2016}.
+
+Hence we utilze cosine similarity measures as a baseline. Furthermore, as cosine similarity between cls tokens is not sufficient to measure local alignment, we compute the maximum cosine similarities between the sequences of the latent representations. This means that for any given text token $t_i$ we compute $ \forall j \in P: \text{cos-sim}(t_i, p_j)$ where $P$ are the image patches. The maximum similarity is then stored. As this is not symmetric, we perform this computation for token-patch direction, as well as patch-token direction.
+
+% %TODO: why this is not relevant anymore
+
+\subsection{Centered Kernel Alignment}
+% \label{sec:cka}
 The basic idea behind this measurement is to establish a scalar value for the structure of a given representation. Especially, CKA utilizes a dot product-based similarity between examples and combines it with dot products between features.
 
 Let $X, Y$ be the activations of two models to compare. $x_{i,:}$, or in language terms, the row, represents the activations of a single sample. Therefore, for a fixed $i$, $x_{i,j}$ are the features in an example.
@@ -288,7 +327,7 @@ which leads to the \textbf{HSIC}\ \cite{gretton_measuring_2005}:
   HSIC(K,L) = \frac{1}{(n-1)^2} tr(KHLH)
 \end{equation}
 where $H = I - \frac{1}{n}\textbf{11}^T$ is the centering matrix, and $K, L$ are kernel matrices.
-The function holds the property \ref{prop:orthogonal}, but not the isotropic scaling property \ref{prop:scaling}. Therefore it is extendet to
+The function holds the property \ref{prop:orthogonal}, but not the isotropic scaling property \ref{prop:scaling}. Therefore it is extended to
 
 \begin{equation}
   CKA(K,L) = \frac{HSIC(K,L)}{\sqrt{HSIC(K, K) HSIC(L,L)}}
@@ -313,19 +352,40 @@ The caption is "a commuter train travels next". Only a small portion of the imag
 Therefore, the representations for V\&L can be quite different and only share a small amount of mutual information. Thus the global alignment which is calculated using CKA over all intermediate representations is quite low.
 Hence this thesis utilizes mutual k-nearest neighbor (mkNN) \cite{huh_platonic_2024,klabunde_similarity_2025} based cosine similarity as a local alignment measure.
 
+% \subsection{Mutual k-Nearest Neighbors}
+% The mkNN is a variant of CKA as shown in \cite{huh_platonic_2024}. In general nearest neighbor methods compare representations in the k-nearest-neighbors space.
+% Let $x \in \mathbb{R}^n$ be a latent representation.
 
-The mkNN is a variant of CKA as showed in \cite{huh_platonic_2024}. In general nearest neighbor methods compare representations in the k-nearest-neighbors space.
-Let $x \in \mathbb{R}^n$ be a latent representation.
+% Specifically, $u$ is compared to all the other representations using some similarity function $\varphi(.,.)$ and the top $k$ matching representations $v_1, v_2, \dots, v_k$ are stored.
+% Mathematically, this is $\forall x \in X: \varphi(u, x)$
+% Afterwards the another similarity function $\psi$ is utilized to compare $u$ with its kNNs. Thus the general formula for the final scalar $s$ is as follows:
+% $\frac{1}{N} \sum_{i=0}^N \psi(u, v_i)$
+% % Specifically, the kNN of a data point $x_i \in X$ are calculated using some similarity function $\varphi$.
 
-Specifically, $u$ is compared to all the other representations using some similarity function $\varphi(.,.)$ and the top $k$ matching representations $v_1, v_2, \dots, v_k$ are stored.
-Mathematically, this is $\forall x \in X: \varphi(u, x)$
-Afterwards the another similarity function $\psi$ is utilized to compare $u$ with its kNNs. Thus the general formula for the final scalar $s$ is as follows:
-$\frac{1}{N} \sum_{i=0}^N \psi(u, v_i)$
-% Specifically, the kNN of a data point $x_i \in X$ are calculated using some similarity function $\varphi$.
+% As stated in the %\ref{sec:cka}
+% , CKA is a global alignment measurement. The definition of alignment in CKA can be extended to compute the similarity between the nearest neighbors.
+% Therefore, the measurement of cka is limited to its k-nearest neighbors.
 
 
+\subsection{Mutual k-Nearest Neighbors (mkNN)}
+% not sure if its really necessary to have this subsection so detailed. cka alone would suffice i guess
+Mutual k-Nearest Neighbors provides a local alignment measure that complements the global perspective of CKA. The method builds on the general principle of nearest neighbor approaches: for a given representation $u \in \mathbb{R}^n$, we compare it to all other representations using a similarity function $\varphi(\cdot,\cdot)$ and identify the top $k$ most similar representations $v_1, v_2, \ldots, v_k$.
 
+However, mkNN \cite{tjandrasuwita_understanding_2025} extends this concept to the multimodal setting. For two representation sets $Z_1, Z_2 \in \mathbb{R}^{n \times d}$ from different modalities, mkNN measures how often samples that are $k$-nearest neighbors in one modality are also $k$-nearest neighbors in the other modality. This captures local alignment by focusing on whether corresponding samples maintain similar neighborhood structures across modalities.
 
+For each sample $i$, let $knn(Z_{1,i})$ denote the set of $k$-nearest neighbors of $Z_{1,i}$ in modality 1, and $knn(Z_{2,i})$ the corresponding set in modality 2. The alignment score $\alpha(i,j)$ is defined as:
+
+\begin{equation}
+\alpha(i,j) = \mathbf{1}[Z_{1,j} \in knn(Z_{1,i}) \wedge Z_{2,j} \in knn(Z_{2,i}) \wedge i \neq j]
+\end{equation}
+
+The final mkNN score averages these mutual neighbor relationships:
+
+\begin{equation}
+\text{MKNN}(Z_1, Z_2) = \frac{1}{nk} \sum_{i=1}^n \sum_{j=1}^n \alpha(i,j)
+\end{equation}
+
+This approach effectively constrains the alignment measurement to local neighborhoods, making it particularly suitable for analyzing cross-modal correspondence where only subsets of representations should align \cite{huh_platonic_2024}.
 \section{Layerwise Probing}
 
 
