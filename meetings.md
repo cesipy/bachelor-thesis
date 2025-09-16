@@ -4,6 +4,43 @@
 
 </div>
 
+old: 4,5,6;
+3090 7, 8, 9
+4090: 1, 2; 12, 13
+
+
+## september 16
+
+progress last 2 weeks:
+- problems with seeding (especially data aug), now working
+- tracker for everything
+- optuna optimization for hyperparam and configs
+- mm_imdb, easy -vqa implementation
+- baseline implementation: finetune ViT + BERT with the heads
+    - on hm alone, baseline is the same performance wise
+
+- problems with vilbert architecture.
+
+
+**experiments:**
+i) optimize coattention depth for downstream tasks using optuna: neural architecture search for good coattention configuration.
+- multi-objective: performance, alignment => pareto front
+- compare performance to alignment, any correlation? pearson correlation calculation
+- still unclear: what optimization objective? va_loss + weighting of alignment measures ( ckA, SVCCA, mutual KNN, ...);
+- for depth 8: 2^8 possible configurations - like 100-150 runs, so 2-3 sdays running
+
+ii) for best configs: pretraining for 5. one pretraining run is 12hrs; so again 2-3 days
+- maybe 2-3 good options, also one bad + baseline (hadamard(vit, bert)), and standard vilbert configuration
+- then finetune for each of the three datasets several times and collect metrics
+- performance vs alignment?
+- qualitatively with visualizations.
+- performance differences in the two streams.
+
+
+
+
+
+
 ## september 2
 
 focus on experiments now - until end of next session (16. sept) experiments should be running
@@ -125,23 +162,6 @@ what to do next:
     - given cosine similarity is really weak, what to do?
         - bigger training run and see something changes?
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
 
 ## August 5
 
