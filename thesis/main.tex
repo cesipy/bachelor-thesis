@@ -386,6 +386,25 @@ The final mkNN score averages these mutual neighbor relationships:
 \end{equation}
 
 This approach effectively constrains the alignment measurement to local neighborhoods, making it particularly suitable for analyzing cross-modal correspondence where only subsets of representations should align \cite{huh_platonic_2024}.
+
+
+
+\subsection{Orthogonal Procrustes }
+
+Orthogonal Procrustes (OP) provide a permutation transformation and orthogonal transformation invariant similarity metric and covers therefore different similarities than mKNN or CKA.
+Correlation analysis showed no significant correlation to other similarity measures \ref{fig:metrics-correlation} % TODO!
+indicating that it captures different aspects of alignment.
+\begin{equation}
+\text{procrustes}(\mathbf{X}, \mathbf{Y}) = \min \| \mathbf{X}\mathbf{Q} - \mathbf{Y} \|_F %= \sqrt{\| \mathbf{X} \|_F^2 + \| \mathbf{Y} \|_F^2 - 2\| \mathbf{X}^T\mathbf{Y} \|_*}
+\label{eq:procrustes}
+\end{equation}
+
+The intuition behind OP is to find an orthogonal transformation Q that minimizes the difference of the norm of the transformed representation X and Y, as seen in the left-hand side of equation \ref{eq:procrustes}.
+As this metric is only sensitive to orthogonal transformations, isotropic scaling invariance can be achieved by normalizing both representations before calculating the OP score \cite{klabunde_towards_2023}.
+
+
+
+
 \section{Layerwise Probing}
 
 
@@ -432,8 +451,76 @@ To also include a contrastive loss in the alignment task, the AP loss was replac
 
 
 \chapter{Conclusion}
+bla bla
 
 
 \bibliography{main.bib}
+
+
+\appendix
+To reduce the complexity of the experiments several correlation analyses were conducted.
+
+\chapter{Supplementary Analyses}
+\section{Dataset size}
+% \subsection{Dataset size}
+This dissertation computes representational alignment metrics (RAM) for every layer in every model. As this work's analysis includes six pretrained models  %TODO: is this still right?
+where each pretrained model is finetuned on three tasks with three seeds and for each model 12 layers are analysed in every epoch, the number of computations is high. In order to reduce the computational load, the dataset size for the test set was reduced, based on the following correlation searcch.
+
+Therefore correlation analysis was conducted on the dataset size for the testset used for alignment metric calculation. As the RAM are not normally distributed, Pearsons correlation is not applicable, but Spearman correlation is.
+49 different finetuned-only models where used to calculate alignment on the validation sets of \textit{hateful memes, mm-imdb and upmc food}. The models did not undergo any pretraining, but where trained on the downstream tasks. For each task three models with different seeds were trained, such that the set of models consisted of 15 models for MM-imdb, 19 on Hateful Memes and 15 on UPMC food.
+The hypothesis that dataset does not influence the ranks of the alignment metrics was tested with the following methodology:
+
+i.) During  a forward-pass through the 12-layer transformer the hidden activations for both vision and language stream were collected.
+ii.) After the collecting forward-pass, alignment metrics (CKA, mkNN, etc) were calculated.
+iii.) This process was repreated with different numbers of samples in the dataloader from 64 to 1024 all powers of two. Additionally, the maximum possible size for all three tasks was used to compare against. This maximum number is $\max{\#D_{HM}, \#D_{MM}, \#D_{UPMC}} = 1536$ samples.
+iv.) Afterwards for every model the rank correlation between two numbers of samples was tested.
+
+
+
+The experiments showed high correlation for CKA, svcca, procrustes and mutual k-nearest-neighbors within all sample sizes. \ref{fig:sample-size_svcca} shows the correlation matrix of $rho$ values for svcca as an example. Similar results were found for CKA, procrustes and mkNN. In order to reduce computational load for the main experiments, a sample size of 500 was used for all further experiments.
+
+Centered Kernal Alignment with rbf kernel on the contrary showed instabilities between different sample sizes. With a value of $rho = ...$ and a significance result of $p = ...$ between 64 and 1024 samples, the correlation was quite low. Therefore CKA with rbf kernel was not used for further experiments. Similar findings were found for RSA and $R^2$.
+
+The high correlation of ranks between alignment metrics between different sample sizes indicate that the ordering between different sample sizes is stable. In terms of absolute values this is not the case, as the values can differ significatnly.
+This finding has importance as it shows absolute comparison between representations is not ...-invariant and only relative rankings are stable. Therefore, this thesis' findings are not directly comparable with the absolute values reported in \cite{huh_platonic_2024,klabunde_towards_2023}.
+
+%TODO: example here
+
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\textwidth]{res/conceptual-captions-example.png}  %TODO:
+  \caption{Correlation matrix of sample size for SVCCA.}
+  % this is from validation set, maybe i need further citation: a commuter train travels next	http://l7.alamy.com/zooms/aa08dbd5cc744c708c7b5683d78dcb3c/a-metro-north-commuter-train-travels-next-to-the-harlem-river-in-the-eyf61w.jpg
+  \label{fig:sample-size_svcca}
+\end{figure}
+
+
+Furthermore, preliminarily to this thesis a correlation analysis regarding the number of K in neighborhood measures was conducted with a similar methodology as above. Results....
+%TODO:
+
+In addition to the above experiments, correlation studies between correlations where conducted. Similar to the prior experiments assumptions for pearson correlation studies were violated, which lead to the rank correlation using Spearman Correlation.
+In this experiment a wide range of similarity measures was tested. Here layerwise RAM were collected from models trained only on the three downstream tasks.
+Results ares shown in \ref{fig:metrics-correlation}, indicating redundancies in several metrics.
+For further analysis in this thesis the main metrics mutual kNN, CKA, SVCCA and orthogonal procrustes were used, as they cover different aspects of representational similarity.
+
+
+
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\textwidth]{res/conceptual-captions-example.png}  %TODO:
+  \caption{Correlation matrix of metrics}
+  % this is from validation set, maybe i need further citation: a commuter train travels next	http://l7.alamy.com/zooms/aa08dbd5cc744c708c7b5683d78dcb3c/a-metro-north-commuter-train-travels-next-to-the-harlem-river-in-the-eyf61w.jpg
+  \label{fig:metrics-correlation}
+\end{figure}
+
+
+While \cite{huh_platonic_2024,tjandrasuwita_understanding_2025} performed similar analyses in their paper, this thesis' analysis was performed in order to show if the results hold for different datasets. Their work focused on more general datasets like Wikipedia-based Image Text \cite{srinivasan_wit_2021}, while this thesis focusses on more complex alignment tasks like hateful memes.
+In general, our findings were similar to the ones in their papers, extending their findings for our datasets.
+
+
 
 \end{document}
