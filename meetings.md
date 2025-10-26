@@ -2,11 +2,13 @@
 
 # Meetings
 
-</div>
 
-old: 4,5,6;
-3090 7, 8, 9
-4090: 1, 2; 12, 13
+## oktober 28
+
+**qs**:
+- we instead of I? I seems odd
+- all hyperparameters in thesis?
+- how should early concat baseline look like? it has no pretrained encoders (bert, vit)?
 
 
 ## september 16
