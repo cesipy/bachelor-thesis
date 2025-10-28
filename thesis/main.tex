@@ -7,13 +7,15 @@
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{float}
+\usepackage{enumitem}
 
 % TODO:
 % - theory behind placement decisions: earlier placement=more basic alignment, late=complex alignment (e.g. hateful_memes)
-% - concat vs hadamard vs sum
 % - theory of alignment metrics: what are the invariances, why are they important
 % - table for invariances in my metrics
 % - table for all hyperparameters
+% - optuna finish- correlation analysis of the paper.
+% - dataset table - what are the sizes of the different splits
 
 
 
@@ -60,8 +62,9 @@ Dual-stream architectures like ViLBERT \cite{lu_vilbert_2019} use several layers
 % This leads to a joint representation of vision and language, allowing the model to understand and relate both modalities.
 
 However alignment in multimodal transformers is not well understood. Despite their success, it is unclear at what layer depth alignment between modalities is most effective. This thesis investigates optimal depth for dual-stream multimodal transformers like ViLBERT. Through systematic insertion of cross-attention modules at various depths, we aim to identify where cross-modal alignment emerges and how it influences performance on alignment-sensitive tasks. Alignment of hidden representations in different depths are measured using alignment measures like CKA \cite{kornblith_similarity_2019} and cosine similarity. The former allows for detailed structural analysis of cross modal interactions, while the latter provides simple pairwise similarity measures. We evaluate the resulting models on tasks such as image-text retrieval and referring expression comprehension. Furthermore this thesis visually analyses hidden states after cross-attention modules to gain insights into the alignment process.\\
+
 \textbf{Research Question:} This work investigates alignment in dual-stream multimodal transformers like ViLBERT by addressing the following questions:
-\begin{itemize}
+\begin{itemize}[noitemsep]
     \item At which layer depths does meaningful cross-modal alignment emerge?
     \item How does alignment depth affect performance on alignment-sensitive tasks?
     % \item Can alignment at optimal depths achieve comparable performance with reduced computational cos t than base ViLBERT?
@@ -405,10 +408,13 @@ As this metric is only sensitive to orthogonal transformations, isotropic scalin
 
 
 \subsection{SVCCA}
-...
+Singular Vector Canonical Correlation Analysis (SVCCA) \cite{raghu_svcca_2017} is a combination of Singular Value Decomposition SVD and Canonical Correlation Analysis \cite{hardoon_canonical_2004}.
 
+As "raw" hidden activations from transformers are noisy, SVD is performed to denoise the data. SVD with only top-k is equivalent to PCA \cite{klabunde_similarity_2025}, as the top k singular values/vectors are kept.
 
-%write about representational alignmen: whats the idea of an alignment measure, mathematical definition, etx
+SVCCA is invariant to translations, permutations, orthogonal transformations and isometric scaling. \cite{klabunde_similarity_2025} It is part of the family of canonical correlation analysis. The algorithm is an addition to CCA, by performing dimensionality reduction before applying CCA.
+The name comes from Singular Value Decomposition, which is a version of Principal Component Analysis, by keeping only the top number $k$ of singular vectors.
+
 
 
 
@@ -477,43 +483,86 @@ For both pretraining and finetuning the AdamW \cite{loshchilov_decoupled_2019} o
 Models were trained for 15 epochs to ensure convergence across all architectures. While some models showed signs of overfitting to the validation set in later epochs, this does not affect the representational alignment analysis, as all models were trained identically and reached comparable performance levels.
 
 %TODO: revisit!
-\begin{table}
-  \centering
-  \begin{tabular}{l|c}
-    \textbf{Hyperparameter} & \textbf{Value} \\
-    \hline
-    \multicolumn{2}{c}{\textit{Optimizer}} \\
-    \hline
-    Learning Rate & 1e-4 \\
-    Weight Decay & 0.01 \\
-    Optimizer & AdamW \\
-    \hline
-    \multicolumn{2}{c}{\textit{Learning Rate Schedule}} \\
-    \hline
-    Scheduler & Cosine Annealing \\
-    Warmup Fraction & 0.1 \\
-    Min LR Fraction & 0.1 \\
-    \hline
-    \multicolumn{2}{c}{\textit{Training}} \\
-    \hline
-    Batch Size & 32 \\
-    Gradient Accumulation Steps & 1 \\
-    Epochs & 15 \\
-    \hline
-    \multicolumn{2}{c}{\textit{Pretraining Tasks}} \\
-    \hline
-    MLM Masking Probability & 0.15 \\
-    MIM Masking Probability & 0.10 \\
-    Temperature ($\tau$) & 0.07 \\
-  \end{tabular}
-  \caption{Hyperparameters used for model pretraining.}
-  \label{tab:hyperparameters}
-\end{table}
+% \begin{table}
+%   \centering
+%   \begin{tabular}{l|c}
+%     \textbf{Hyperparameter} & \textbf{Value} \\
+%     \hline
+%     \multicolumn{2}{c}{\textit{Optimizer}} \\
+%     \hline
+%     Learning Rate & 1e-4 \\
+%     Weight Decay & 0.01 \\
+%     Optimizer & AdamW \\
+%     \hline
+%     \multicolumn{2}{c}{\textit{Learning Rate Schedule}} \\
+%     \hline
+%     Scheduler & Cosine Annealing \\
+%     Warmup Fraction & 0.1 \\
+%     Min LR Fraction & 0.1 \\
+%     \hline
+%     \multicolumn{2}{c}{\textit{Training}} \\
+%     \hline
+%     Batch Size & 32 \\
+%     Gradient Accumulation Steps & 1 \\
+%     Epochs & 15 \\
+%     \hline
+%     \multicolumn{2}{c}{\textit{Pretraining Tasks}} \\
+%     \hline
+%     MLM Masking Probability & 0.15 \\
+%     MIM Masking Probability & 0.10 \\
+%     Temperature ($\tau$) & 0.07 \\
+%   \end{tabular}
+%   \caption{Hyperparameters used for model pretraining.}
+%   \label{tab:hyperparameters}
+% \end{table}
 
 \subsection{Representational Alignment Analysis}
-In our work we
+Both modality streams use pretrained encoders with a depth of 12. In order to ...
+
+
+\subsection{Model Architectures}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{llll}
+\hline
+\textbf{name} & \textbf{t\_biatt\_id} & \textbf{v\_biatt\_id} & \textbf{notes} \\
+\hline
+baseline & [] & [] & no coattention layers  \\
+early\_fusion & [3,4,5] & [3,4,5] & \\
+middle\_fusion & [6,7,8] & [6,7,8] & \\
+late\_fusion & [9,10,11] & [9,10,11] & \\
+asymmetric\_fusion & [6,7,8,9] & [3,5,7,9] & \\
+O-HM & [3,6] & [6,8] & good run for hm, trial 21 \\
+O-MM & [7,9,10,11] & [6,7,9,10] & good run for mm-imdb trial 11 \\
+\hline
+\end{tabular}
+\caption{\textbf{Cross-attention placements: } used for pretraining in this paper. O-HM represents the best configuration found by optuna for hateful memes, O-MM for mm-imdb.}
+\label{tab:coattn_placements}
+\end{table}
 
 \section{Results}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcccc}
+\hline
+Fusion Method & UPMC Accuracy & IMDB Accuracy & HM Accuracy & HM ROC-AUC \\
+\hline
+No Coattn (baseline)& 0.8870 $\pm$ 0.0012 & 0.9268 $\pm$ 0.0004 & 0.6212 $\pm$ 0.0144 & 0.6542 $\pm$ 0.0016 \\
+Early Fusion        & 0.8929 $\pm$ 0.0001 & 0.9291 $\pm$ 0.0004 & 0.6807 $\pm$ 0.0065 & 0.7226 $\pm$ 0.0033 \\
+Middle Fusion       & 0.9180 $\pm$ 0.0013 & 0.9299 $\pm$ 0.0002 & 0.6970 $\pm$ 0.0050 & 0.7497 $\pm$ 0.0090 \\
+Late Fusion         & \textbf{0.9278 $\pm$ 0.0004} & \textbf{0.9308 $\pm$ 0.0002} & \textbf{0.7019 $\pm$ 0.0096} & \textbf{0.7637 $\pm$ 0.0041} \\
+Asymmetric Fusion   & 0.9010 $\pm$ 0.0001 & 0.9291 $\pm$ 0.0001 & 0.6786 $\pm$ 0.0066 & 0.7245 $\pm$ 0.0018 \\
+Optuna1             & 0.9178 $\pm$ 0.0004 & 0.9297 $\pm$ 0.0002 & 0.6921 $\pm$ 0.0049 & 0.7460 $\pm$ 0.0025 \\
+Optuna2             & 0.9216 $\pm$ 0.0010 & 0.9290 $\pm$ 0.0004 & 0.6848 $\pm$ 0.0019 & 0.7401 $\pm$ 0.0050 \\
+\hline
+\end{tabular}
+\caption{Results for different fusion methods across datasets.}
+\label{tab:fusion_results}
+\end{table}
+
+
 
 \section{Discussion}
 % write about the problem of local alignment with the section from above
@@ -551,61 +600,52 @@ To reduce the complexity of the experiments several correlation analyses were co
 
 \subsection{Dataset size}
 % \subsection{Dataset size}
-In works like \cite{huh_platonic_2024,tjandrasuwita_understanding_2025,klabunde_towards_2023} different
+% In works like \cite{huh_platonic_2024,tjandrasuwita_understanding_2025,klabunde_towards_2023} different
 This dissertation computes representational alignment metrics (RAM) for every layer in every model.
 As this work's analysis includes six pretrained models  %TODO: is this still right?
 where each pretrained model is finetuned on three tasks with three seeds and for each model 12 layers are analysed in every epoch, the number of computations is high. In order to reduce the computational load, the dataset size for the test set was reduced, based on the following correlation searcch. In addition, \cite{huh_platonic_2024} conducted correlation analysis between RAMs, but did not focus on impact of dataset size on RAMs.
-Therefore the questions of stability of measures with respect to dataset size is still open.
+Hence, the questions of stability of measures with respect to dataset size is still open.
 
-Therefore correlation analysis was conducted on the dataset size for the testset used for alignment metric calculation. As the RAM are not normally distributed, Pearsons correlation is not applicable, but Spearman correlation is.
-49 different finetuned-only models where used to calculate alignment on the validation sets of \textit{hateful memes, mm-imdb and upmc food}. The models did not undergo any pretraining, but where trained on the downstream tasks. For each task three models with different seeds were trained, such that the set of models consisted of 15 models for MM-imdb, 19 on Hateful Memes and 15 on UPMC food.
-The hypothesis that dataset does not influence the ranks of the alignment metrics was tested with the following methodology:
+A correlation analysis was conducted on the dataset size for the testset used for alignment metric calculation. As the RAM are not normally distributed, Pearsons correlation is not applicable, but Spearman correlation is.
+49 different finetuned-only models where used to calculate representational alignment on the validation sets of \textit{hateful memes, mm-imdb and upmc food}. The models did not undergo any pretraining, but were trained on the downstream tasks. For each task three models with different seeds were trained, such that the set of models consisted of 15 models for MM-imdb, 19 on Hateful Memes and 15 on UPMC food.
+% The hypothesis that dataset does not influence the ranks of the alignment metrics was tested with the following methodology:
+Using the folowing methodology, we tested, whether the dataset size influences the ranks of the alignment metrics:
 
 i.) During  a forward-pass through the 12-layer transformer the hidden activations for both vision and language stream were collected.
 ii.) After the collecting forward-pass, alignment metrics (CKA, mkNN, etc) were calculated.
-iii.) This process was repreated with different numbers of samples in the dataloader from 64 to 1024 all powers of two. Additionally, the maximum possible size for all three tasks was used to compare against. This maximum number is $\max{\#D_{HM}, \#D_{MM}, \#D_{UPMC}} = 1536$ samples in the validation set
+iii.) This process was repreated with different numbers of samples in the dataloader from 64 to 2048 all powers of two.
 iv.) Afterwards for every model the rank correlation between two numbers of samples was tested.
 \\
-
-
-Experiments showed high rank correlation for Procrustes, CKA, and mkNN across all sample sizes tested (64–2048). Figure \ref{fig:sample-size_svcca} shows the correlation matrix of $\rho$ values as an example. For the selected sample size of 1024 compared to the maximum (1536 samples):
-
-\begin{itemize}
-  \item Procrustes: $\rho = 0.931 \pm 0.109$, $p = 0.005 \pm 0.021$
-  \item CKA: $\rho = 0.937 \pm 0.095$, $p = 0.002 \pm 0.011$
-  \item mkNN: $\rho = 0.933 \pm 0.109$, $p = 0.005 \pm 0.021$
+Experiments showed high rank correlation for Procrustes, CKA, and mkNN across all sample sizes tested (64–2048). For the selected sample size of 1024 compared to the maximum (2048 samples):
+\begin{itemize}[noitemsep]
+  \item Procrustes: $\rho = 0.9952 \pm 0.0150$, $p \approx 0.0000$
+  \item CKA: $\rho = 0.9771 \pm 0.0635$, $p = 0.0010 \pm 0.0080$
+  \item Aligned Cosine: $\rho = 0.9947 \pm 0.0093$, $p \approx 0.0000$
+  \item mkNN: $\rho = 0.9140 \pm 0.1288$, $p = 0.0071 \pm 0.0260$
+  % \item SVCCA: $\rho = 0.8636 \pm 0.1299$, $p=0.0102 \pm 0.0509$
 \end{itemize}
-
-Similarly, comparing 1024 vs. 2048 samples yielded:
-
-\begin{itemize}
-  \item Procrustes: $\rho = 0.914 \pm 0.129$, $p = 0.007 \pm 0.026$
-  \item CKA: $\rho = 0.919 \pm 0.126$, $p = 0.004 \pm 0.021$
-\end{itemize}
+In contrast, metrics such as $R^2$ and RSA showed weaker stability (mean $\rho < 0.60$ for some comparisons with 2048), and were excluded from the primary analysis.
 
 
-These high correlations indicate that metric rankings are stable across sample sizes, validating the choice of 1024 samples for computational efficiency without sacrificing statistical reliability. Notably, Spearman rank correlation (rather than absolute metric values) is consistent across sample sizes, confirming that relative layer-wise comparisons are robust while absolute values are sample-size-dependent.
-
-% In order to reduce computational load for the main experiments and to account for the problem with a small test set size of only 512, a sample size of 512 was used for all further experiments.
-Balancing statistical reliability with computational efficiency, a sample size of 1024 was selected for all further experiments. At this sample size, metrics show >0.91 rank agreement with larger configurations (1536-2048 samples), while reducing computation time by ~2.4x compared to 1536 samples.
-
-
-In contrast, metrics such as $R^2$, RSA, and Jaccard showed lower stability across sample sizes ($\rho < 0.80$), and were excluded from the primary analysis.
+These correlations are substantially higher than for smaller sample sizes (e.g., 512 vs. 2048: CKA $\rho = 0.9646$; Procrustes $\rho = 0.9894$), indicating that 1024 samples provide an excellent compromise between statistical reliability and computational efficiency.
+These high correlations indicate that metric rankings are stable across sample sizes, validating the choice of 1024 samples for computational efficiency without sacrificing statistical reliability. Notably, Spearman rank correlation (rather than absolute metric values) is consistent across sample sizes, confirming that relative layer-wise comparisons are robust while absolute values are sample-size-dependent, as shown in Figure \ref{fig:absolute_val_divergence}.
+\\
+Balancing statistical reliability with computational efficiency, a sample size of 1024 was selected for all further experiments.
 
 
-The high correlation of ranks between alignment metrics between different sample sizes indicate that the ordering between different sample sizes is stable. In terms of absolute values this is not the case, as the values can differ significatnly, as can be seen in Figure \ref{fig:absolute_val_divergence}.
-% This finding has importance as it shows absolute comparison between representations is not sample_size-invariant and only relative rankings are stable. Therefore, RAM values stated in literature should be interpreted cautiously, as they depend on the sample size used for computation.
-%TODO: example here
+% This finding has importance as it shows absolute comparison between representations
+% is not sample-size-invariant and only relative rankings are stable. Therefore,
+% this thesis uses Spearman rank correlations for all robustness analyses, and
+% reports relative metric rankings rather than absolute values when comparing to
+% prior work \cite{huh_platonic_2024,klabunde_towards_2023}.
 
-
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.4\textwidth]{res/20252010_metric_analysis/svcca_spearmanr.png}  %TODO:
-  \caption{Correlation matrix of sample size for SVCCA.}
-  % this is from validation set, maybe i need further citation: a commuter train travels next	http://l7.alamy.com/zooms/aa08dbd5cc744c708c7b5683d78dcb3c/a-metro-north-commuter-train-travels-next-to-the-harlem-river-in-the-eyf61w.jpg
-  \label{fig:sample-size_svcca}
-\end{figure}
+% \begin{figure}[H]
+%   \centering
+%   \includegraphics[width=0.4\textwidth]{res/20252010_metric_analysis/svcca_spearmanr.png}  %TODO:
+%   \caption{Correlation matrix of sample size for SVCCA.}
+%   % this is from validation set, maybe i need further citation: a commuter train travels next	http://l7.alamy.com/zooms/aa08dbd5cc744c708c7b5683d78dcb3c/a-metro-north-commuter-train-travels-next-to-the-harlem-river-in-the-eyf61w.jpg
+%   \label{fig:sample-size_svcca}
+% \end{figure}
 
 
 \begin{figure}[H]
@@ -617,24 +657,29 @@ The high correlation of ranks between alignment metrics between different sample
 \end{figure}
 
 \subsection{Metric Correlation Analysis}
-Furthermore, preliminarily to this thesis a correlation analysis regarding the number of K in neighborhood measures was conducted with a similar methodology as above. Results....
+Furthermore, preliminarily to this thesis a correlation analysis regarding the number of K in neighborhood measures was conducted with a similar methodology as above. Results showed a high correlation with $\rho > 0.9$ and $p < 1e-4$. We therefore chose $k=32$ for all further experiments.
 %TODO:
 
-In addition to the above experiments, correlation studies between metrics where conducted. Similar to the prior experiments assumptions for pearson correlation studies were violated, which lead to the rank correlation using Spearman Correlation.
+In addition,correlation studies between metrics where performed.  Similar to the
+prior sample-size analysis, Spearman correlation was employed due to non-normal
+distributions.
 In this experiment a wide range of similarity measures was tested. Here layerwise RAM were collected from models trained only on the three downstream tasks.
-Results ares shown in \ref{fig:metrics-correlation}, indicating redundancies in several metrics. For further analysis we mainly focus on OP and CKA, while still including SVCCA and aligned cosim.
+Results ares shown in \ref{fig:metrics-correlation}, indicating redundancies in several metrics:
+Results revealed expected redundancies: mkNN and Jaccard were functionally identical
+($\rho=1.000$), and CKA with different kernels (linear vs. RBF) correlated at $\rho=0.999$.
+In contrast, Procrustes showed weaker correlation with other metrics ($\rho=0.60 \pm 0.05$),
+indicating it captures distinct geometric information.
 
+Although mKNN and CKA are highly correlated ($\rho = 0.96, p < 1-e4$), these metrics capture different alognment properties. While CKA focusses on global structural correlation, mKNN emphasizes local neighborhood alignment. This distinction is important for crossmodal models where local correspondences may be more relevant than overall structure.
 
-% For further analysis in this thesis the main metrics  CKA, SVCCA and orthogonal procrustes were used, as they cover different aspects of representational similarity.
-
-
+For the final analysis, \textbf{Procrustes and CKA were selected as primary metrics}. In addition, SVCCA and mKNN are chosen for further experiments in order to supplement the primary metrics.
 
 
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.4\textwidth]{res/20252010_metric_analysis/metric_correlation_spearman.png}  %TODO:
-  \caption{Correlation matrix of metrics}
+  \includegraphics[width=0.85\textwidth]{res/20252610_metric_analysis/metric_correlation_spearman.png}  %TODO:
+  \caption{\textbf{Correlation matrix of metrics}: While some metrics show high correlation (e.g., CKA with different kernels, mkNN and Jaccard), Procrustes exhibits low correlation with other metrics, indicating it captures distinct aspects of representational alignment.}
   % this is from validation set, maybe i need further citation: a commuter train travels next	http://l7.alamy.com/zooms/aa08dbd5cc744c708c7b5683d78dcb3c/a-metro-north-commuter-train-travels-next-to-the-harlem-river-in-the-eyf61w.jpg
   \label{fig:metrics-correlation}
 \end{figure}
@@ -642,6 +687,81 @@ Results ares shown in \ref{fig:metrics-correlation}, indicating redundancies in 
 
 While \cite{huh_platonic_2024,tjandrasuwita_understanding_2025} performed similar analyses in their paper, this thesis' analysis was performed in order to show if the results hold for different datasets. Their work focused on more general datasets like Wikipedia-based Image Text \cite{srinivasan_wit_2021}, while this thesis focusses on more complex alignment tasks like hateful memes.
 In general, our findings were similar to the ones in their papers, extending their findings for our datasets.
+
+
+\section{Optuna Optimization}
+The ViLBERT architecture allows for asymmetric placements for cross-attention placement. In order to get reasonable architectural coattention placements without optimizing in the vast configuration space, a sophisticated methodology was employed. This approach requires five parameters to construct a attention placement. The parameters are optimized by the Optuna optimization framework \cite{akiba_optuna_2019}.
+The methodology follows a distributional approach based on standard normal distributions $\mathcal{N}(0, 1)$ and its percent point function (ppf).
+
+For the cummulative distribution function (cdf) $F_X: \mathbb{R} \rightarrow [0,1]$ of the standard normal distribution , the ppf $Q: [0,1] \rightarrow \mathbb R$ is defined as the inverse of $F_X$:
+
+\begin{align*}
+  F_X(k) := P(X\leq k) &= p, \\
+  Q(p) = F_X^{-1}(p) &= k.
+  \label{eq:ppf}
+\end{align*}
+
+Given a probability $p$ this function $Q$ computes the quantile that satisfies $P(X \leq k) = p$.
+The five parameters for this aproach are:
+
+\begin{itemize}[noitemsep]
+  \item $\nu$: number of coattention layers
+  \item $\mu_T, \sigma_T$: mean and standard deviation for text stream
+  \item $\mu_V, \sigma_V$: mean and standard deviation for vision stream
+\end{itemize}
+For the desired amount of coattentions, $\nu$, $\nu$ equidistant probabilities $p_i$ are computed in the interval $[0,1]$
+\begin{gather*}
+  p_i = \frac{i+1}{\nu + 1}, \quad i = 1, 2, \dots, \nu \\
+  t_i = \mu_T + \sigma_T \cdot Q(p_i), \quad i = 1, 2, \dots, \nu\\
+  v_i = \mu_V + \sigma_V \cdot Q(p_i), \quad i = 1, 2, \dots, \nu.
+\end{gather*}
+This process discretizes the two distributions with $\nu$ points, which are then rounded to the nearest integer and clipped to the valid range of layer indices. As the architecture is symmetric, we assert $|V| = |T|$
+
+
+Optuna \cite{akiba_optuna_2019} was utilized to optimize the five parameters for Hateful Memes and MM-IMDB based on accuracy. This optimization run used AdamW \cite{loshchilov_decoupled_2019} optimizer with a learning rate of $3.4e-5$. For each task, the model was trained for 7 epochs.
+For optimization the validation accuracy after 7 epochs was used as objective to maximize.\\
+After 72 trials/runs the optimization study was stopped. The following analyzes the results from the optimizations.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1\textwidth]{res/hm_acc_optuna.png}
+  % \includegraphics[width=1\textwidth]{res/mmimdb_acc_optuna.png}
+  \caption{Hateful Memes Parallel Coordinate: Shows different configurations and their results. On the left there are the negated values for accuracy, the violet marker idicates the selection of the best 50\%. One indicates one run. }
+  % this is from validation set, maybe i need further citation: a commuter train travels next	http://l7.alamy.com/zooms/aa08dbd5cc744c708c7b5683d78dcb3c/a-metro-north-commuter-train-travels-next-to-the-harlem-river-in-the-eyf61w.jpg
+  \label{fig:optuna}
+\end{figure}
+
+
+
+For both tasks, there is no clear best configuration as shown in Figure \ref{fig:optuna}. This graph shows different configurations and their results. On the left there are the negated values for accuracy, the violet marker indicates the selection of the best 50\%. A line indicates one run.
+The graph for accuracy on Hateful Memes looks high entropy and has no clear pattern. The same is true for MM-IMDB.
+
+
+\begin{table}
+  \centering
+  \begin{tabular}{l|cc|cc}
+    \textbf{Parameter} & \multicolumn{2}{c|}{\textbf{Hateful Memes}} & \multicolumn{2}{c}{\textbf{MM-IMDB}} \\
+    & \textbf{$\rho$} & \textbf{p-value} & \textbf{$\rho$} & \textbf{p-value} \\
+    \hline
+    num\_coattn\_layers & -0.119 & 0.348 & -0.309 & 0.013 \\
+    t\_center & 0.020 & 0.874 & 0.822 & <0.001 \\
+    t\_spread & 0.218 & 0.084 & -0.021 & 0.869 \\
+    v\_center & 0.138 & 0.279 & 0.339 & 0.006 \\
+    v\_spread & -0.135 & 0.287 & -0.110 & 0.385 \\
+  \end{tabular}
+  \caption{Pearson correlation coefficients (r) and p-values between hyperparameters and task accuracy. }
+  \label{tab:optuna-correlation}
+\end{table}
+
+By computing Spearman correlations between accuracy and the five parameters, the results indicated inclinations for both tasks. While hateful memes is task-agnostic, MM-IMDB has clear correlations as shown in Table \ref{tab:optuna-correlation}.  The $p$ values for every parameter is $p>0.05$, hence it has no significant correlation. For MM-IMDB on the contrary, $t\_center$ $v\_center$ and $num\_coattn\_layers$
+% have significant correlations with $p < 0.01$. Notable is the correlation of $t\_center$ with accuracy with a high correlation of $\rho=0.822$ and highly statistical significance. This finding indicates that later corss-attention placements from the text stream go hand in hand with higher accuracy.
+
+
+
+
+Note here that the results from this optimization analysis were conducted on models which were not pretrained. Due to the lack of computational resources we assumed that good performance on a finetuned only model, imply good performance on a pretrained model. But there are no signs for this assumption to hold true and remains an open question.
+
+
 
 
 \section{Explored But Not Pursued}
@@ -669,9 +789,17 @@ In the pretraining phase also a contrastive loss term for alignment was explored
 
 However, as contrastive loss directly optimizes for cosine similarity on the corresponding matching pairs, this directly optimizes for representational alignment, with the assumption that higher representational alignment leads to better performance. As this would introduce systematic bias toward higher RAMs, we chose not to include it despite its use in recent models (CLIP \cite{radford_learning_2021})
 
-The dual-stream approach for V \& L architectures has the drawback that there is no final fused representation. Each modality stream yields a representation coordinated to the other modality \cite{liang_foundations_2023}. In order to utilize all the information acquired in the multimodal training process, the transformed and coordinated representations require a fusion step. Supplementary to this thesis a handful of experiments was conducted on three different methods: i) hadamard product $\text{text} \odot \text{image}$, ii) summation $\text{text} + \text{image}$ and iii) concatenation $[\text{text}; \text{image}]$.
-Experiments on un-pretrained models on hateful memes showed similar downstream performance for every method. Summing and hadamard had similar trajectories in terms of train- and validation loss, while concatenation took more epochs to converge.
+The dual-stream approach for V \& L architectures has the drawback that there is no final fused representation. Each modality stream yields a representation coordinated to the other modality \cite{liang_foundations_2023}. In order to utilize all the information acquired in the multimodal training process, the transformed and coordinated representations require a fusion step. Supplementary to this thesis a handful of experiments was conducted on three different methods:
+\\
+\\
+i) hadamard product $text \odot image$,
+ii) summation $text + image$ and
+iii) concatenation $[text; image]$.
+\\
+Experiments on un-pretrained models on hateful memes showed similar downstream performance for every method. Summing and hadamard had similar trajectories in terms of train- and validation loss, while concatenation required more epochs to converge.
 %TOD:
+
+
 
 
 
