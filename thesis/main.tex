@@ -240,7 +240,7 @@ The dual-stream architecture we use in our experiments utilizes cross-attention 
 \section{Theoretical Framework}
 
 
-Multi-layer neural networks compute hidden representations as input for the consequent layer. Representational analysis examines similarities in those latent representations. The analysis can be multifacetted with possible comparisons across different layers and different architectures.
+Multi-layer neural networks compute hidden representations as input for the consequent layer. Representational analysis examines similarities in those latent representations. The analysis can be multifaced with possible comparisons across different layers and different architectures.
 \cite{kornblith_similarity_2019} establish a framework of a \textit{similarity function} with Centered Kernel Alignment (CKA) to compare activations between different layers and models.
 \\
 A \textbf{similarity function} is a function
@@ -285,14 +285,14 @@ This thesis adopts a combined approach. Our primary focus is on representational
 
 \section{Alignment Measures}
 \label{sec:alignment_measures}
-In the literature several measures where proposed. \cite{klabunde_similarity_2025} discuss a variety of representational similarity measures with respect to their invariances. Their work included a ranking of methods and proposed practical recommondations for usage in further studies.
+In the literature several measures where proposed. \cite{klabunde_similarity_2025} discuss a variety of representational similarity measures with respect to their invariances. Their work included a ranking of methods and proposed practical recommendations for usage in further studies.
 They found that representational similarities vary significantly between different measures \cite{klabunde_towards_2023,klabunde_similarity_2025}
 In the structural analysis of ViLBERT's learned representations between modalities in this work we implemented several measurements, but this section mainly focuses on \textit{Centered Kernel Alignment (CKA) }\cite{kornblith_similarity_2019}.
 
-Experiment on Decoder-only transformers showed highly variant similarity scores for different measures, even with the same invariances \cite{klabunde_towards_2023}. Some representations with high similarty scores on one measurement, resulted in low scores in another. Furthermore, scores are often hard to interpret, since a range of measures is not bounded.
+Experiment on Decoder-only transformers showed highly variant similarity scores for different measures, even with the same invariances \cite{klabunde_towards_2023}. Some representations with high similarity scores on one measurement, resulted in low scores in another. Furthermore, scores are often hard to interpret, since a range of measures is not bounded.
 Evaluation on different tasks \cite{klabunde_towards_2023} indicated inconsistencies in similarity implying task dependence in alignment.
-The research in the above paper was conducted on decoder-only models, modern Large Language Models. Our research extends this to the quite different paradigm of encoder-only models, like BERT \cite{devlin_bert_2019}. Also autoregressive LLMs have the property of being indeterministic, while this is not the case for encoder-only models.
-The field of systematically analysing the models is still in its infancy and require further research.
+The research in the above paper was conducted on decoder-only models, modern Large Language Models. Our research extends this to the quite different paradigm of encoder-only models, like BERT \cite{devlin_bert_2019}. Also auto-regressive LLMs have the property of being indeterministic, while this is not the case for encoder-only models.
+The field of systematically analyzing the models is still in its infancy and require further research.
 Research suggests a combination of different measurements to have a robust analysis \cite{klabunde_similarity_2025,klabunde_towards_2023}.
 
 % to review and rephrase, maybe even remove as we are not using it anymore
@@ -309,7 +309,7 @@ Let $u, v$ be two vector, where their dotproduct is defined as $u \cdot v = |u| 
 \]
 where $|.|$ resembles the normalized vector using a $L^p$ norm \cite{Goodfellow-et-al-2016}.
 
-Hence we utilze cosine similarity measures as a baseline. Furthermore, as cosine similarity between cls tokens is not sufficient to measure local alignment, we compute the maximum cosine similarities between the sequences of the latent representations. This means that for any given text token $t_i$ we compute $ \forall j \in P: \text{cos-sim}(t_i, p_j)$ where $P$ are the image patches. The maximum similarity is then stored. As this is not symmetric, we perform this computation for token-patch direction, as well as patch-token direction.
+Hence we utilize cosine similarity measures as a baseline. Furthermore, as cosine similarity between cls tokens is not sufficient to measure local alignment, we compute the maximum cosine similarities between the sequences of the latent representations. This means that for any given text token $t_i$ we compute $ \forall j \in P: \text{cos-sim}(t_i, p_j)$ where $P$ are the image patches. The maximum similarity is then stored. As this is not symmetric, we perform this computation for token-patch direction, as well as patch-token direction.
 
 % %TODO: why this is not relevant anymore
 
@@ -440,11 +440,35 @@ The trainset consists of 8500 samples with a slight class imbalance of 55\% labe
 To account for this imbalance, a weighted Binary Cross Entropy (BCE) loss function was used during training.
 To validate results, we check performance on the validation set with 1040 samples after every epoch and report final results on the test set, which consists of 3000 samples. The weighted loss function was only used during training, in validation and test phase a unweighted BCE was used.
 \\
-\textbf{UPMC Food 101} \cite{wang_recipe_2015} is a dataset with around 101k images of food dishes with their recipes. The task is to classify the dish into one of 101 categories. The dataset contains around 90k samples, split into train and test sets with 64k and 16k samples respectively and a test set of 9000 samples. In the paper they showed that multimodal models outperform unimodal baselines significantly, indicating that the dataset is well suited for multimodal learning.
+\textbf{UPMC Food 101} \cite{wang_recipe_2015} is a dataset with around 101k images of food dishes with their recipes. The task is to classify the dish into one of 101 categories.
+The dataset contains around 90k samples, split into train (64k), validation (16k), and test (9k) sets.
+In the paper they showed that multimodal models outperform unimodal baselines significantly, indicating that the dataset is well suited for multimodal learning.
 \\
 \textbf{Multimodal IMDB: }Furthermore we test alignment on another multimodal dataset, namely the \textit{MM-IMDb dataset} \cite{arevalo_gated_2017}. This dataset contains movie plots and posters, with the task of predicting the genre of the movie. The train set includes around 25k samples, with a multi-label classification task of 23 genres. The size of the test set is about 5000.
 
-During the process of this thesis, the models were trained on the train spilts and evaluated on the validation split for epoch-evalutation and early stopping. The final results are reported on the test splits of each dataset. The representational alignment measurements are also computed on the test sets.
+\begin{table}[h]
+\centering
+\begin{tabular}{lccc}
+\hline
+\textbf{Dataset} & \textbf{Train} & \textbf{Val} & \textbf{Test} \\
+\hline
+Hateful Memes & 8500 & 1040 & 3000 \\
+UPMC Food-101 & 64k & 16k & 9k \\
+MM-IMDB & 25k & -- & 5k \\
+\hline
+\end{tabular}
+\caption{Dataset splits used for finetuning.}
+\label{tab:dataset_splits}
+\end{table}
+
+During the process of this thesis, the models were trained on the train splits and evaluated on the validation split for epoch-evaluation and early stopping. The final results are reported on the test splits of each dataset. The representational alignment measurements are also computed on the test sets.
+
+Following \cite{ma_are_2022}, we use different performance metrics for the evaluation of the datasets, as each task is different. Hence, for Hateful Memes AUROC is reported, while for UPMC Food 101 accuracy is used. For MM-IMDb the macro F1 score is the main metric, as it is a multi-label classification task with imbalanced classes.
+
+Early stopping was performed using validation accuracy across all tasks for consistency,
+although task-specific metrics (AUROC for Hateful Memes, F1-Macro for MM-IMDB) were
+used for final evaluation. While this represents a minor methodological inconsistency,
+all models were subject to identical early stopping criteria, ensuring fair comparison.
 
 
 
@@ -467,9 +491,9 @@ Here for contrastive loss the InfoNCE loss is used, a prominent loss function in
 \begin{equation}
 L_{MIM} = -\frac{1}{N} \sum_{i=1}^{N} \log \frac{\exp(\cos(R_m^i, R_w^i) / \tau)}{\sum_{j=1}^{N} \exp(\cos(R_m^i, R_w^j) / \tau)}
 \end{equation}
-Here $\tau$ is the temperature parameter, set to 0.07 as suggested in \cite{radford_learning_2021}. For this work the implementation from
+Here $\tau$ is the temperature parameter, set to 0.07 as suggested in \cite{radford_learning_2021}.
 \\
-\textbf{In AP} the task's objective is to predict whether a given text-image pair $(T_i, I_i)$ is aligned. For this task the assumption is that pairs in the CC dataset are aligned. As mentioned above, there are artifacts in the dataset due to the nature of the data collectioning step. Formally, this task can be described by a function $\phi: I \times T \rightarrow \{0,1\}$ that predicts if a given image $I$ and text $T$ match: $\sigma(\phi(I_i, T_i)) > 0.5 \Rightarrow $ aligned. For this task a BCE loss is used.
+\textbf{In AP} the task's objective is to predict whether a given text-image pair $(T_i, I_i)$ is aligned. For this task the assumption is that pairs in the CC dataset are aligned. As mentioned above, there are artifacts in the dataset due to the nature of the data collecting step. Formally, this task can be described by a function $\phi: I \times T \rightarrow \{0,1\}$ that predicts if a given image $I$ and text $T$ match: $\sigma(\phi(I_i, T_i)) > 0.5 \Rightarrow $ aligned. For this task a BCE loss is used.
 \\
 
 
@@ -528,10 +552,10 @@ Both modality streams use pretrained encoders with a depth of 12. In order to ..
 \hline
 \textbf{name} & \textbf{t\_biatt\_id} & \textbf{v\_biatt\_id} & \textbf{notes} \\
 \hline
-baseline & [] & [] & no coattention layers  \\
-early\_fusion & [3,4,5] & [3,4,5] & \\
-middle\_fusion & [6,7,8] & [6,7,8] & \\
-late\_fusion & [9,10,11] & [9,10,11] & \\
+baseline           & []        & []      & no coattention layers  \\
+early\_fusion      & [3,4,5]   & [3,4,5] & \\
+middle\_fusion     & [6,7,8]   & [6,7,8] & \\
+late\_fusion       & [9,10,11] & [9,10,11] & \\
 asymmetric\_fusion & [6,7,8,9] & [3,5,7,9] & \\
 O-HM & [3,6] & [6,8] & good run for hm, trial 21 \\
 O-MM & [7,9,10,11] & [6,7,9,10] & good run for mm-imdb trial 11 \\
@@ -542,30 +566,88 @@ O-MM & [7,9,10,11] & [6,7,9,10] & good run for mm-imdb trial 11 \\
 \end{table}
 
 \section{Results}
+Results show \textit{late fusion} consistently outperforms other cross-attention placements across all datasets, as shown in Table \ref{tab:results_all_datasets}. Each stream benefits from longer unimodal processing before correspondence between the two streams. This allows each modality to develop rich, task-specific representations prior to interaction, enhancing overall performance. Interestingly, the finetune-optimized cross-attention placements (Optuna1 and Optuna2) do not outperform the late fusion strategy, suggesting that a general late fusion approach is more effective across diverse tasks. In addition, they show similar performance in all tasks, especially in Hateful Memes and MM-IMDB.
+
+%TODO also mention that i will do a comparision for all architectures on only finetuned without pretraining, started tomorrow.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lccc}
+\hline
+Model & HM AUROC & MM-IMDB F1 & UPMC Accuracy \\
+\hline
+Baseline             & 0.6542 $\pm$ 0.0016 & 0.4825 $\pm$ 0.0084 & 0.8871 $\pm$ 0.0012 \\
+Early Fusion         & 0.7226 $\pm$ 0.0034 & 0.5118 $\pm$ 0.0206 & 0.8930 $\pm$ 0.0001 \\
+Middle Fusion        & 0.7497 $\pm$ 0.0090 & 0.5334 $\pm$ 0.0075 & 0.9181 $\pm$ 0.0013 \\
+\textbf{Late Fusion} & \textbf{0.7637 $\pm$ 0.0041} & \textbf{0.5448 $\pm$ 0.0120} & \textbf{0.9278 $\pm$ 0.0005} \\
+Asymmetric Fusion    & 0.7245 $\pm$ 0.0018 & 0.5274 $\pm$ 0.0050 & 0.9010 $\pm$ 0.0002 \\
+Optuna1              & 0.7460 $\pm$ 0.0025 & 0.5339 $\pm$ 0.0081 & 0.9178 $\pm$ 0.0004 \\
+Optuna2              & 0.7401 $\pm$ 0.0050 & 0.5340 $\pm$ 0.0040 & 0.9215 $\pm$ 0.0010 \\
+Full Coattn          & 0.7074 $\pm$ 0.0013 & 0.5283 $\pm$ 0.0036 & 0.9094 $\pm$ 0.0010 \\
+\hline
+\end{tabular}
+\caption{Results across all datasets using task-specific primary metrics: AUROC for Hateful Memes, F1-Score (Macro) for MM-IMDB, and Accuracy for UPMC Food-101.}
+\label{tab:results_all_datasets}
+\end{table}
+
+
+Correlation experiment show task-dependent correlations between performance and RAMs in the last layer. 
 
 \begin{table}[h]
 \centering
 \begin{tabular}{lcccc}
 \hline
-Fusion Method & UPMC Accuracy & IMDB Accuracy & HM Accuracy & HM ROC-AUC \\
+\textbf{Metric} & \textbf{Pearson r} & \textbf{Pearson p} & \textbf{Spearman r} & \textbf{Spearman p} \\
 \hline
-No Coattn (baseline)& 0.8870 $\pm$ 0.0012 & 0.9268 $\pm$ 0.0004 & 0.6212 $\pm$ 0.0144 & 0.6542 $\pm$ 0.0016 \\
-Early Fusion        & 0.8929 $\pm$ 0.0001 & 0.9291 $\pm$ 0.0004 & 0.6807 $\pm$ 0.0065 & 0.7226 $\pm$ 0.0033 \\
-Middle Fusion       & 0.9180 $\pm$ 0.0013 & 0.9299 $\pm$ 0.0002 & 0.6970 $\pm$ 0.0050 & 0.7497 $\pm$ 0.0090 \\
-Late Fusion         & \textbf{0.9278 $\pm$ 0.0004} & \textbf{0.9308 $\pm$ 0.0002} & \textbf{0.7019 $\pm$ 0.0096} & \textbf{0.7637 $\pm$ 0.0041} \\
-Asymmetric Fusion   & 0.9010 $\pm$ 0.0001 & 0.9291 $\pm$ 0.0001 & 0.6786 $\pm$ 0.0066 & 0.7245 $\pm$ 0.0018 \\
-Optuna1             & 0.9178 $\pm$ 0.0004 & 0.9297 $\pm$ 0.0002 & 0.6921 $\pm$ 0.0049 & 0.7460 $\pm$ 0.0025 \\
-Optuna2             & 0.9216 $\pm$ 0.0010 & 0.9290 $\pm$ 0.0004 & 0.6848 $\pm$ 0.0019 & 0.7401 $\pm$ 0.0050 \\
+mknn & +0.619 & 0.001 & +0.373 & 0.073 \\
+cka & +0.444 & 0.030 & +0.130 & 0.544 \\
+svcca & +0.697 & 0.000 & +0.298 & 0.157 \\
+procrustes & $-$0.054 & 0.803 & +0.063 & 0.771 \\
 \hline
 \end{tabular}
-\caption{Results for different fusion methods across datasets.}
-\label{tab:fusion_results}
+\caption{Correlation between alignment metrics and performance on Hateful Memes.}
+\label{tab:correlation_hateful_memes}
 \end{table}
 
+\begin{table}[h]
+\centering
+\begin{tabular}{lcccc}
+\hline
+\textbf{Metric} & \textbf{Pearson r} & \textbf{Pearson p} & \textbf{Spearman r} & \textbf{Spearman p} \\
+\hline
+mknn & +0.735 & 0.000 & +0.325 & 0.121 \\
+cka & +0.769 & 0.000 & +0.415 & 0.044 \\
+svcca & +0.765 & 0.000 & +0.343 & 0.100 \\
+procrustes & $-$0.771 & 0.000 & $-$0.479 & 0.018 \\
+\hline
+\end{tabular}
+\caption{Correlation between alignment metrics and performance on MM-IMDB.}
+\label{tab:correlation_mm_imdb}
+\end{table}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcccc}
+\hline
+\textbf{Metric} & \textbf{Pearson r} & \textbf{Pearson p} & \textbf{Spearman r} & \textbf{Spearman p} \\
+\hline
+mknn & +0.763 & 0.000 & +0.744 & 0.000 \\
+cka & +0.904 & 0.000 & +0.880 & 0.000 \\
+svcca & +0.925 & 0.000 & +0.935 & 0.000 \\
+procrustes & $-$0.811 & 0.000 & $-$0.857 & 0.000 \\
+\hline
+\end{tabular}
+\caption{Correlation between alignment metrics and performance on UPMC Food-101.}
+\label{tab:correlation_upmc_food}
+\end{table}
 
 
 \section{Discussion}
 % write about the problem of local alignment with the section from above
+Experiments in \cite{ma_are_2022} resulted in \textit{early fusion} models performing best, while our experiments show \textit{late fusion} consistently outperforming other cross-attention placements across all datasets. This work utilizes the ViLT \cite{kim_vilt_2021} architecture. This thesis findings are orthogonal to their findings and show that the optimal cross-attention placement is architecture dependent.
+
+However it is not clear, if the performance increase is due to the pretraining converging better or due to better finetuning capabilities.
+
 
 As noted in \cite{tjandrasuwita_understanding_2025,huh_platonic_2024} in large vision and language models, the individual structures can be quite dissimilar. Although for some tokens $t_i \in T$ there exists one or more corresponding image patch $p_j \in P$, the overall structure of the representations can be quite different. Both modalities can be really heterogeneous and contain only few mutual information.
 
@@ -603,17 +685,17 @@ To reduce the complexity of the experiments several correlation analyses were co
 % In works like \cite{huh_platonic_2024,tjandrasuwita_understanding_2025,klabunde_towards_2023} different
 This dissertation computes representational alignment metrics (RAM) for every layer in every model.
 As this work's analysis includes six pretrained models  %TODO: is this still right?
-where each pretrained model is finetuned on three tasks with three seeds and for each model 12 layers are analysed in every epoch, the number of computations is high. In order to reduce the computational load, the dataset size for the test set was reduced, based on the following correlation searcch. In addition, \cite{huh_platonic_2024} conducted correlation analysis between RAMs, but did not focus on impact of dataset size on RAMs.
+where each pretrained model is finetuned on three tasks with three seeds and for each model 12 layers are analyzed in every epoch, the number of computations is high. In order to reduce the computational load, the dataset size for the test set was reduced, based on the following correlation search. In addition, \cite{huh_platonic_2024} conducted correlation analysis between RAMs, but did not focus on impact of dataset size on RAMs.
 Hence, the questions of stability of measures with respect to dataset size is still open.
 
-A correlation analysis was conducted on the dataset size for the testset used for alignment metric calculation. As the RAM are not normally distributed, Pearsons correlation is not applicable, but Spearman correlation is.
+A correlation analysis was conducted on the dataset size for the test-set used for alignment metric calculation. As the RAM are not normally distributed, Pearson's correlation is not applicable, but Spearman correlation is.
 49 different finetuned-only models where used to calculate representational alignment on the validation sets of \textit{hateful memes, mm-imdb and upmc food}. The models did not undergo any pretraining, but were trained on the downstream tasks. For each task three models with different seeds were trained, such that the set of models consisted of 15 models for MM-imdb, 19 on Hateful Memes and 15 on UPMC food.
 % The hypothesis that dataset does not influence the ranks of the alignment metrics was tested with the following methodology:
-Using the folowing methodology, we tested, whether the dataset size influences the ranks of the alignment metrics:
+Using the following methodology, we tested, whether the dataset size influences the ranks of the alignment metrics:
 
 i.) During  a forward-pass through the 12-layer transformer the hidden activations for both vision and language stream were collected.
 ii.) After the collecting forward-pass, alignment metrics (CKA, mkNN, etc) were calculated.
-iii.) This process was repreated with different numbers of samples in the dataloader from 64 to 2048 all powers of two.
+iii.) This process was repeated with different numbers of samples in the dataloader from 64 to 2048 all powers of two.
 iv.) Afterwards for every model the rank correlation between two numbers of samples was tested.
 \\
 Experiments showed high rank correlation for Procrustes, CKA, and mkNN across all sample sizes tested (64–2048). For the selected sample size of 1024 compared to the maximum (2048 samples):
@@ -663,14 +745,14 @@ Furthermore, preliminarily to this thesis a correlation analysis regarding the n
 In addition,correlation studies between metrics where performed.  Similar to the
 prior sample-size analysis, Spearman correlation was employed due to non-normal
 distributions.
-In this experiment a wide range of similarity measures was tested. Here layerwise RAM were collected from models trained only on the three downstream tasks.
+In this experiment a wide range of similarity measures was tested. Here layer-wise RAM were collected from models trained only on the three downstream tasks.
 Results ares shown in \ref{fig:metrics-correlation}, indicating redundancies in several metrics:
 Results revealed expected redundancies: mkNN and Jaccard were functionally identical
 ($\rho=1.000$), and CKA with different kernels (linear vs. RBF) correlated at $\rho=0.999$.
 In contrast, Procrustes showed weaker correlation with other metrics ($\rho=0.60 \pm 0.05$),
 indicating it captures distinct geometric information.
 
-Although mKNN and CKA are highly correlated ($\rho = 0.96, p < 1-e4$), these metrics capture different alognment properties. While CKA focusses on global structural correlation, mKNN emphasizes local neighborhood alignment. This distinction is important for crossmodal models where local correspondences may be more relevant than overall structure.
+Although mKNN and CKA are highly correlated ($\rho = 0.96, p < 1-e4$), these metrics capture different alignment properties. While CKA focusses on global structural correlation, mKNN emphasizes local neighborhood alignment. This distinction is important for cross-modal models where local correspondences may be more relevant than overall structure.
 
 For the final analysis, \textbf{Procrustes and CKA were selected as primary metrics}. In addition, SVCCA and mKNN are chosen for further experiments in order to supplement the primary metrics.
 
@@ -690,10 +772,10 @@ In general, our findings were similar to the ones in their papers, extending the
 
 
 \section{Optuna Optimization}
-The ViLBERT architecture allows for asymmetric placements for cross-attention placement. In order to get reasonable architectural coattention placements without optimizing in the vast configuration space, a sophisticated methodology was employed. This approach requires five parameters to construct a attention placement. The parameters are optimized by the Optuna optimization framework \cite{akiba_optuna_2019}.
+The ViLBERT architecture allows for asymmetric placements for cross-attention placement. In order to get reasonable architectural co-attention placements without optimizing in the vast configuration space, a sophisticated methodology was employed. This approach requires five parameters to construct a attention placement. The parameters are optimized by the Optuna optimization framework \cite{akiba_optuna_2019}.
 The methodology follows a distributional approach based on standard normal distributions $\mathcal{N}(0, 1)$ and its percent point function (ppf).
 
-For the cummulative distribution function (cdf) $F_X: \mathbb{R} \rightarrow [0,1]$ of the standard normal distribution , the ppf $Q: [0,1] \rightarrow \mathbb R$ is defined as the inverse of $F_X$:
+For the cumulative distribution function (cdf) $F_X: \mathbb{R} \rightarrow [0,1]$ of the standard normal distribution , the ppf $Q: [0,1] \rightarrow \mathbb R$ is defined as the inverse of $F_X$:
 
 \begin{align*}
   F_X(k) := P(X\leq k) &= p, \\
@@ -702,14 +784,14 @@ For the cummulative distribution function (cdf) $F_X: \mathbb{R} \rightarrow [0,
 \end{align*}
 
 Given a probability $p$ this function $Q$ computes the quantile that satisfies $P(X \leq k) = p$.
-The five parameters for this aproach are:
+The five parameters for this approach are:
 
 \begin{itemize}[noitemsep]
-  \item $\nu$: number of coattention layers
+  \item $\nu$: number of co-attention layers
   \item $\mu_T, \sigma_T$: mean and standard deviation for text stream
   \item $\mu_V, \sigma_V$: mean and standard deviation for vision stream
 \end{itemize}
-For the desired amount of coattentions, $\nu$, $\nu$ equidistant probabilities $p_i$ are computed in the interval $[0,1]$
+For the desired amount of co-attentions, $\nu$, $\nu$ equidistant probabilities $p_i$ are computed in the interval $[0,1]$
 \begin{gather*}
   p_i = \frac{i+1}{\nu + 1}, \quad i = 1, 2, \dots, \nu \\
   t_i = \mu_T + \sigma_T \cdot Q(p_i), \quad i = 1, 2, \dots, \nu\\
@@ -726,7 +808,7 @@ After 72 trials/runs the optimization study was stopped. The following analyzes 
   \centering
   \includegraphics[width=1\textwidth]{res/hm_acc_optuna.png}
   % \includegraphics[width=1\textwidth]{res/mmimdb_acc_optuna.png}
-  \caption{Hateful Memes Parallel Coordinate: Shows different configurations and their results. On the left there are the negated values for accuracy, the violet marker idicates the selection of the best 50\%. One indicates one run. }
+  \caption{Hateful Memes Parallel Coordinate: Shows different configurations and their results. On the left there are the negated values for accuracy, the violet marker indicates the selection of the best 50\%. One indicates one run. }
   % this is from validation set, maybe i need further citation: a commuter train travels next	http://l7.alamy.com/zooms/aa08dbd5cc744c708c7b5683d78dcb3c/a-metro-north-commuter-train-travels-next-to-the-harlem-river-in-the-eyf61w.jpg
   \label{fig:optuna}
 \end{figure}
@@ -749,7 +831,7 @@ The graph for accuracy on Hateful Memes looks high entropy and has no clear patt
     v\_center & 0.138 & 0.279 & 0.339 & 0.006 \\
     v\_spread & -0.135 & 0.287 & -0.110 & 0.385 \\
   \end{tabular}
-  \caption{Pearson correlation coefficients (r) and p-values between hyperparameters and task accuracy. }
+  \caption{Pearson correlation coefficients (r) and p-values between hyper-parameters and task accuracy. }
   \label{tab:optuna-correlation}
 \end{table}
 
@@ -762,6 +844,68 @@ By computing Spearman correlations between accuracy and the five parameters, the
 Note here that the results from this optimization analysis were conducted on models which were not pretrained. Due to the lack of computational resources we assumed that good performance on a finetuned only model, imply good performance on a pretrained model. But there are no signs for this assumption to hold true and remains an open question.
 
 
+\section{Detailed Results}
+In this section all metrics are reported for each dataset separately.
+Each evaluation clearly shows that \textbf{late fusion} outperforms all other fusion strategies across all datasets.
+\begin{table}[h]
+\centering
+\begin{tabular}{lccc}
+\hline
+Model & Accuracy & F1-Score (Macro) & AUC \\
+\hline
+Baseline & 0.6212 $\pm$ 0.0144 & 0.6076 $\pm$ 0.0053 & 0.6542 $\pm$ 0.0016 \\
+Early Fusion & 0.6807 $\pm$ 0.0065 & 0.6659 $\pm$ 0.0043 & 0.7226 $\pm$ 0.0034 \\
+Middle Fusion & 0.6970 $\pm$ 0.0050 & 0.6720 $\pm$ 0.0065 & 0.7497 $\pm$ 0.0090 \\
+\textbf{Late Fusion} & \textbf{0.7019 $\pm$ 0.0096} & \textbf{0.6767 $\pm$ 0.0159} & \textbf{0.7637 $\pm$ 0.0041} \\
+Asymmetric Fusion & 0.6786 $\pm$ 0.0066 & 0.6490 $\pm$ 0.0132 & 0.7245 $\pm$ 0.0018 \\
+Optuna1 & 0.6921 $\pm$ 0.0048 & 0.6636 $\pm$ 0.0049 & 0.7460 $\pm$ 0.0025 \\
+Optuna2 & 0.6848 $\pm$ 0.0019 & 0.6505 $\pm$ 0.0049 & 0.7401 $\pm$ 0.0050 \\
+Full Coattn & 0.6668 $\pm$ 0.0025 & 0.6360 $\pm$ 0.0207 & 0.7074 $\pm$ 0.0013 \\
+\hline
+\end{tabular}
+\caption{Results on Hateful Memes dataset across different fusion strategies.}
+\label{tab:results_hateful_memes}
+\end{table}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lccc}
+\hline
+Model & Accuracy & F1-Score (Macro) & AUC \\
+\hline
+Baseline & 0.9268 $\pm$ 0.0005 & 0.4825 $\pm$ 0.0084 & 0.9011 $\pm$ 0.0004 \\
+Early Fusion & 0.9291 $\pm$ 0.0004 & 0.5118 $\pm$ 0.0206 & 0.9108 $\pm$ 0.0002 \\
+Middle Fusion & 0.9299 $\pm$ 0.0002 & 0.5334 $\pm$ 0.0075 & 0.9145 $\pm$ 0.0002 \\
+\textbf{Late Fusion} & \textbf{0.9308 $\pm$ 0.0002} & \textbf{0.5448 $\pm$ 0.0120} & \textbf{0.9153 $\pm$ 0.0005} \\
+Asymmetric Fusion & 0.9291 $\pm$ 0.0001 & 0.5274 $\pm$ 0.0050 & 0.9103 $\pm$ 0.0001 \\
+Optuna1 & 0.9296 $\pm$ 0.0002 & 0.5339 $\pm$ 0.0081 & 0.9114 $\pm$ 0.0007 \\
+Optuna2 & 0.9290 $\pm$ 0.0004 & 0.5340 $\pm$ 0.0040 & 0.9123 $\pm$ 0.0003 \\
+Full Coattn & 0.9278 $\pm$ 0.0006 & 0.5283 $\pm$ 0.0036 & 0.8990 $\pm$ 0.0024 \\
+\hline
+\end{tabular}
+\caption{Results on MM-IMDB dataset across different fusion strategies.}
+\label{tab:results_mm_imdb}
+\end{table}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcc}
+\hline
+Model & Accuracy & F1-Score (Macro) \\
+\hline
+Baseline & 0.8871 $\pm$ 0.0012 & 0.8862 $\pm$ 0.0011 \\
+Early Fusion & 0.8930 $\pm$ 0.0001 & 0.8921 $\pm$ 0.0001 \\
+Middle Fusion & 0.9181 $\pm$ 0.0013 & 0.9174 $\pm$ 0.0014 \\
+\textbf{Late Fusion} & \textbf{0.9278 $\pm$ 0.0005} & \textbf{0.9272 $\pm$ 0.0006} \\
+Asymmetric Fusion & 0.9010 $\pm$ 0.0002 & 0.9001 $\pm$ 0.0001 \\
+Optuna1 & 0.9178 $\pm$ 0.0004 & 0.9170 $\pm$ 0.0003 \\
+Optuna2 & 0.9215 $\pm$ 0.0010 & 0.9209 $\pm$ 0.0010 \\
+Full Coattn & 0.9094 $\pm$ 0.0010 & 0.9088 $\pm$ 0.0008 \\
+\hline
+\end{tabular}
+\caption{Results on UPMC Food-101 dataset across different fusion strategies.}
+\label{tab:results_upmc_food}
+\end{table}
 
 
 \section{Explored But Not Pursued}
@@ -771,13 +915,13 @@ Note here that the results from this optimization analysis were conducted on mod
 % - pretraining with different tasks => bad results
 %
 
-During the work on this dissertation various interesting parts showed up, but most of them could not be pursued due to the limited time frame. As this research area is still in its infancy with many unsoved questions and experimenting thoroughly requires substantial time due to the nature of computational expensiveness of training large models, some ideas had to be left out. This section mentions some of the ideas that were explored but not pursued further.
+During the work on this dissertation various interesting parts showed up, but most of them could not be pursued due to the limited time frame. As this research area is still in its infancy with many unsolved questions and experimenting thoroughly requires substantial time due to the nature of computational expensiveness of training large models, some ideas had to be left out. This section mentions some of the ideas that were explored but not pursued further.
 
 %TODO: maybe even add this in the experimental section
-In the pretraining phase, some experiments with only a subset of the three pretraining tasks were conducted. The idea was to see whether multimodal pretraining requires MLM and MIM, or can be performed with Alignment-Prediction (AP) only. It turned out, that AP only was not able to learn at all. Even with sufficiently large enough trainsets (300k of CC, for 4 epochs), no accuracy improvement was observed. The loss stayed constant at $0.69 = log(2)$. When adding the two other objectives, learning worked fine, as the AP task achieved a accuracy of around 90 \%.
+In the pretraining phase, some experiments with only a subset of the three pretraining tasks were conducted. The idea was to see whether multimodal pretraining requires MLM and MIM, or can be performed with Alignment-Prediction (AP) only. It turned out, that AP only was not able to learn at all. Even with sufficiently large enough train-sets (300k of CC, for 4 epochs), no accuracy improvement was observed. The loss stayed constant at $0.69 = log(2)$. When adding the two other objectives, learning worked fine, as the AP task achieved a accuracy of around 90 \%.
 %TODO: report final AP acc here, or do it above in pretraining section
 
-In the pretraining phase also a contrastive loss term for alignment was explored. This was implemented in the AP task, as this was the only pretraining task with cross-modal interaction. The idea was to replace the binary classification task of AP with a contrastive loss between the two modalities. Here the loss was only applied if the two modalities were aligned, as part of this task is that half of the trainingsset is misaligned. This lead to higher accuracies on finetuned models in general as can be seen in \ref{fig:comparison_contrastive}
+In the pretraining phase also a contrastive loss term for alignment was explored. This was implemented in the AP task, as this was the only pretraining task with cross-modal interaction. The idea was to replace the binary classification task of AP with a contrastive loss between the two modalities. Here the loss was only applied if the two modalities were aligned, as part of this task is that half of the training-set is misaligned. This lead to higher accuracies on finetuned models in general as can be seen in \ref{fig:comparison_contrastive}
 
 \begin{figure}[H]
   \centering
@@ -787,7 +931,7 @@ In the pretraining phase also a contrastive loss term for alignment was explored
   \label{fig:comparison_contrastive}
 \end{figure}
 
-However, as contrastive loss directly optimizes for cosine similarity on the corresponding matching pairs, this directly optimizes for representational alignment, with the assumption that higher representational alignment leads to better performance. As this would introduce systematic bias toward higher RAMs, we chose not to include it despite its use in recent models (CLIP \cite{radford_learning_2021})
+However, as contrastive loss directly optimizes for cosine similarity on the corresponding matching pairs, this directly optimizes for representational alignment, with the assumption that higher representational alignment leads to better performance. As this would introduce systematic bias toward higher RAMs, we chose not to include it despite its use in recent models (CLIP \cite{radford_learning_2021}). Note here, that this thesis utilizes a contrastive loss in the pretraining phase. As this loss is only aligned on vision without any language interaction, this does not bias the RAMs in the same way.
 
 The dual-stream approach for V \& L architectures has the drawback that there is no final fused representation. Each modality stream yields a representation coordinated to the other modality \cite{liang_foundations_2023}. In order to utilize all the information acquired in the multimodal training process, the transformed and coordinated representations require a fusion step. Supplementary to this thesis a handful of experiments was conducted on three different methods:
 \\
