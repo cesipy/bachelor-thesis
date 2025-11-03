@@ -238,8 +238,6 @@ The dual-stream architecture we use in our experiments utilizes cross-attention 
 
 
 \section{Theoretical Framework}
-
-
 Multi-layer neural networks compute hidden representations as input for the consequent layer. Representational analysis examines similarities in those latent representations. The analysis can be multifaced with possible comparisons across different layers and different architectures.
 \cite{kornblith_similarity_2019} establish a framework of a \textit{similarity function} with Centered Kernel Alignment (CKA) to compare activations between different layers and models.
 \\
@@ -249,17 +247,14 @@ A \textbf{similarity function} is a function
 \varphi: \mathbb R^n \times \mathbb R^n \rightarrow \mathbb R
 \]
 comparing two vectors of same dimensionality $n$.
-$u,v \in \mathbb{R}^n$ are hidden activations from two distinct layers, models or modalities that are being compared. The function  $\varphi(u, v)$ performs the similarity comparison and results in a scalar value.
+$u,v \in \mathbb{R}^n$ are hidden activations from two distinct layers, models or modalities that are compared. The function  $\varphi(u, v)$ performs the similarity comparison and results in a scalar value.
 
 \cite{kornblith_similarity_2019} showed, that such functions demand specific invariances. In representational analysis, the structure is compared and therefore some invariances are mandatory. One intuitive example is the following. For representation $u,v \in \mathbb{R}^n$, where $v = -u$, the representations are structurally identical, but mirrored. A similarity function should therefore be invariant to such transformations.
 \begin{enumerate}
   \item \label{prop:orthogonal} Invariance to orthogonal transformations: For orthogonal matrices $A, B$ (where $A^T A = I \Rightarrow A^{-1} = A^T$), the similarity score remains unchanged: $\varphi(Au, Bv) = \varphi(u, v)$
-
   \item \label{prop:scaling} Invariance to isotropic scaling: For scalars $c, d \in \mathbb R ^+$, uniform scaling preserves similarity: $\varphi(cu, dv) = \varphi(u, v)$
-
-  \item \label{prop:invertible} No invariance to invertible transformations: A regular invertible linear transformation.
-
   \item \label{prop:translation} Invariance to translations: Two representations $u,v$ are similar if they are only translated by a vector. This enables comparisons of structures of representations that are shifted in space (have a different mean).\cite{klabunde_similarity_2025,klabunde_towards_2023}
+  \item \label{prop:invertible} No invariance to invertible transformations: A regular invertible linear transformation.
 \end{enumerate}
 Note here that other invariances are also applicable for specific problems, as discussed extensively in \cite{klabunde_similarity_2025}.
 As different metrics have different invariances, the choice of similarity function is critical. The objective is to have a range of similarity measures with different invariances to have a robust analysis. We therefore %TODO: further elaborate on choice of metrics.
@@ -277,145 +272,164 @@ In the literature, two primary methods have emerged for understanding neural net
 This thesis adopts a combined approach. Our primary focus is on representational similarity, as we aim to systematically analyze the learned representations at various depths. We will use functional similarity on downstream tasks to validate our findings, thereby linking the internal representational properties to the model's practical capabilities.
 
 
-%As  previous works suggest that the original pretraining tasks of ViLBERT produce weak representational alignment, we incorporate a contrastive loss term to further encourage cross-modal correspondence.
-
-%TODO: add somewhere else, here not apt
-% Experiments showed that the original pretraining tasks of ViLBERT produces weak representational alignment scores. Therefore a contrastive loss term was added to the pretraining tasks to further encourage cross-modal correspondence.
-
 
 \section{Alignment Measures}
 \label{sec:alignment_measures}
-In the literature several measures where proposed. \cite{klabunde_similarity_2025} discuss a variety of representational similarity measures with respect to their invariances. Their work included a ranking of methods and proposed practical recommendations for usage in further studies.
+In the literature several measures to compare neural networks were proposed. \cite{klabunde_similarity_2025} discuss a variety of representational similarity measures with respect to their invariances. Their work included a ranking of methods and proposed practical recommendations for usage in further studies.
 They found that representational similarities vary significantly between different measures \cite{klabunde_towards_2023,klabunde_similarity_2025}
-In the structural analysis of ViLBERT's learned representations between modalities in this work we implemented several measurements, but this section mainly focuses on \textit{Centered Kernel Alignment (CKA) }\cite{kornblith_similarity_2019}.
+In the structural analysis of ViLBERT's learned representations between modalities in this work we implemented several measurements, but this section mainly focuses on \textit{Centered Kernel Alignment (CKA) \cite{kornblith_similarity_2019}, Singular Vector CCA \cite{raghu_svcca_2017} and mutual K Nearest-Neighbors}.
 
 Experiment on Decoder-only transformers showed highly variant similarity scores for different measures, even with the same invariances \cite{klabunde_towards_2023}. Some representations with high similarity scores on one measurement, resulted in low scores in another. Furthermore, scores are often hard to interpret, since a range of measures is not bounded.
 Evaluation on different tasks \cite{klabunde_towards_2023} indicated inconsistencies in similarity implying task dependence in alignment.
-The research in the above paper was conducted on decoder-only models, modern Large Language Models. Our research extends this to the quite different paradigm of encoder-only models, like BERT \cite{devlin_bert_2019}. Also auto-regressive LLMs have the property of being indeterministic, while this is not the case for encoder-only models.
+The research in the above paper was conducted on decoder-only models, modern Large Language Models. Our research extends this to the different paradigm of encoder-only models, like BERT \cite{devlin_bert_2019}. In addition, auto-regressive LLMs have the property of being indeterministic, while this is not the case for encoder-only models.
 The field of systematically analyzing the models is still in its infancy and require further research.
 Research suggests a combination of different measurements to have a robust analysis \cite{klabunde_similarity_2025,klabunde_towards_2023}.
 
-% to review and rephrase, maybe even remove as we are not using it anymore
-\subsection{Cosine Similarity}
-Cosine similarity the fundamental equation behind encoding models. With the proposal of word2vec \cite{mikolov_efficient_2013} as a transformation of natural language to a vector space $V \subset \mathbb R^n$ dot products were at the core of natural language processing.
 
-Modern architectures \cite{vaswani_attention_2023} utilize dot products as well for calculating similarity of the attention mechanism. Therefore those architectures are directly related to cosine similarity.
+% \subsection{Cosine Similarity}
+% Cosine similarity the fundamental equation behind encoding models. With the proposal of word2vec \cite{mikolov_efficient_2013} as a transformation of natural language to a vector space $V \subset \mathbb R^n$ dot products were at the core of natural language processing.
 
-The idea of cosine similarity is directly deducted from the definition of two vector's dot product.
-Let $u, v$ be two vector, where their dotproduct is defined as $u \cdot v = |u| |v| \cos(\theta)$. With trivial rewriting this leads to the definition of the cosine similarity:
+% Modern architectures \cite{vaswani_attention_2023} utilize dot products as well for calculating similarity of the attention mechanism. Therefore those architectures are directly related to cosine similarity.
 
-\[
-\cos(\theta) = \frac{u \cdot v}{|u| |v|}
-\]
-where $|.|$ resembles the normalized vector using a $L^p$ norm \cite{Goodfellow-et-al-2016}.
+% The idea of cosine similarity is directly deducted from the definition of two vector's dot product.
+% Let $u, v$ be two vector, where their dotproduct is defined as $u \cdot v = |u| |v| \cos(\theta)$. With trivial rewriting this leads to the definition of the cosine similarity:
 
-Hence we utilize cosine similarity measures as a baseline. Furthermore, as cosine similarity between cls tokens is not sufficient to measure local alignment, we compute the maximum cosine similarities between the sequences of the latent representations. This means that for any given text token $t_i$ we compute $ \forall j \in P: \text{cos-sim}(t_i, p_j)$ where $P$ are the image patches. The maximum similarity is then stored. As this is not symmetric, we perform this computation for token-patch direction, as well as patch-token direction.
-
-% %TODO: why this is not relevant anymore
+% \[
+% \cos(\theta) = \frac{u \cdot v}{|u| |v|}
+% \]
+% where $|.|$ resembles the normalized vector using a $L^p$ norm \cite{Goodfellow-et-al-2016}.
+% Although cosine similarity is an important concept, it is not used in the representational alignment analysis conducted in this dissertation. Cosine Similarity is too simplistic to capture cross-modal structural similarities, as it only compares individual vector pairs without considering the overall representation space. Therefore, more sophisticated measures like CKA and mkNN are preferred for a comprehensive analysis of multimodal representations.
 
 \subsection{Centered Kernel Alignment}
 % \label{sec:cka}
-The basic idea behind CKA is to establish a scalar value for the structure of a given representation.
+The basic idea behind CKA is to establish a scalar value for the structure of two given representations.
 Especially, CKA utilizes a dot product-based similarity between examples and combines it with dot products between features.
 
-Let $X, Y$ be the activations of two models to compare. $x_{i,:}$, or in language terms, the row, represents the activations of a single sample. Therefore, for a fixed $i$, $x_{i,j}$ are the features in an example.
-By computing $XX^T$, the similarities between examples are calculated. On the other hand, $X^TX$ computes the similarities between features across all samples.
-The relationship between $XX^T$ and $X^TX$, represented by the dot product of flattened samples is the core idea of CKA.
+Let $\mathbf{X}, \mathbf{Y} \in \mathbb{R}^{n \times d}$ be the activations of two models to compare, where $n$ is the number of samples and $d$ the dimensionality of the representation.
+$x_{i,:}$, or in language terms, the row, represents the activations of a single sample. Therefore, for a fixed $i$, $x_{i,j}$ are the features in an example.
+By computing $\mathbf{X}\mathbf{X}^T$, the similarities between examples are calculated. On the other hand, $\mathbf{X}^T\mathbf{X}$ computes the similarities between features across all samples.
+The relationship between $\mathbf{X}\mathbf{X}^T$ and $\mathbf{X}^T\mathbf{X}$, represented by the dot product of flattened samples is the core idea of CKA.
 
 \begin{equation}
   \centering
-  < flatten(XX^T), flatten(YY^T) > = tr(XX^TYY^T) = ||Y^TX||_F^2
+  \langle \text{flatten}(\mathbf{X}\mathbf{X}^T), \text{flatten}(\mathbf{Y}\mathbf{Y}^T) \rangle = \operatorname{tr}(\mathbf{X}\mathbf{X}^T\mathbf{Y}\mathbf{Y}^T) = \|\mathbf{Y}^T\mathbf{X}\|_F^2
   \label{eq:cka_unnormalized}
 \end{equation}
-The intuition behind \ref{eq:cka_unnormalized} is to measure the similarity between features from X and Y.
-The equation still unnormalized and requires enormous compute resources for large datasets.
-For centered $X, Y$, the following equation holds, as shown by \cite{bojar_findings_2018}:
+where $\langle \cdot,\cdot \rangle$ is the dot/inner product and $\|\cdot\|_F$ is the Frobenius norm.
+
+The intuition behind \ref{eq:cka_unnormalized} is to measure the similarity between features from $\mathbf{X}$ and $\mathbf{Y}$.
+The equation is still unnormalized and requires enormous compute resources for large datasets.
+For centered $\mathbf{X}, \mathbf{Y}$, the following equation holds, as shown by \cite{gretton_measuring_2005}:
 
 \begin{equation}
-  \frac{1}{(n-1)^2} tr(XX^TYY^T) = ||cov(X^T, Y^T)||_F^2
+  \frac{1}{(n-1)^2} \operatorname{tr}(\mathbf{X}\mathbf{X}^T\mathbf{Y}\mathbf{Y}^T) = \| \operatorname{cov}(\mathbf{X}^T, \mathbf{Y}^T)\|_F^2
   \label{eq:hilbert-schimdt independence}
 \end{equation}
 which leads to the \textbf{HSIC}\ \cite{gretton_measuring_2005}:
 
 \begin{equation}
-  HSIC(K,L) = \frac{1}{(n-1)^2} tr(KHLH)
+  HSIC(K,L) = \frac{1}{(n-1)^2} \operatorname{tr}(KHLH)
 \end{equation}
 where $H = I - \frac{1}{n}\textbf{11}^T$ is the centering matrix, and $K, L$ are kernel matrices.
-The function holds the property \ref{prop:orthogonal}, but not the isotropic scaling property \ref{prop:scaling}. Therefore it is extended to
+HSIC holds the property \ref{prop:orthogonal}, but not the property of isotropic scaling \ref{prop:scaling}. Therefore, HSIC is normalized to obtain CKA:
 
 \begin{equation}
-  CKA(K,L) = \frac{HSIC(K,L)}{\sqrt{HSIC(K, K) HSIC(L,L)}}
+  CKA(K,L) = \frac{HSIC(K,L)}{\sqrt{HSIC(K, K)\; HSIC(L,L)}}
 \end{equation}
 
-CKA measures the structural similarity between two representations while being invariant to orthogonal transformations and isotropic scaling. The metric is bounded in $CKA(X,Y) \in [0,1]$ where $1$ means perfect similarity and $0$ means no similarity. We chose this metric, as it is a popular metric in recent literature \cite{klabunde_similarity_2025,kornblith_similarity_2019}. We apply CKA to compare text and image activations at each layer depth.
+CKA measures the structural similarity between two representations while being invariant to orthogonal transformations and isotropic scaling. The metric is bounded in $CKA(\mathbf{X},\mathbf{Y}) \in [0,1]$ where $1$ means perfect similarity and $0$ means no similarity. We chose this metric, as it is a popular metric in recent literature \cite{klabunde_similarity_2025,kornblith_similarity_2019}. We apply CKA to compare text and image activations at each layer depth.
 
-In order to compute the CKA score for a sufficiently parameterized model and a datasets with substantial size, all the latent representations have to be kept in memory.
-As this is not feasible on the hardware used for this work, the mini-batch version proposed by \cite{nguyen_wide_2021} was adapted. The biased original \textbf{HSIC} estimator \cite{gretton_measuring_2005} was substituted with a unbiased version of \textbf{HSIC} \cite{song_feature_2012}.
-Using this adaptation, the HSIC estimator is independent of the batch size.
 
-%TODO: this is wrong!
-% Hence this thesis utilizes mutual k-nearest neighbor (mkNN) \cite{huh_platonic_2024,klabunde_similarity_2025} based cosine similarity as a local alignment measure.
-
-% \subsection{Mutual k-Nearest Neighbors}
-% The mkNN is a variant of CKA as shown in \cite{huh_platonic_2024}. In general nearest neighbor methods compare representations in the k-nearest-neighbors space.
-% Let $x \in \mathbb{R}^n$ be a latent representation.
-
-% Specifically, $u$ is compared to all the other representations using some similarity function $\varphi(.,.)$ and the top $k$ matching representations $v_1, v_2, \dots, v_k$ are stored.
-% Mathematically, this is $\forall x \in X: \varphi(u, x)$
-% Afterwards the another similarity function $\psi$ is utilized to compare $u$ with its kNNs. Thus the general formula for the final scalar $s$ is as follows:
-% $\frac{1}{N} \sum_{i=0}^N \psi(u, v_i)$
-% % Specifically, the kNN of a data point $x_i \in X$ are calculated using some similarity function $\varphi$.
-
-% As stated in the %\ref{sec:cka}
-% , CKA is a global alignment measurement. The definition of alignment in CKA can be extended to compute the similarity between the nearest neighbors.
-% Therefore, the measurement of cka is limited to its k-nearest neighbors.
+% not relevant anymore
+% In order to compute the CKA score for a sufficiently parameterized model and a datasets with substantial size, all the latent representations have to be kept in memory.
+% As this is not feasible on the hardware used for this work, the mini-batch version proposed by \cite{nguyen_wide_2021} was adapted. The biased original \textbf{HSIC} estimator \cite{gretton_measuring_2005} was substituted with a unbiased version of \textbf{HSIC} \cite{song_feature_2012}.
+% Using this adaptation, the HSIC estimator is independent of the batch size.
 
 
 \subsection{Mutual k-Nearest Neighbors (mkNN)}
-% not sure if its really necessary to have this subsection so detailed. cka alone would suffice i guess
-Mutual k-Nearest Neighbors provides a local alignment measure that complements the global perspective of CKA. The method builds on the general principle of nearest neighbor approaches: for a given representation $u \in \mathbb{R}^n$, we compare it to all other representations using a similarity function $\varphi(\cdot,\cdot)$ and identify the top $k$ most similar representations $v_1, v_2, \ldots, v_k$.
 
-However, mkNN \cite{tjandrasuwita_understanding_2025} extends this concept to the multimodal setting. For two representation sets $Z_1, Z_2 \in \mathbb{R}^{n \times d}$ from different modalities, mkNN measures how often samples that are $k$-nearest neighbors in one modality are also $k$-nearest neighbors in the other modality. This captures local alignment by focusing on whether corresponding samples maintain similar neighborhood structures across modalities.
+Mutual k-Nearest Neighbors provides a local alignment measure that complements the global perspective of CKA. The method builds on the general principle of nearest-neighbor approaches: for a given representation of a single sample $\mathbf{u} \in \mathbb{R}^d$, we compare it to all other representations using a similarity function and identify the $k$ most similar representations.
+However, mkNN \cite{huh_platonic_2024} extends this concept to the multimodal setting. Given two representation sets $\mathbf{X}, \mathbf{Y} \in \mathbb{R}^{n \times d}$ with $n$ samples of dimensionality $d$ from different modalities, mkNN measures how often samples that are $k$-nearest neighbors in one modality are also $k$-nearest neighbors in the other modality. This captures local alignment by focusing on whether corresponding samples maintain similar neighborhood structures across modalities.
 
-For each sample $i$, let $knn(Z_{1,i})$ denote the set of $k$-nearest neighbors of $Z_{1,i}$ in modality 1, and $knn(Z_{2,i})$ the corresponding set in modality 2. The alignment score $\alpha(i,j)$ is defined as:
-
-\begin{equation}
-\alpha(i,j) = \mathbf{1}[Z_{1,j} \in knn(Z_{1,i}) \wedge Z_{2,j} \in knn(Z_{2,i}) \wedge i \neq j]
-\end{equation}
-
-The final mkNN score averages these mutual neighbor relationships:
+For a pair of corresponding samples $\mathbf{u} = \mathbf{X}_{i,:}$ and $\mathbf{v} = \mathbf{Y}_{i,:}$ from the two modalities, we first identify their sets of nearest neighbors in their respective representations:
 
 \begin{equation}
-\text{MKNN}(Z_1, Z_2) = \frac{1}{nk} \sum_{i=1}^n \sum_{j=1}^n \alpha(i,j)
+\begin{aligned}
+Z_{\mathbf{X},\mathbf{u}} &:= \operatorname{kNN}(\mathbf{u}, \mathbf{X} \setminus \{\mathbf{u}\}) \\
+Z_{\mathbf{Y}, \mathbf{v}} &:= \operatorname{kNN}(\mathbf{v}, \mathbf{Y} \setminus \{\mathbf{v}\})
+\end{aligned}
 \end{equation}
-
-This approach effectively constrains the alignment measurement to local neighborhoods, making it particularly suitable for analyzing cross-modal correspondence where only subsets of representations should align \cite{huh_platonic_2024}.
-
-
+where $Z_{\mathbf{X}, \mathbf{u}}$ denotes the set of $k$ nearest neighbors of $\mathbf{u}$ in $\mathbf{X}$. The nearest neighbors are determined using cosine similarity via dot product on normalized features.
+\\
+The mkNN metric then computes the average overlap of mutual nearest neighbors across all $n$ sample pairs:
+\begin{equation}
+\text{mkNN}(\mathbf{X}, \mathbf{Y}) = \frac{1}{n} \sum_{i=1}^n \frac{1}{k} |Z_{\mathbf{X}, \mathbf{X}_{i,:}} \cap Z_{\mathbf{Y}, \mathbf{Y}_{i,:}}|
+\end{equation}
+where $|\cdot|$ denotes set cardinality. This approach effectively constrains the alignment measurement to local neighborhoods, making it particularly suitable for analyzing cross-modal correspondence where only subsets of representations should align \cite{huh_platonic_2024}.
 
 \subsection{Orthogonal Procrustes }
 
-Orthogonal Procrustes (OP) provide a permutation transformation and orthogonal transformation invariant similarity metric and covers therefore different similarities than mKNN or CKA.
-Correlation analysis showed no significant correlation to other similarity measures \ref{fig:metrics-correlation} % TODO!
-indicating that it captures different aspects of alignment.
+Orthogonal Procrustes (OP) provide a permutation transformation- and orthogonal transformation invariant similarity metric and covers therefore different similarities than mkNN or CKA.
 \begin{equation}
-\text{procrustes}(\mathbf{X}, \mathbf{Y}) = \min \| \mathbf{X}\mathbf{Q} - \mathbf{Y} \|_F %= \sqrt{\| \mathbf{X} \|_F^2 + \| \mathbf{Y} \|_F^2 - 2\| \mathbf{X}^T\mathbf{Y} \|_*}
-\label{eq:procrustes}
+  \text{procrustes}(\mathbf{X}, \mathbf{Y}) = \min_{\mathbf{Q}} \| \mathbf{X}\mathbf{Q} - \mathbf{Y} \|_F %= \sqrt{\| \mathbf{X} \|_F^2 + \| \mathbf{Y} \|_F^2 - 2\| \mathbf{X}^T\mathbf{Y} \|_*}
+  \label{eq:procrustes}
+\end{equation}
+where $\mathbf{Q}$ is an orthogonal matrix satisfying $\mathbf{Q}^T \mathbf{Q} = \mathbf{I}$.
+
+The intuition behind OP is to find an orthogonal transformation Q that minimizes the difference of the norm of the transformed representation X and Y, as seen in equation \ref{eq:procrustes}.
+As this metric is only sensitive to orthogonal transformations, isotropic scaling invariance can be achieved by normalizing both representations before calculating the OP score \cite{klabunde_towards_2023}.
+OP has a lower bound of $0$ (perfect alignment) and an unbounded upper bound, as it measures the residual distance between representations. It is a dissimilarity measurement, where lower values mean more similarity, while higher values mean less similarity.
+
+Correlation analysis showed no significant correlation to other similarity measures \ref{fig:metrics-correlation} indicating that it captures different aspects of alignment.
+
+\subsection{Singular Vector Canonical Correlation Analysis}
+Singular Vector Canonical Correlation Analysis (SVCCA) \cite{raghu_svcca_2017} is a combination of Singular Value Decomposition (SVD) and Canonical Correlation Analysis (CCA) \cite{hardoon_canonical_2004} used for comparing neural networks.
+
+The computation of the similarity metric contains two stages:
+In the first step, SVD is utilized to reduce dimensionality of the hidden activations. This ensures noise is removed from the high dimensional activations susceptible to small pertubations.
+For representations $X \in \mathbb{R}^{n \times d}$ and $Y \in \mathbb{R}^{n \times d}$, SVD decomposes each as $X = U_X \Sigma_X V_X^T$ and $Y = U_Y \Sigma_Y V_Y^T$. Keeping only the top $k$ singular vectors (equivalent to PCA \cite{klabunde_similarity_2025}) yields denoised representations $\tilde{X} = U_X[:, :k]$ and $\tilde{Y} = U_Y[:, :k]$.
+\\
+Second, CCA is used to find correlations between the reduced actications $\tilde{X}$ and $\tilde{Y}$.
+
+CCA is computed by maximizing correlation between linear projections of the two representations.
+\begin{equation}
+\rho_i(\tilde{X}, \tilde{Y}) = \max_{a_i, b_i} \text{corr}(a_i^T \tilde{X}, b_i^T \tilde{Y})
+\end{equation}
+where $\rho_i$ is the $i$-th canonical correlation. The final SVCCA score is the mean of these canonical correlations.
+\begin{equation}
+SVCCA(X, Y) = \frac{1}{k} \sum_{i=1}^k \rho_i(\tilde{X}, \tilde{Y})
 \end{equation}
 
-The intuition behind OP is to find an orthogonal transformation Q that minimizes the difference of the norm of the transformed representation X and Y, as seen in the left-hand side of equation \ref{eq:procrustes}.
-As this metric is only sensitive to orthogonal transformations, isotropic scaling invariance can be achieved by normalizing both representations before calculating the OP score \cite{klabunde_towards_2023}.
+SVCCA is invariant to translations, permutations, orthogonal transformations and isometric scaling \cite{klabunde_similarity_2025}. The metric is bounded by $[0,1]$.
 
 
-\subsection{SVCCA}
-Singular Vector Canonical Correlation Analysis (SVCCA) \cite{raghu_svcca_2017} is a combination of Singular Value Decomposition SVD and Canonical Correlation Analysis \cite{hardoon_canonical_2004}.
+\subsection{Metric Ideosyncrasies}
+CKA, mkNN, SVCCA and OP have different properties and invariances, capturing different aspects of alignment.
+While CKA is a global alignment metric for structural similarity, mkNN employs local neighborhoods to assess alignment.
+SVCCA is an addition to global alignment measures, but covers different aspects of alignment, as it performs correlation analysis on dimensionally reducted representations.
+OP belongs to the class of alignment-based measures \cite{klabunde_similarity_2025}, where a transformation $\varphi \in \mathbb{T}$ is found that minimizes $||\varphi(X) - Y||$. Unlike similarity measures that compute statistical relationships, OP directly finds the optimal orthogonal transformation between representation spaces. This geometric perspective captures different aspects of alignment than the statistical approaches of CKA, mkNN, and SVCCA, as evidenced by its low correlation with other metrics (Figure \ref{fig:metrics-correlation}).
 
-As "raw" hidden activations from transformers are noisy, SVD is performed to denoise the data. SVD with only top-k is equivalent to PCA \cite{klabunde_similarity_2025}, as the top k singular values/vectors are kept.
+The combination of the four metrics provides a more robust analysis of representational alignment than any single metric alone.
+Table \ref{tab:invariances} summarizes the invariance properties of each metric,
+demonstrating their complementary nature for robust representational alignment
+analysis.
 
-SVCCA is invariant to translations, permutations, orthogonal transformations and isometric scaling. \cite{klabunde_similarity_2025} It is part of the family of canonical correlation analysis. The algorithm is an addition to CCA, by performing dimensionality reduction before applying CCA.
-The name comes from Singular Value Decomposition, which is a version of Principal Component Analysis, by keeping only the top number $k$ of singular vectors.
-
-
+\begin{table}[h]
+\centering
+\begin{tabular}{lccc}
+\hline
+\textbf{Metric}    & \textbf{OT}& \textbf{IS} & \textbf{T} \\
+\hline
+CKA   & \checkmark & \checkmark & \checkmark \\
+mkNN  & \checkmark & \checkmark & --         \\
+SVCCA & \checkmark & \checkmark & \checkmark \\
+OP    & \checkmark & --         & \checkmark \\
+\hline
+\end{tabular}
+\caption{Invariance properties of alignment metrics. OT: Orthogonal Transformations,
+IS: Isotropic Scaling, T: Translation.}
+\label{tab:invariances}
+\end{table}
 
 
 % \chapter{Technical Content}
@@ -591,7 +605,7 @@ Full Coattn          & 0.7074 $\pm$ 0.0013 & 0.5283 $\pm$ 0.0036 & 0.9094 $\pm$ 
 \end{table}
 
 
-Correlation experiment show task-dependent correlations between performance and RAMs in the last layer. 
+Correlation experiment show task-dependent correlations between performance and RAMs in the last layer.
 
 \begin{table}[h]
 \centering
@@ -762,7 +776,7 @@ For the final analysis, \textbf{Procrustes and CKA were selected as primary metr
   \centering
   \includegraphics[width=0.85\textwidth]{res/20252610_metric_analysis/metric_correlation_spearman.png}  %TODO:
   \caption{\textbf{Correlation matrix of metrics}: While some metrics show high correlation (e.g., CKA with different kernels, mkNN and Jaccard), Procrustes exhibits low correlation with other metrics, indicating it captures distinct aspects of representational alignment.}
-  % this is from validation set, maybe i need further citation: a commuter train travels next	http://l7.alamy.com/zooms/aa08dbd5cc744c708c7b5683d78dcb3c/a-metro-north-commuter-train-travels-next-to-the-harlem-river-in-the-eyf61w.jpg
+
   \label{fig:metrics-correlation}
 \end{figure}
 
