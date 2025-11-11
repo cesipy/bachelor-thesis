@@ -12,12 +12,11 @@
 
 % TODO:
 % - theory behind placement decisions: earlier placement=more basic alignment, late=complex alignment (e.g. hateful_memes)
-% - theory of alignment metrics: what are the invariances, why are they important
-% - table for invariances in my metrics
 % - table for all hyperparameters
 % - optuna finish- correlation analysis of the paper.
-% - dataset table - what are the sizes of the different splits
 % - rate difficulty of datasets, also in discussion say that the correlation is best on the easiest task.
+% - also add prediction task in dataset table .
+% - mention resi: ihre correlation analysis ist anders als meine: sie machen nur seed anders, ich mache seed und confg anders. gute extension!
 
 
 
@@ -246,48 +245,45 @@ In addition to this work, \cite{tjandrasuwita_understanding_2025} analyzed align
 
 % \chapter{Alignment}
 \chapter{Methodology}
-Alignment refers to the notion of identifying mutual information in different modalities and integrate them to a cross-modal representation.
-The dual-stream architecture we use in our experiments utilizes cross-attention transformer blocks to achieve implicit alignment. In order to analyze at what depth cross-modal correspondence occurs, it is mandatory have quantitative measures of alignment.
+Alignment refers to the notion of identifying mutual information in different modalities and integrating them into a cross-modal representation.
+The dual-stream architecture we use in our experiments utilizes cross-attention transformer blocks to achieve implicit alignment. In order to analyze at what depth cross-modal correspondence occurs, it is mandatory to  have quantitative measures of alignment. Hence, the following chapter introduces representational alignment metrics (RAMs).
 
 
 \section{Theoretical Framework}
-Multi-layer neural networks compute hidden representations as input for the consequent layer. Representational analysis examines similarities in those latent representations. The analysis can be multifaced with possible comparisons across different layers and different architectures.
+Multi-layer neural networks compute hidden representations as input for the subsequent layer. Representational analysis examines similarities in those latent representations. The analysis can be multifaceted with possible comparisons across different layers and different architectures.
 \cite{kornblith_similarity_2019} establish a framework of a \textit{similarity function} with Centered Kernel Alignment (CKA) to compare activations between different layers and models.
-\\
+
 A \textbf{similarity function} is a function
 
 \[
 \varphi: \mathbb R^d \times \mathbb R^d \rightarrow \mathbb R
 \]
 comparing two vectors of same dimensionality $d$.
-$u,v \in \mathbb{R}^d$ are hidden activations from two distinct layers, models or modalities that are compared. The function  $\varphi(u, v)$ performs the similarity comparison and results in a scalar value. Optimally the resulting scalar is bounded by $[0,1]$, but as we will see later, this is not tha case for all metrics.
+$\mathbf{u},\mathbf{v} \in \mathbb{R}^d$ are hidden activations from two distinct layers, models or modalities. The function  $\varphi(\mathbf{u}, \mathbf{v})$ performs a similarity comparison and results in a scalar value. Optimally the resulting scalar is bounded by $[0,1]$, but as will be discussed below, this is not the case for all metrics.
 
-\cite{kornblith_similarity_2019} showed, that such functions demand specific invariances. In representational analysis, the structure is compared and therefore some invariances are mandatory. One intuitive example is the following. For representation $u,v \in \mathbb{R}^n$, where $v = -u$, the representations are structurally identical, but mirrored. A similarity function should therefore be invariant to such transformations.
+\cite{kornblith_similarity_2019} showed that such functions demand specific invariances. In representational analysis, the structure between representations is compared and therefore some invariances are mandatory. One intuitive example is the following. For representation $\mathbf{u},\mathbf{v} \in \mathbb{R}^n$, where $\mathbf{v} = -\mathbf{u}$, the representations are structurally identical, but mirrored. It is necessary for similarity functions to be invariant to such transformations.
+
+The following four properties are critical for similarity functions \cite{klabunde_similarity_2025,kornblith_similarity_2019}:
 \begin{enumerate}
-  \item \label{prop:orthogonal} Invariance to orthogonal transformations: For orthogonal matrices $A, B$ (where $A^T A = I \Rightarrow A^{-1} = A^T$), the similarity score remains unchanged: $\varphi(Au, Bv) = \varphi(u, v)$
-  \item \label{prop:scaling} Invariance to isotropic scaling: For scalars $c, d \in \mathbb R ^+$, uniform scaling preserves similarity: $\varphi(cu, dv) = \varphi(u, v)$
-  \item \label{prop:translation} Invariance to translations: Two representations $u,v$ are similar if they are only translated by a vector. This enables comparisons of structures of representations that are shifted in space (have a different mean).\cite{klabunde_similarity_2025,klabunde_towards_2023}
-  \item \label{prop:invertible} No invariance to invertible transformations: A regular invertible linear transformation.
+  \item \label{prop:orthogonal} Invariance to orthogonal transformations: For orthogonal matrices $\mathbf{A}, \mathbf{B}$ (where $\mathbf{A^TA}= I \Rightarrow \mathbf{A}^{-1} = \mathbf{A^T}$), the similarity score remains unchanged: $\varphi(\mathbf{A}\mathbf{u}, \mathbf{B}\mathbf{v}) = \varphi(\mathbf{u}, \mathbf{v})$
+  \item \label{prop:scaling} Invariance to isotropic scaling: For scalars $c, d \in \mathbb R ^+$, uniform scaling preserves similarity: $\varphi(c\mathbf{u}, d\mathbf{v}) = \varphi(\mathbf{u}, \mathbf{v})$
+
+  \item \label{prop:translation} Invariance to translations: Two representations $\mathbf{u,v}$ are similar if they are only translated by a vector. This enables comparisons of structures of representations that are shifted in space (have a different mean).\cite{klabunde_similarity_2025,klabunde_towards_2023}
+
+  %this makes no sense. its from hintons paper, but not that important here.
+  % as Im only mentioning OT, IS and T in the table, Ill stay with those three
+  % alternatively I could also add permutation invariance.
+  % \item \label{prop:invertible} No invariance to invertible transformations: A regular invertible linear transformation.
 \end{enumerate}
 Note here that other invariances are also applicable for specific problems, as discussed extensively in \cite{klabunde_similarity_2025}.
-As different metrics have different invariances, the choice of similarity function is critical. The objective is to have a range of similarity measures with different invariances to have a robust analysis. We therefore %TODO: further elaborate on choice of metrics.
+As different metrics have different invariances, the choice of similarity function is critical. The objective is to have a range of similarity measures with different invariances to have a robust analysis.
+\\
 
-\textbf{Global vs. local alignment}: Representational alignment can be assessed in terms of different scales \cite{liang_foundations_2023}. When measuring local similarity between activations, measurements of discrete pairs of representations are compared. For example in the case of vision and language, tokens in a text correspond to one or a few image patches with the same concept. This is termed as local alignment \cite{liang_foundations_2023}.
-On the other hand, global alignment measures structural similarity across entire representation spaces of both modalities. This approach is more holistic and covers similarities in activations on the whole dataset.
-This distinction is important to our experiments with dual-stream architectures. Vision and language are inherently heterogeneous, resulting in only some local correspondences between the text and an image.
-As noted in \cite{tjandrasuwita_understanding_2025,huh_platonic_2024} in large vision and language models, the individual structures can be quite dissimilar. Although for some tokens $t_i \in T$ there exists one or more corresponding image patch $p_j \in P$, the overall structure of the representations can be quite different. Both modalities can be really heterogeneous and contain only few mutual information.
+\textbf{Global vs. local alignment}: Representational alignment can be assessed in terms of different scales \cite{liang_foundations_2023}. When measuring representational similarity between activations, data points are stored in two matrices $\mathbf{X,Y} \in \mathbb{R}^{n\times d}$ of $n$ samples of dimensionality $d$. When computing similarity measure $\varphi(\mathbf{X}, \mathbf{Y})$ the similarity between the representation spaces are measured.
+\textit{Global alignment measures} compare the global structure of the two spaces. Here different aspects can be calculated, like the global covariance of structure, the correlation between dimensionality-reduced spaces or geometric properties. In this thesis, CKA, SVCCA and OP report on global alignment.
 
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.6\textwidth]{res/conceptual-captions-example.png}
-  \caption{Sample from conceptual captions with caption: "a commuter train travels next" \cite{sharma_conceptual_2018}.}
-  % this is from validation set, maybe i need further citation: a commuter train travels next	http://l7.alamy.com/zooms/aa08dbd5cc744c708c7b5683d78dcb3c/a-metro-north-commuter-train-travels-next-to-the-harlem-river-in-the-eyf61w.jpg
-  \label{fig:conceptual-caption}
-\end{figure}
-
-An example illustrates Figure \ref{fig:conceptual-caption} from the pretraining set of Conceptual Captions \cite{sharma_conceptual_2018}.
-The caption is "a commuter train travels next". Because only a small portion of the image contains the actual train, only few of the 196 patches have the train in it. The upper $\frac1 4$ of the image has nothing to do with it at all.
-Therefore, the representations for V\&L can be quite different and share only a small amount of mutual information. Therefore it is not necessary to have high global alignment, but rather local alignment between the modalities.
+\textit{Local alignment metrics} on the other hand focus on the similarity of the neighborhood of a sample. This is less strict and only compares local properties of the representation spaces. In this work, mutual k-nearest neighbors (mkNN) is used as a local alignment metric.
+Here for a sample $\mathbf{u} \in \mathbf{X}$ and the respective sample to compare $\mathbf{v} \in \mathbf{Y}$ the k-nearest neighbors are calculated. If the neighborhoods overlap significantly, the two representations are similar in a local sense. An example for local alignment is the following: Suppose representations of the concept "dog" are clustered together in both modalities. In modality A cats are equidistant to dogs as frogs are. But in modality B cats and frogs are distributed unevenly in the representation space. Hence, the global structure is really different, while the local structure around "dog" is similar.
 
 
 
@@ -296,6 +292,7 @@ Therefore, the representations for V\&L can be quite different and share only a 
 In the literature, two primary methods have emerged for understanding neural network representations: analysis of latent representations (e.g., \cite{kornblith_similarity_2019}) and probing at inference time (e.g., \cite{frank_vision-and-language_2021}). Building on this, \cite{klabunde_similarity_2025} provides a more refined classification, distinguishing between representational similarity, which measures the structural closeness of internal representations, and functional similarity, which assesses how models differ in their outputs and task performance.
 
 This thesis adopts a combined approach. Our primary focus is on representational similarity, as we aim to systematically analyze the learned representations at various depths. We will use functional similarity on downstream tasks to validate our findings, thereby linking the internal representational properties to the model's practical capabilities.
+Having established the theoretical foundations of similarity functions and their required invariances, we now describe the specific metrics employed in this work.
 
 
 
@@ -303,12 +300,12 @@ This thesis adopts a combined approach. Our primary focus is on representational
 \label{sec:alignment_measures}
 In the literature several measures to compare neural networks were proposed. \cite{klabunde_similarity_2025} discuss a variety of representational similarity measures with respect to their invariances. Their work included a ranking of methods and proposed practical recommendations for usage in further studies.
 They found that representational similarities vary significantly between different measures \cite{klabunde_towards_2023,klabunde_similarity_2025}
-In the structural analysis of ViLBERT's learned representations between modalities in this work we implemented several measurements, but this section mainly focuses on \textit{Centered Kernel Alignment (CKA) \cite{kornblith_similarity_2019}, Singular Vector CCA \cite{raghu_svcca_2017} and mutual K Nearest-Neighbors}.
+In the structural analysis of ViLBERT's learned representations between modalities in this work we implemented several measurements, but this section mainly focuses on \textit{Centered Kernel Alignment (CKA) \cite{kornblith_similarity_2019}, Singular Vector CCA \cite{raghu_svcca_2017}  mutual K Nearest-Neighbors and Orthogonal Procrustes (OP)}. Details on the metrics as well as a rationale for the metric selection are provided in \ref{sec:metric_selection}.
 
-Experiment on Decoder-only transformers showed highly variant similarity scores for different measures, even with the same invariances \cite{klabunde_towards_2023}. Some representations with high similarity scores on one measurement, resulted in low scores in another. Furthermore, scores are often hard to interpret, since a range of measures is not bounded.
+Experiments on Decoder-only transformers showed highly variant similarity scores for different measures, even with the same invariances \cite{klabunde_towards_2023}. Some representations with high similarity scores on one measurement, resulted in low scores in another. Furthermore, scores are often hard to interpret, since a range of measures is not bounded.
 Evaluation on different tasks \cite{klabunde_towards_2023} indicated inconsistencies in similarity implying task dependence in alignment.
 The research in the above paper was conducted on decoder-only models, modern Large Language Models. Our research extends this to the different paradigm of encoder-only models, like BERT \cite{devlin_bert_2019}. In addition, auto-regressive LLMs have the property of being indeterministic, while this is not the case for encoder-only models.
-The field of systematically analyzing the models is still in its infancy and require further research.
+The field of systematically analyzing the models is still in its infancy and requires further research.
 Research suggests a combination of different measurements to have a robust analysis \cite{klabunde_similarity_2025,klabunde_towards_2023}.
 
 
@@ -328,52 +325,40 @@ Research suggests a combination of different measurements to have a robust analy
 
 \subsection{Centered Kernel Alignment}
 % \label{sec:cka}
-The basic idea behind CKA is to establish a scalar value for the structure of two given representations.
-Especially, CKA utilizes a dot product-based similarity between examples and combines it with dot products between features.
+Centered Kernel Alignment provides a robust global similarity measure between two representations.
 
-Let $\mathbf{X}, \mathbf{Y} \in \mathbb{R}^{n \times d}$ be the activations of two models to compare, where $n$ is the number of samples and $d$ the dimensionality of the representation.
-$x_{i,:}$, or in language terms, the row, represents the activations of a single sample. Therefore, for a fixed $i$, $x_{i,j}$ are the features in an example.
-By computing $\mathbf{X}\mathbf{X}^T$, the similarities between examples are calculated. On the other hand, $\mathbf{X}^T\mathbf{X}$ computes the similarities between features across all samples.
-The relationship between $\mathbf{X}\mathbf{X}^T$ and $\mathbf{X}^T\mathbf{X}$, represented by the dot product of flattened samples is the core idea of CKA.
+Let $\mathbf{X}, \mathbf{Y} \in \mathbb{R}^{n \times d}$ be mean-centered activations of two models to compare, where $n$ is the number of samples and $d$ the dimensionality of the representation.
+Row $x_{i,:}$ represents the activations of a single sample. Therefore, for a fixed $i$, $x_{i,j}$ are the features in an example.
+
+% On the other hand, $\mathbf{X}^T\mathbf{X}$ computes the similarities between features across all samples.
+% The relationship between $\mathbf{X}\mathbf{X}^T$ and $\mathbf{X}^T\mathbf{X}$, represented by the dot product of flattened samples is the core idea of CKA.
 
 \begin{equation}
-  \centering
   \langle \text{flatten}(\mathbf{X}\mathbf{X}^T), \text{flatten}(\mathbf{Y}\mathbf{Y}^T) \rangle = \operatorname{tr}(\mathbf{X}\mathbf{X}^T\mathbf{Y}\mathbf{Y}^T) = \|\mathbf{Y}^T\mathbf{X}\|_F^2
   \label{eq:cka_unnormalized}
 \end{equation}
 where $\langle \cdot,\cdot \rangle$ is the dot/inner product and $\|\cdot\|_F$ is the Frobenius norm.
 
-The intuition behind \ref{eq:cka_unnormalized} is to measure the similarity between features from $\mathbf{X}$ and $\mathbf{Y}$.
-The equation is still unnormalized and requires enormous compute resources for large datasets.
-For centered $\mathbf{X}, \mathbf{Y}$, the following equation holds, as shown by \cite{gretton_measuring_2005}:
+Here $\mathbf{X}\mathbf{X}^T$ computes the matrix of sample similarities.
+For centered feature matrices, the Hilbert-Schmidt Independence Criterion (HSIC) \cite{gretton_measuring_2005} relates to the covariance between features:
 
 \begin{equation}
-  \frac{1}{(n-1)^2} \operatorname{tr}(\mathbf{X}\mathbf{X}^T\mathbf{Y}\mathbf{Y}^T) = \| \operatorname{cov}(\mathbf{X}^T, \mathbf{Y}^T)\|_F^2
-  \label{eq:hilbert-schimdt independence}
+  HSIC(\mathbf{X}\mathbf{X}^T, \mathbf{Y}\mathbf{Y}^T) = \frac{1}{(n-1)^2}\operatorname{tr}(\mathbf{X}\mathbf{X}^T\mathbf{Y}\mathbf{Y}^T) = \|\operatorname{cov}(\mathbf{X}^T, \mathbf{Y}^T)\|_F^2
+  \label{eq:hsic}
 \end{equation}
-which leads to the \textbf{HSIC}\ \cite{gretton_measuring_2005}:
+
+Centered Kernel Alignment (CKA) with linear kernel \cite{kornblith_similarity_2019} normalizes HSIC to be invariant to isotropic scaling:
 
 \begin{equation}
-  HSIC(K,L) = \frac{1}{(n-1)^2} \operatorname{tr}(KHLH)
-\end{equation}
-where $H = I - \frac{1}{n}\textbf{11}^T$ is the centering matrix, and $K, L$ are kernel matrices.
-HSIC holds the property \ref{prop:orthogonal}, but not the property of isotropic scaling \ref{prop:scaling}. Therefore, HSIC is normalized to obtain CKA:
-
-\begin{equation}
-  CKA(K,L) = \frac{HSIC(K,L)}{\sqrt{HSIC(K, K)\; HSIC(L,L)}}
+  CKA(\mathbf{X}, \mathbf{Y}) = \frac{HSIC(\mathbf{X}\mathbf{X}^T, \mathbf{Y}\mathbf{Y}^T )}{\sqrt{HSIC(\mathbf{X}\mathbf{X}^T,\mathbf{X}\mathbf{X}^T)\; HSIC(\mathbf{Y}\mathbf{Y}^T,\mathbf{Y}\mathbf{Y}^T)}}
+  \label{eq:cka}
 \end{equation}
 
-CKA measures the structural similarity between two representations while being invariant to orthogonal transformations and isotropic scaling. The metric is bounded in $CKA(\mathbf{X},\mathbf{Y}) \in [0,1]$ where $1$ means perfect similarity and $0$ means no similarity. We chose this metric, as it is a popular metric in recent literature \cite{klabunde_similarity_2025,kornblith_similarity_2019}. We apply CKA to compare text and image activations at each layer depth.
+CKA measures the structural similarity between two representations while being invariant to orthogonal transformations and isotropic scaling. The metric is bounded by $CKA(\mathbf{X},\mathbf{Y}) \in [0,1]$ where $1$ means perfect similarity and $0$ means no similarity. We chose this metric, as it is a popular metric in recent literature \cite{klabunde_similarity_2025,kornblith_similarity_2019}, where CKA with different kernels were studied. We apply CKA with linear kernel to compare text and image activations at each layer depth.
 
-
-% not relevant anymore
-% In order to compute the CKA score for a sufficiently parameterized model and a datasets with substantial size, all the latent representations have to be kept in memory.
-% As this is not feasible on the hardware used for this work, the mini-batch version proposed by \cite{nguyen_wide_2021} was adapted. The biased original \textbf{HSIC} estimator \cite{gretton_measuring_2005} was substituted with a unbiased version of \textbf{HSIC} \cite{song_feature_2012}.
-% Using this adaptation, the HSIC estimator is independent of the batch size.
 
 
 \subsection{Mutual k-Nearest Neighbors (mkNN)}
-
 Mutual k-Nearest Neighbors provides a local alignment measure that complements the global perspective of CKA. The method builds on the general principle of nearest-neighbor approaches: for a given representation of a single sample $\mathbf{u} \in \mathbb{R}^d$, we compare it to all other representations using a similarity function and identify the $k$ most similar representations.
 However, mkNN \cite{huh_platonic_2024} extends this concept to the multimodal setting. Given two representation sets $\mathbf{X}, \mathbf{Y} \in \mathbb{R}^{n \times d}$ with $n$ samples of dimensionality $d$ from different modalities, mkNN measures how often samples that are $k$-nearest neighbors in one modality are also $k$-nearest neighbors in the other modality. This captures local alignment by focusing on whether corresponding samples maintain similar neighborhood structures across modalities.
 
@@ -386,16 +371,16 @@ Z_{\mathbf{Y}, \mathbf{v}} &:= \operatorname{kNN}(\mathbf{v}, \mathbf{Y} \setmin
 \end{aligned}
 \end{equation}
 where $Z_{\mathbf{X}, \mathbf{u}}$ denotes the set of $k$ nearest neighbors of $\mathbf{u}$ in $\mathbf{X}$. The nearest neighbors are determined using cosine similarity via dot product on normalized features.
-\\
+
 The mkNN metric then computes the average overlap of mutual nearest neighbors across all $n$ sample pairs:
 \begin{equation}
 \text{mkNN}(\mathbf{X}, \mathbf{Y}) = \frac{1}{n} \sum_{i=1}^n \frac{1}{k} |Z_{\mathbf{X}, \mathbf{X}_{i,:}} \cap Z_{\mathbf{Y}, \mathbf{Y}_{i,:}}|
 \end{equation}
 where $|\cdot|$ denotes set cardinality. This approach effectively constrains the alignment measurement to local neighborhoods, making it particularly suitable for analyzing cross-modal correspondence where only subsets of representations should align \cite{huh_platonic_2024}.
 
-\subsection{Orthogonal Procrustes }
 
-Orthogonal Procrustes (OP) provide a permutation transformation- and orthogonal transformation invariant similarity metric covering different similarities than mkNN or CKA.
+\subsection{Orthogonal Procrustes}
+Orthogonal Procrustes (OP) provides a permutation transformation- and orthogonal transformation invariant similarity metric capturing different aspects of alignment.
 \begin{equation}
   \text{procrustes}(\mathbf{X}, \mathbf{Y}) = \min_{\mathbf{Q}} \| \mathbf{X}\mathbf{Q} - \mathbf{Y} \|_F %= \sqrt{\| \mathbf{X} \|_F^2 + \| \mathbf{Y} \|_F^2 - 2\| \mathbf{X}^T\mathbf{Y} \|_*}
   \label{eq:procrustes}
@@ -404,36 +389,37 @@ where $\mathbf{Q}$ is an orthogonal matrix satisfying $\mathbf{Q}^T \mathbf{Q} =
 
 The intuition behind OP is to find an orthogonal transformation $\mathbf{Q}$ that minimizes the difference of the norm of the transformed representation X and Y, as seen in equation \ref{eq:procrustes}.
 As this metric is only sensitive to orthogonal transformations, isotropic scaling invariance can be achieved by normalizing both representations before calculating the OP score \cite{klabunde_towards_2023}.
-OP has a lower bound of $0$ (perfect alignment) and an unbounded upper bound, as it measures the residual distance between representations. It is a dissimilarity measurement, where lower values indicate  more similarity, while higher values mean less similarity.
+OP has a lower bound of $0$ (perfect alignment) and an unbounded upper bound, as it measures the residual distance between representations. It is a dissimilarity measure, where lower values indicate  more similarity, while higher values mean less similarity.
 
-Correlation analysis showed no significant correlation to other similarity measures \ref{fig:metrics-correlation} indicating that it captures different aspects of alignment.
+Correlation analysis showed no significant correlation to other similarity measures (Figure~\ref{fig:metrics-correlation}), indicating that it captures different aspects of alignment.
 
 \subsection{Singular Vector Canonical Correlation Analysis}
 Singular Vector Canonical Correlation Analysis (SVCCA) \cite{raghu_svcca_2017} is a combination of Singular Value Decomposition (SVD) and Canonical Correlation Analysis (CCA) \cite{hardoon_canonical_2004} used for comparing neural networks.
 
 The computation of the similarity metric contains two stages:
-In the first step, SVD is utilized to reduce dimensionality of the hidden activations. This ensures noise is removed from the high dimensional activations susceptible to small pertubations.
-For representations $X \in \mathbb{R}^{n \times d}$ and $Y \in \mathbb{R}^{n \times d}$, SVD decomposes each as $X = U_X \Sigma_X V_X^T$ and $Y = U_Y \Sigma_Y V_Y^T$. Keeping only the top $k$ singular vectors (equivalent to PCA \cite{klabunde_similarity_2025}) yields denoised representations $\tilde{X} = U_X[:, :k]$ and $\tilde{Y} = U_Y[:, :k]$.
+In the first step, SVD is utilized to reduce dimensionality of the hidden activations. This ensures noise is removed from the high dimensional activations susceptible to small perturbations.
+For representations $\mathbf{X} \in \mathbb{R}^{n \times d}$ and $\mathbf{Y} \in \mathbb{R}^{n \times d}$, SVD decomposes each as $\mathbf{X} = \mathbf{U_X \Sigma_X V_X^T}$ and $\mathbf{Y} = \mathbf{U_Y} \mathbf{\Sigma_Y} \mathbf{V_Y^T}$. Keeping only the top $k$ singular vectors (equivalent to PCA \cite{klabunde_similarity_2025}) yields denoised representations $\mathbf{\tilde{X}} = \mathbf{U_X[:, :k]}$ and $\mathbf{\tilde{Y}} = \mathbf{U_Y}[:, :k]$.
 \\
-Second, CCA is used to find correlations between the reduced actications $\tilde{X}$ and $\tilde{Y}$.
+Second, CCA is used to find correlations between the reduced activations $\tilde{X}$ and $\tilde{Y}$.
 
 CCA is computed by maximizing correlation between linear projections of the two representations.
 \begin{equation}
-\rho_i(\tilde{X}, \tilde{Y}) = \max_{a_i, b_i} \text{corr}(a_i^T \tilde{X}, b_i^T \tilde{Y})
+\rho_i(\mathbf{\tilde{X}, \tilde{Y}}) = \max_{a_i, b_i} \operatorname{corr}(a_i^T \mathbf{\tilde{X}}, b_i^T \mathbf{\tilde{Y}})
 \end{equation}
 where $\rho_i$ is the $i$-th canonical correlation. The final SVCCA score is the mean of these canonical correlations.
 \begin{equation}
-SVCCA(X, Y) = \frac{1}{k} \sum_{i=1}^k \rho_i(\tilde{X}, \tilde{Y})
+SVCCA(\mathbf{X, Y}) = \frac{1}{k} \sum_{i=1}^k \rho_i(\mathbf{\tilde{X}, \tilde{Y}})
 \end{equation}
 
-SVCCA is invariant to translations, permutations, orthogonal transformations and isometric scaling \cite{klabunde_similarity_2025}. The metric is bounded by $[0,1]$.
+SVCCA is invariant to translations, permutations, orthogonal transformations and isotropic scaling \cite{klabunde_similarity_2025}. The metric is bounded by $[0,1]$.
 
 
-\subsection{Metric Ideosyncrasies}
+\subsection{Metric Idiosyncrasies}
+\label{sec:metric_selection}
 CKA, mkNN, SVCCA and OP have different properties and invariances, capturing distinct aspects of alignment.
 While CKA is a global alignment metric for structural similarity, mkNN employs local neighborhoods to assess alignment.
-SVCCA is an addition to global alignment measures, but covers different aspects of alignment, as it performs correlation analysis on dimensionally reducted representations.
-OP belongs to the class of alignment-based measures \cite{klabunde_similarity_2025}, where a transformation $\varphi \in \mathbb{T}$ is found that minimizes $||\varphi(X) - Y||$. Unlike similarity measures that compute statistical relationships, OP directly finds the optimal orthogonal transformation between representation spaces. This geometric perspective captures different aspects of alignment than the statistical approaches of CKA, mkNN, and SVCCA, as evidenced by its low correlation with other metrics (Figure \ref{fig:metrics-correlation}).
+SVCCA is an addition to global alignment measures, but covers different aspects of alignment, as it performs correlation analysis on dimensionally reduced representations.
+OP belongs to the class of alignment-based measures \cite{klabunde_similarity_2025}, where a transformation $\varphi \in \mathbb{T}$ is found that minimizes $\|\varphi(\mathbf{X}) - \mathbf{Y}\|$. Unlike similarity measures that compute statistical relationships, OP directly finds the optimal orthogonal transformation between representation spaces. This geometric perspective captures different aspects of alignment than the statistical approaches of CKA, mkNN, and SVCCA, as evidenced by its low correlation with other metrics (Figure \ref{fig:metrics-correlation}).
 
 The combination of the four metrics provides a more robust analysis of representational alignment than any single metric alone.
 Table \ref{tab:invariances} summarizes the invariance properties of each metric,
@@ -458,6 +444,11 @@ IS: Isotropic Scaling, T: Translation.}
 \end{table}
 
 \section{Linear Probing}
+Linear probing is a common method to quantify representation learning capabilities of models. \cite{radford_learning_2021}. For a trained model linear layers are trained to different tasks, showing generality of a pretrained model.
+To analyze layerwise behavior of multimodal models, linear probing is utilized in this work. For each finetuned model, linear layers are fitted on top of each layer's activations. This provides insights into how well each layer's representations support downstream tasks. In addition, RAMs are computed at each layer to correlate representational alignment with task performance.
+
+
+
 
 
 % \chapter{Technical Content}
@@ -644,7 +635,7 @@ Ensuring comparability between different placements (2 cross-attentions vs. 5 cr
 Storing all token activations requires substantial memory. One sample requires approximately $197 \times 768 \times 12 \times 4 \approx 7.3$ MB for vision and language tokens, totaling 14.6 MB per sample. For 1,024 samples, this amounts to approximately 14.7 GB, excluding intermediate memory for metric computation.
 
 Following \cite{huh_platonic_2024,tjandrasuwita_understanding_2025}, we extract only CLS tokens from each layer, reducing memory requirements to approximately 74 MB for 1,024 samples while preserving global layer representations. Stability analysis (Appendix~\ref{sec:metric-correlation-analysis}) confirmed reliable results with sample sizes above 512; we use 1,024 samples to match prior work. These samples are drawn from the test set.
-Before the similarity metrics are calculated, CLS tokens of both modalities are normalized by the $L^2$ norm.
+Before the similarity metrics are calculated, CLS tokens of both modalities are normalized by the $L^2$ norm, floowing \cite{huh_platonic_2024}
 
 
 For the analysis, four complementary metrics are computed:
@@ -662,7 +653,7 @@ For cross-modality alignment, these metrics are computed on the same layer depth
 
 \textbf{Correlation Analysis} In addition to the above analysis, a correlation analysis between alignment metrics and downstream task performance was conducted. This involved calculating Pearson and Spearman correlation coefficients between \textit{alignment scores at the final layer} and task-specific performance metrics (AUROC for Hateful Memes, F1-Macro for MM-IMDB, Accuracy for UPMC Food-101).
 We focus on final-layer alignment as it most directly influences downstream task behavior. This analysis aimed to uncover potential relationships between representational alignment and model effectiveness on multimodal tasks.
-For this analysis, all 72 models were evaluated: 8 architectural configurations × 3 tasks× 3 seeds. We collected task performance metrics from the test set and alignment values (mkNN, CKA, SVCCA, OP) at the final layer. To validate robustness given non-independence, we additionally computed correlations using the mean alignment and performance across seeds per configuration, confirming similar correlation patterns.
+For this analysis, all 72 models were evaluated: 8 architectural configurations $\cdot$ 3 tasks $\cdot$ 3 seeds. We collected task performance metrics from the test set and alignment values (mkNN, CKA, SVCCA, OP) at the final layer. To validate robustness given non-independence, we additionally computed correlations using the mean alignment and performance across seeds per configuration, confirming similar correlation patterns.
 
 
 
@@ -747,6 +738,7 @@ procrustes & $-$0.813 & 0.014 & $-$0.905 & 0.002 \\
 \caption{Correlation between alignment metrics and performance on UPMC Food. n=8}
 \label{tab:correlation_upmc_food}
 \end{table}
+% old ones, they are not avged, but pooled.
 % \begin{table}[h]
 % \centering
 % \begin{tabular}{lcccc}
@@ -795,6 +787,24 @@ procrustes & $-$0.813 & 0.014 & $-$0.905 & 0.002 \\
 % \label{tab:correlation_upmc_food}
 % \end{table}
 
+\section*{Main findings from layerwise probing}
+% this is only a preliminary section, gonna write this properly up.
+Main findings from layerwise probing
+\begin{itemize}
+  \item HM and MM-imdb seem to have really similar alignment trajectories/patterns; while UPMC food seems to be idiosyncratic.  -  testing if trajectories are similar.
+  \item mknn, cka, svcca generally increase with crossattentions; op does not really decrease. sometimes it does, sometimes not
+  \item in full coattention, there are two peaks: one in earlier layers (3-4), one in later layers (8-10); this is similar across all datasets. (?)
+  \item mm-imdb achieves the highest alignment values for all configurations. the final similarities are always higher than 0.5 for SVCCA and CKA; often 0.8. especially in cka optimization, there are all three alignment values really high, in comparison to the other tasks.
+  \item OP is really similar in latefusion\_cka optimization.
+\end{itemize}
+
+
+
+
+
+
+
+
 
 
 \section{Discussion}
@@ -805,6 +815,34 @@ Experiments in \cite{ma_are_2022} resulted in \textit{early fusion} models perfo
 This thesis findings are orthogonal to their findings and show that the optimal cross-attention placement is architecture dependent. This shows, that the abstract idea of early- and late-fusion is not applicable to all architectures and modalities equally.
 
 My experiments showed a clear correlation between performance and representational alignment metrics. This correlation is task dependent and most promising for UPMC Food-101. Interestingly, highest correlation is observed for the simpler task UPMC and moderate simple task of MM-IMDb. For Hateful Memes, the hard task that requires complex multimodal reasoning, the correlations are weak and unstable. This finding is in line with \cite{tjandrasuwita_understanding_2025}'s work. They report a high correlation of alignment metrics and performance for tasks with redundant modalities. Tasks with high uniqeness in each modality on the other hand have low and unstable correlation.
+
+
+A limiting factor in the representational alignment analysis done in this dissertation is the difference of global and local alignment. It is important to distiguish between local alignment for one sample and local alignment in various samples. In this analysis, CLS tokens were extracted from both modalities.  When analysing alignment, the space of 1024 samples was used to compute alignment metrics. Hence, I conducted an analysis of the representation space of $1024 \cdot 768$. Results reported local and global structural similarity for this space. However, local alignment for a single sample has to be computed for all tokens for both modalities.
+
+There is also another notion of local alignment. Here all tokens need to be compared pairwise between both modalities. For example in vision and language, tokens in a text correspond to one or a few image patches with the same concept. This is referred to as local alignment \cite{liang_foundations_2023}.
+
+As computational resources were limited, this analysis was not conducted in this dissertation and provide an interesting starting point for further research.
+
+
+
+
+% \textbf{Global vs. local alignment}: Representational alignment can be assessed in terms of different scales \cite{liang_foundations_2023}. When measuring local similarity between activations, measurements of discrete pairs of representations are compared. For example in the case of vision and language, tokens in a text correspond to one or a few image patches with the same concept. This is referred to as local alignment \cite{liang_foundations_2023}.
+% On the other hand, global alignment measures structural similarity across entire representation spaces of both modalities. This approach is more holistic and covers similarities in activations on the whole dataset.
+% This distinction is important to our experiments with dual-stream architectures. Vision and language are inherently heterogeneous modalities, with only sparse local correspondences between textual tokens and image regions.
+% As noted in \cite{tjandrasuwita_understanding_2025,huh_platonic_2024}, in large vision and language models, the individual structures can be quite dissimilar. Although some tokens $t_i \in T$ may correspond to one or more image patches $p_j \in P$, the overall structure of the representations can differ substantially. Both modalities can be highly heterogeneous and share only limited mutual information.
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\textwidth]{res/conceptual-captions-example.png}
+  \caption{Sample from conceptual captions with caption: "a commuter train travels next" \cite{sharma_conceptual_2018}.}
+  % this is from validation set, maybe i need further citation: a commuter train travels next	http://l7.alamy.com/zooms/aa08dbd5cc744c708c7b5683d78dcb3c/a-metro-north-commuter-train-travels-next-to-the-harlem-river-in-the-eyf61w.jpg
+  \label{fig:conceptual-caption}
+\end{figure}
+
+An example illustrates Figure \ref{fig:conceptual-caption} from the pretraining set of Conceptual Captions \cite{sharma_conceptual_2018}.
+The caption is "a commuter train travels next". Because only a small portion of the image contains the actual train, only few of the 196 patches have the train in it. The upper $\frac1 4$ of the image has nothing to do with it at all.
+Therefore, the representations for V\&L can be quite different and share only a small amount of mutual information. Therefore it is not necessary to have high global alignment, but rather local alignment between the modalities.
 
 
 
@@ -1006,6 +1044,46 @@ By computing Spearman correlations between accuracy and the five parameters, the
 Note here that the results from this optimization analysis were conducted on models which were not pretrained. Due to the lack of computational resources we assumed that good performance on a finetuned only model, imply good performance on a pretrained model. But there are no signs for this assumption to hold true and remains an open question.
 
 
+
+
+\section{Explored But Not Pursued}
+\label{sec:explored_not_pursued}
+%mention:
+% - contrastive
+% - pretraining with different tasks => bad results
+%
+
+During the work on this dissertation various interesting parts showed up, but most of them could not be pursued due to the limited time frame. As this research area is still in its infancy with many unsolved questions and experimenting thoroughly requires substantial time due to the nature of computational expensiveness of training large models, some ideas had to be left out. This section mentions some of the ideas that were explored but not pursued further.
+
+%TODO: maybe even add this in the experimental section
+In the pretraining phase, some experiments with only a subset of the three pretraining tasks were conducted. The idea was to see whether multimodal pretraining requires MLM and MIM, or can be performed with Alignment-Prediction (AP) only. It turned out, that AP only was not able to learn at all. Even with sufficiently large enough train sets (300k of CC, for 4 epochs), no accuracy improvement was observed. The loss stayed constant at $0.69 = log(2)$. When adding the two other objectives, learning worked fine, as the AP task achieved a accuracy of around 90 \%.
+%TODO: report final AP acc here, or do it above in pretraining section
+
+In the pretraining phase also a contrastive loss term for alignment was explored. This was implemented in the AP task, as this was the only pretraining task with cross-modal interaction. The idea was to replace the binary classification task of AP with a contrastive loss between the two modalities. Here the loss was only applied if the two modalities were aligned, as part of this task is that half of the training-set is misaligned. This lead to higher accuracies on finetuned models in general as can be seen in \ref{fig:comparison_contrastive}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth]{res/20252210_comparison_contrastive.png}  %TODO:
+  \caption{Hateful Memes: non-contrastive pretrain vs. contrastive pretrain}
+  % this is from validation set, maybe i need further citation: a commuter train travels next	http://l7.alamy.com/zooms/aa08dbd5cc744c708c7b5683d78dcb3c/a-metro-north-commuter-train-travels-next-to-the-harlem-river-in-the-eyf61w.jpg
+  \label{fig:comparison_contrastive}
+\end{figure}
+
+However, as contrastive loss directly optimizes for cosine similarity on the corresponding matching pairs, this directly optimizes for representational alignment, with the assumption that higher representational alignment leads to better performance. As this would introduce systematic bias toward higher RAMs, we chose not to include it despite its use in recent models (CLIP \cite{radford_learning_2021}). Note here, that this thesis utilizes a contrastive loss in the pretraining phase. As this loss is only aligned on vision without any language interaction, this does not bias the RAMs in the same way.
+
+The dual-stream approach for V \& L architectures has the drawback that there is no final fused representation. Each modality stream yields a representation coordinated to the other modality \cite{liang_foundations_2023}. In order to utilize all the information acquired in the multimodal training process, the transformed and coordinated representations require a fusion step. Supplementary to this thesis a handful of experiments was conducted on three different methods:
+\\
+\\
+i) hadamard product $text \odot image$,
+ii) summation $text + image$ and
+iii) concatenation $[text; image]$.
+\\
+Experiments on un-pretrained models on hateful memes showed similar downstream performance for every method. Summing and hadamard had similar trajectories in terms of train- and validation loss, while concatenation required more epochs to converge.
+%TOD:
+
+\chapter{Detailed Results}
+
+
 \section{Detailed Results}
 In this section all metrics are reported for each dataset separately.
 Each evaluation clearly shows that \textbf{late fusion} outperforms all other fusion strategies across all datasets.
@@ -1069,42 +1147,290 @@ Full Coattn          & 0.9094 $\pm$ 0.0010 & 0.9088 $\pm$ 0.0008 \\
 \label{tab:results_upmc_food}
 \end{table}
 
-
-\section{Explored But Not Pursued}
-\label{sec:explored_not_pursued}
-%mention:
-% - contrastive
-% - pretraining with different tasks => bad results
-%
-
-During the work on this dissertation various interesting parts showed up, but most of them could not be pursued due to the limited time frame. As this research area is still in its infancy with many unsolved questions and experimenting thoroughly requires substantial time due to the nature of computational expensiveness of training large models, some ideas had to be left out. This section mentions some of the ideas that were explored but not pursued further.
-
-%TODO: maybe even add this in the experimental section
-In the pretraining phase, some experiments with only a subset of the three pretraining tasks were conducted. The idea was to see whether multimodal pretraining requires MLM and MIM, or can be performed with Alignment-Prediction (AP) only. It turned out, that AP only was not able to learn at all. Even with sufficiently large enough train sets (300k of CC, for 4 epochs), no accuracy improvement was observed. The loss stayed constant at $0.69 = log(2)$. When adding the two other objectives, learning worked fine, as the AP task achieved a accuracy of around 90 \%.
-%TODO: report final AP acc here, or do it above in pretraining section
-
-In the pretraining phase also a contrastive loss term for alignment was explored. This was implemented in the AP task, as this was the only pretraining task with cross-modal interaction. The idea was to replace the binary classification task of AP with a contrastive loss between the two modalities. Here the loss was only applied if the two modalities were aligned, as part of this task is that half of the training-set is misaligned. This lead to higher accuracies on finetuned models in general as can be seen in \ref{fig:comparison_contrastive}
-
+% Baseline
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.7\textwidth]{res/20252210_comparison_contrastive.png}  %TODO:
-  \caption{Hateful Memes: non-contrastive pretrain vs. contrastive pretrain}
-  % this is from validation set, maybe i need further citation: a commuter train travels next	http://l7.alamy.com/zooms/aa08dbd5cc744c708c7b5683d78dcb3c/a-metro-north-commuter-train-travels-next-to-the-harlem-river-in-the-eyf61w.jpg
-  \label{fig:comparison_contrastive}
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-085859_pretrained_baseline/all_metrics_vs_auc_hateful_memes.png}
+    \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-085859_pretrained_baseline/all_metrics_vs_f1_score_macro_mm_imdb.png}
+    \caption{MM-IMDB: F1-Macro vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+
+  \vspace{0.5cm}
+
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-085859_pretrained_baseline/all_metrics_vs_accuracy_upmc_food.png}
+    \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-085859_pretrained_baseline/procrustes_vs_f1_score_macro_mm_imdb.png}
+    \caption{MM IMDB: F1-Macro vs Procrustes}
+  \end{subfigure}
+  \caption{Baseline}
 \end{figure}
 
-However, as contrastive loss directly optimizes for cosine similarity on the corresponding matching pairs, this directly optimizes for representational alignment, with the assumption that higher representational alignment leads to better performance. As this would introduce systematic bias toward higher RAMs, we chose not to include it despite its use in recent models (CLIP \cite{radford_learning_2021}). Note here, that this thesis utilizes a contrastive loss in the pretraining phase. As this loss is only aligned on vision without any language interaction, this does not bias the RAMs in the same way.
+% Early Fusion
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-234252_pretrained_early_fusion/all_metrics_vs_auc_hateful_memes.png}
+    \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-234252_pretrained_early_fusion/all_metrics_vs_f1_score_macro_mm_imdb.png}
+    \caption{MM-IMDB: F1-Macro vs CKA, SVCCA and mkNN}
+  \end{subfigure}
 
-The dual-stream approach for V \& L architectures has the drawback that there is no final fused representation. Each modality stream yields a representation coordinated to the other modality \cite{liang_foundations_2023}. In order to utilize all the information acquired in the multimodal training process, the transformed and coordinated representations require a fusion step. Supplementary to this thesis a handful of experiments was conducted on three different methods:
-\\
-\\
-i) hadamard product $text \odot image$,
-ii) summation $text + image$ and
-iii) concatenation $[text; image]$.
-\\
-Experiments on un-pretrained models on hateful memes showed similar downstream performance for every method. Summing and hadamard had similar trajectories in terms of train- and validation loss, while concatenation required more epochs to converge.
-%TOD:
+  \vspace{0.5cm}
 
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-234252_pretrained_early_fusion/all_metrics_vs_accuracy_upmc_food.png}
+    \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-234252_pretrained_early_fusion/procrustes_vs_f1_score_macro_mm_imdb.png}
+    \caption{MM IMDB: F1-Macro vs Procrustes}
+  \end{subfigure}
+  \caption{Early Fusion}
+\end{figure}
+
+% Middle Fusion
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251011-234349_pretrained_middle_fusion/all_metrics_vs_auc_hateful_memes.png}
+    \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251011-234349_pretrained_middle_fusion/all_metrics_vs_f1_score_macro_mm_imdb.png}
+    \caption{MM-IMDB: F1-Macro vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+
+  \vspace{0.5cm}
+
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251011-234349_pretrained_middle_fusion/all_metrics_vs_accuracy_upmc_food.png}
+    \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251011-234349_pretrained_middle_fusion/procrustes_vs_f1_score_macro_mm_imdb.png}
+    \caption{MM IMDB: F1-Macro vs Procrustes}
+  \end{subfigure}
+  \caption{Middle Fusion}
+\end{figure}
+
+% Late Fusion
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251013-010227_pretrained_late_fusion/all_metrics_vs_auc_hateful_memes.png}
+    \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251013-010227_pretrained_late_fusion/all_metrics_vs_f1_score_macro_mm_imdb.png}
+    \caption{MM-IMDB: F1-Macro vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+
+  \vspace{0.5cm}
+
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251013-010227_pretrained_late_fusion/all_metrics_vs_accuracy_upmc_food.png}
+    \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251013-010227_pretrained_late_fusion/procrustes_vs_f1_score_macro_mm_imdb.png}
+    \caption{MM IMDB: F1-Macro vs Procrustes}
+  \end{subfigure}
+  \caption{Late Fusion}
+\end{figure}
+
+
+% Asymmetric Fusion
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251014-034432_pretrained_asymmetric_fusion/all_metrics_vs_auc_hateful_memes.png}
+    \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251014-034432_pretrained_asymmetric_fusion/all_metrics_vs_f1_score_macro_mm_imdb.png}
+    \caption{MM-IMDB: F1-Macro vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+
+  \vspace{0.5cm}
+
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251014-034432_pretrained_asymmetric_fusion/all_metrics_vs_accuracy_upmc_food.png}
+    \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251014-034432_pretrained_asymmetric_fusion/procrustes_vs_f1_score_macro_mm_imdb.png}
+    \caption{MM IMDB: F1-Macro vs Procrustes}
+  \end{subfigure}
+  \caption{Asymmetric Fusion}
+\end{figure}
+
+
+
+% Optuna1
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251015-081211_pretrained_optuna1/all_metrics_vs_auc_hateful_memes.png}
+    \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251015-081211_pretrained_optuna1/all_metrics_vs_f1_score_macro_mm_imdb.png}
+    \caption{MM-IMDB: F1-Macro vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+
+  \vspace{0.5cm}
+
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251015-081211_pretrained_optuna1/all_metrics_vs_accuracy_upmc_food.png}
+    \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251015-081211_pretrained_optuna1/procrustes_vs_f1_score_macro_mm_imdb.png}
+    \caption{MM IMDB: F1-Macro vs Procrustes}
+  \end{subfigure}
+  \caption{Optuna1: optimized for Hateful Memes}
+\end{figure}
+
+% Optuna2
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251016-062038_pretrained_optuna2/all_metrics_vs_auc_hateful_memes.png}
+    \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251016-062038_pretrained_optuna2/all_metrics_vs_f1_score_macro_mm_imdb.png}
+    \caption{MM-IMDB: F1-Macro vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+
+  \vspace{0.5cm}
+
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251016-062038_pretrained_optuna2/all_metrics_vs_accuracy_upmc_food.png}
+    \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251016-062038_pretrained_optuna2/procrustes_vs_f1_score_macro_mm_imdb.png}
+    \caption{MM IMDB: F1-Macro vs Procrustes}
+  \end{subfigure}
+  \caption{Optuna2: optimized for MM-IMDb}
+\end{figure}
+
+
+% BL Full Coattn
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251025-105249_pretrained_bl_full_coattn/all_metrics_vs_auc_hateful_memes.png}
+    \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251025-105249_pretrained_bl_full_coattn/all_metrics_vs_f1_score_macro_mm_imdb.png}
+    \caption{MM-IMDB: F1-Macro vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+
+  \vspace{0.5cm}
+
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251025-105249_pretrained_bl_full_coattn/all_metrics_vs_accuracy_upmc_food.png}
+    \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251025-105249_pretrained_bl_full_coattn/procrustes_vs_f1_score_macro_mm_imdb.png}
+    \caption{MM IMDB: F1-Macro vs Procrustes}
+  \end{subfigure}
+  \caption{Baseline: Full crossattention}
+\end{figure}
+
+
+% Latefusion CKA
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251030-192145_pretrained_latefusion_cka/all_metrics_vs_auc_hateful_memes.png}
+    \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251030-192145_pretrained_latefusion_cka/all_metrics_vs_f1_score_macro_mm_imdb.png}
+    \caption{MM-IMDB: F1-Macro vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+
+  \vspace{0.5cm}
+
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251030-192145_pretrained_latefusion_cka/all_metrics_vs_accuracy_upmc_food.png}
+    \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251030-192145_pretrained_latefusion_cka/procrustes_vs_f1_score_macro_mm_imdb.png}
+    \caption{MM IMDB: F1-Macro vs Procrustes}
+  \end{subfigure}
+
+  \caption{Lafefusion with CKA loss term in pretraining and finetuning}
+\end{figure}
 
 
 
