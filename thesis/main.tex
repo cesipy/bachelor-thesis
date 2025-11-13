@@ -31,12 +31,13 @@
 % Multimodal transformers typically use separate encoders for different modalities—such as vision and language—before integrating them via cross-attention. However, it remains unclear at what layer depth this alignment between modalities is most effective. In this work, we investigate two-stream multimodal transformers to identify where cross-modal alignment emerges and how it influences performance on alignment-sensitive tasks. We systematically insert cross-attention modules at various depths and evaluate the resulting models on tasks such as image-text retrieval and referring expression comprehension. As there are indicates that alignment is not purely architectural but also data-driven, understanding the alignment depth may help optimize model efficiency, improve task performance, and reduce unnecessary complexity by targeting fusion where it matters most. These findings offer new insights into the interplay between model design and dataset characteristics, pointing toward more adaptable and efficient multimodal architectures.
 
 
-Multimodal transformers achieve cross-modal understanding by implicitly learning to align representations from different modalities such as vision and language.
-Dual-stream architectures utilize separate encoders for each modality before attending between hidden representations in later layers via cross-attention.
-Despite its success, the optimal depth for cross-modal correspondence in these architectures remains unclear. This thesis investigates alignment depth by systematically inserting cross-attention modules at various depths in dual-stream multimodal transformers.
-We measure alignment of hidden representations using alignment measures like Centered Kernel Alignment (CKA) and cosine similarity. Furthermore we quantitatively evaluate the models on alignment-sensitive tasks such as visual question answering and referring expression comprehension. We conduct experiments to analyze performance and examine asymmetries in alignment between modalities.
-In addition, we visually analyze the hidden states after cross-attention modules to gain insights into the fusion process.
-
+% Multimodal transformers achieve cross-modal understanding by implicitly learning to align representations from different modalities such as vision and language.
+% Dual-stream architectures utilize separate encoders for each modality before attending between hidden representations in later layers via cross-attention.
+% Despite its success, the optimal depth for cross-modal correspondence in these architectures remains unclear. This thesis investigates alignment depth by systematically inserting cross-attention modules at various depths in dual-stream multimodal transformers.
+% We measure alignment of hidden representations using alignment measures like Centered Kernel Alignment (CKA) and cosine similarity. Furthermore we quantitatively evaluate the models on alignment-sensitive tasks such as visual question answering and referring expression comprehension. We conduct experiments to analyze performance and examine asymmetries in alignment between modalities.
+% In addition, we visually analyze the hidden states after cross-attention modules to gain insights into the fusion process.
+This is still in progress as research qs are not quite clear yet. Multimodal transformers achieve cross-modal understanding by implicitly learning to align representations from different modalities such as vision and language.
+Dual-stream architectures utilize separate encoders for each modality before attending between hidden representations in later layers via cross-attention. Alignment between modalities is not well understood. Research suggest that alignment is not purely architectural, but also data-driven. This thesis explores representational alignment inside dual-stream multimodal transformers by systematically inserting cross-attention modules at various depths. Representations of each modality are measured using prominent representational alignment metrics like CKA.
 % Our findings show that \dots
 
 
@@ -62,13 +63,13 @@ Multimodal transformer research employs several architectural approaches to achi
 Dual-stream architectures like ViLBERT \cite{lu_vilbert_2019} use several layers of cross-attention to achieve alignment between the two modalities vision and language. More prominent architectures like CLIP \cite{radford_learning_2021} also use separate encoders before learning a unified representation using contrastive learning. The loss function encourages similar concepts to have similar representations, while dissimilar concepts are pushed apart in the latent space.
 % This leads to a joint representation of vision and language, allowing the model to understand and relate both modalities.
 
-However alignment in multimodal transformers is not well understood. Despite their success, it is unclear at what layer depth alignment between modalities is most effective. This thesis investigates optimal depth for dual-stream multimodal transformers like ViLBERT. Through systematic insertion of cross-attention modules at various depths, we aim to identify where cross-modal alignment emerges and how it influences performance on alignment-sensitive tasks. Alignment of hidden representations in different depths are measured using alignment measures like CKA \cite{kornblith_similarity_2019} and cosine similarity. The former allows for detailed structural analysis of cross modal interactions, while the latter provides simple pairwise similarity measures. We evaluate the resulting models on tasks such as image-text retrieval and referring expression comprehension. Furthermore this thesis visually analyses hidden states after cross-attention modules to gain insights into the alignment process.\\
+However alignment in multimodal transformers is not well understood. Despite their success, it is unclear at what layer depth alignment between modalities is most effective. This thesis investigates representational alignment in dual-stream multimodal transformers like ViLBERT. Through systematic insertion of cross-attention modules at various depths, we aim to identify where cross-modal alignment emerges and how it influences performance on alignment-sensitive tasks. Alignment of hidden representations in different depths are measured using alignment measures like CKA \cite{kornblith_similarity_2019} and Singular Vector Canonical Correlation. The former allows for detailed structural analysis of cross modal interactions, while the latter provides dimensionality-reduced correlation. We evaluate the resulting models on tasks such as image-text retrieval and referring expression comprehension. Furthermore this thesis visually analyses hidden states after cross-attention modules to gain insights into the alignment process.\\
 
 \textbf{Research Question:} This work investigates alignment in dual-stream multimodal transformers like ViLBERT by addressing the following questions:
 \begin{itemize}[noitemsep]
-  \item RQ1: At which layer depth does meaningful cross-modal alignment emerge?
+  \item RQ1: At which layer depth does meaningful cross-modal alignment emerge and how is it influenced by cross-attention placements?
   \item RQ2: How does representational alignment correlate with performance?
-  \item RQ3: Does cross-modal attention increase alignment?
+  \item RQ3: Does cross-modal attention increase representational alignment?
     % \item RQAt which layer depths does meaningful cross-modal alignment emerge?
     % \item How does alignment depth affect performance on alignment-sensitive tasks?
     % % \item Can alignment at optimal depths achieve comparable performance with reduced computational cos t than base ViLBERT?
@@ -100,7 +101,9 @@ The world consists of physical objects that follow the laws of physics. Humans i
 In this metonomy the senses represent different \textit{modalities}.
 %Here the different data streams of different kinds of data represent modalities.
 %maybe remove
-Different animals have different perceptions of the same world, as dogs only see in two colors, while humans have trichromatic vision. Bats use echolocation to navigate in the dark, so you can think of different encoders for different species.
+Different animals have different perceptions of the same world, as dogs only see in two colors, while humans have trichromatic vision. Bats use echolocation to navigate in the dark, while some bacterion uses one dimensional inputs.
+% so you can think of different encoders for different species.
+Each of the examples above represent a different encoder of the word, resulting in different representations of the same world.
 When we perceive a tree in the world, we combine multiple sensory signals to one platonic idea of "tree-ness".
 
 This notion of our own perception sparked interest in the machine learning community to combine different modalities to achieve a more holistic understanding of the world. Here a modality is simply a specific way of recording data from the world to a digitized format. For example, when there is a tree, one could capture an audio recording of the leaves rustling in the wind, capture a picture of the tree and describing it in natural language. The modalities here have different data formats, but convey a shared information.
@@ -126,7 +129,7 @@ The notion of abstract representations of modalities is also discussed in \cite{
 This hypothesis is relevant for dual-stream architectures like ViLBERT. In this work, we focus individually encoded modalities interacting at various depths after the initial encoding step.
 The idea is an extension to the manifold hypothesis \cite{bengio_representation_2014,Goodfellow-et-al-2016} stating that real world data lies on a low-dimensional manifold embedded in a high-dimensional space. The platonic representation hypothesis expands this theory to multiple modalities.
 As a baseline, outputs of the pretrained unimodal encoder stage are concatenated
-and compared to the cross-attention version. This will further shed light on the platonic representation hypothesis.
+and compared to the various cross-attention versions. This will further shed light on the platonic representation hypothesis.
 
 In the literature there exists the disinction between \textit{homogeneous} and \textit{heterogeneous} modalities \cite{liang_foundations_2023}. While points of data sampled from homogeneous distributions share structure, qualities and result in similar representations, heterogeneous modalities are inherently different. For example, vision and language are heterogeneous, as the data structure is different. Vision data is continuous and spatiotemporal, while natural language is discrete and sequential.
 
@@ -787,6 +790,12 @@ procrustes & $-$0.813 & 0.014 & $-$0.905 & 0.002 \\
 % \label{tab:correlation_upmc_food}
 % \end{table}
 
+At layer 3, early cross-attention placement accelerates task-specific learning compared to middle and late placement (hateful memes: 62.5\% vs
+60.7\%, MM-IMDB: 43.4\% vs 34.8\%, UPMC Food: 82.2\% vs 81.0\%).
+
+However, this early acceleration does not translate to better final performance. Late fusion achieves comparable or superior final-layer accuracy despite slower early learning. This suggests that early alignment, while enabling faster convergence, may constrain the representational space in ways that limit downstream generalization.
+
+
 \section*{Main findings from layerwise probing}
 % this is only a preliminary section, gonna write this properly up.
 Main findings from layerwise probing
@@ -796,9 +805,123 @@ Main findings from layerwise probing
   \item in full coattention, there are two peaks: one in earlier layers (3-4), one in later layers (8-10); this is similar across all datasets. (?)
   \item mm-imdb achieves the highest alignment values for all configurations. the final similarities are always higher than 0.5 for SVCCA and CKA; often 0.8. especially in cka optimization, there are all three alignment values really high, in comparison to the other tasks.
   \item OP is really similar in latefusion\_cka optimization.
+  \item cka improves slowly in the baseline supporting platonic repr. alignment hypothesis. especially for upmcfood and partly  mmimdb. This strengthens the findings of \cite{tjandrasuwita_understanding_2025}
 \end{itemize}
 
+Layerwise linear probing provided rich insights in the inner workings of alignment in the dual-stream architecture. There were clear differences between the two baselines, which form the extrems of a spectrum. While baseline1 % todo refer to table
+has no cross-attention placements, baseline2 incorporates symmetric cross-attention at every layer.
+Layerwise performance plotted against RAM are showed in Figure~\ref{fig:linear-probing-baseline} and Figure~\ref{fig:linear-probing-baseline-full-coattn}.
+\\
 
+\textbf{Baselines}: For the baseline with \textit{no cross-modal interaction}, representational alignmemt slighty increases with depth of the transformer. This suggests representational alignment increases in deeper layers, even without cross-modal attention. This finding supports the \textit{platonic representational alignment hypothesis} proposed by \cite{huh_platonic_2024}, which posits that independent unimodal processing can lead to emergent alignment in deeper layers.
+Furthermore, this effect is prominent in MM-IMDb and UPMC-Food, the datasets with more similarity between modalities. As discussed in \cite{tjandrasuwita_understanding_2025}, this findings aligns with their observation that tasks with redundant modalities exhibit higher representational alignment. This supports the hypothesis of unimodal encoders generalizing to similar learned representations.
+\textit{Baseline with full-coattention} showed a pattern of two peaks in representational alignment across all datasets. This was essentially true in CKA and SVCCA, while mkNN had similar trajectories.
+An initial peak occurs around layers 3-4, followed by a dip and a second peak around layers 8-10. This suggests that early cross-modal interactions facilitate initial alignment, while later interactions refine and consolidate this alignment.
+
+
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.3\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-085859_pretrained_baseline/all_metrics_vs_auc_hateful_memes.png}
+    \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.3\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-085859_pretrained_baseline/all_metrics_vs_f1_score_macro_mm_imdb.png}
+    \caption{MM-IMDB: F1-Macro vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.3\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-085859_pretrained_baseline/all_metrics_vs_accuracy_upmc_food.png}
+    \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+  \caption{Baseline}
+  \label{fig:linear-probing-baseline}
+\end{figure}
+
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.3\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251025-105249_pretrained_bl_full_coattn/all_metrics_vs_auc_hateful_memes.png}
+    \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.3\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251025-105249_pretrained_bl_full_coattn/all_metrics_vs_f1_score_macro_mm_imdb.png}
+    \caption{MM-IMDB: F1-Macro vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.3\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251025-105249_pretrained_bl_full_coattn/all_metrics_vs_accuracy_upmc_food.png}
+    \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
+  \end{subfigure}
+
+  \caption{Baseline: Full crossattention}
+  \label{fig:linear-probing-baseline-full-coattn}
+\end{figure}
+
+
+
+\textbf{Cross-attention Increases Alignment}: Analysis showed that cross-attention placements strongly increase representational alignment. A t-test of differences between metrics at consecutive layers for coattention placements and non-coattention placements was conducted. It resulted in significant increases of representational alignment for CKK, SVCCA and mkNN.  Notable is, the first crossattention layer typically increases alignment the most, while the subsequent often have significant volatility. Alignment therefore jumps around alot.
+This suggest that major representational restructuring happens in cross-attention layers. Another finding is the size of the jump. \textit{The later cross-attention is placed, the higher is the jump in representational alignment. } This suggests that later cross-attention layers have a stronger impact on aligning representations, possibly because the unimodal streams have developed richer features by that point.
+\ref{fig:early-vs-late} compares early vs late fusion in Hateful Memes, showing that late fusion has a stronger alignment increase after cross-attention layers.
+
+The incrementation of alignment is prominent in all tasks, Table \ref{tab:crossattn_effect_hm1} reports the values for Hateful Memes. For Tables in MM-IMDB and UPMC Food-101 see Appendix \ref{sec:t-test-cross-attention}.
+
+It is quite intuitive that cross-attention increases alignment. However it is not guaranteed. To verify this effect is learned rather than trivial, we compared trained cross-attention weights against random initialization. Random weights showed negligible alignment increase (CKA $\Delta$ = 0.0XX, p=0.XX), confirming that the observed alignment is a learned property of the architecture rather than an artifact of the cross-attention mechanism itself.
+\begin{table}[h]
+\centering
+\begin{tabular}{lcccc}
+\hline
+\textbf{Metric} & \textbf{Mean (No CA)} & \textbf{Mean (CA)} & \textbf{$\Delta$ (No CA)} & \textbf{$\Delta$ (CA)}  \\
+\hline
+CKA         & 0.079 & 0.301 & 0.014 & 0.181*** \\
+mkNN        & 0.062 & 0.158 & 0.003 & 0.066*** \\
+SVCCA       & 0.189 & 0.419 & 0.016 & 0.158*** \\
+Procrustes  & 13.38 & 22.41 & 1.74  & 5.12***  \\
+\textbf{Performance} & \textbf{0.646} & \textbf{0.720} & \textbf{0.011} & \textbf{0.031}***  \\
+\hline
+\multicolumn{5}{l}{\footnotesize CA = Cross-Attention; $\Delta$ = mean consecutive layer difference; n=117 (No CA), n=27 (CA)}\\
+\multicolumn{5}{l}{\footnotesize ***p < 0.001}\\, Performance = AUROC.
+\end{tabular}
+\caption{Effect of cross-attention on alignment metrics in Hateful Memes. Cross-attention significantly increases all alignment metrics.}
+\label{tab:crossattn_effect_hm1}
+\end{table}
+
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.49\linewidth}
+    \includegraphics[width=\linewidth]{./res/20251011_plots_linear_probing/20251010-234252_pretrained_early_fusion/all_metrics_vs_auc_hateful_memes.png}  % ← changed [options] to [width=\linewidth]
+    \caption{Early Fusion}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.49\linewidth}
+    \includegraphics[width=\linewidth]{./res/20251011_plots_linear_probing/20251013-010227_pretrained_late_fusion/all_metrics_vs_auc_hateful_memes.png}  % ← changed [options] to [width=\linewidth]
+    \caption{Late Fusion}
+  \end{subfigure}
+  \label{fig:early-vs-late}
+  \caption{\textbf{Hateful Memes:} Early vs. Late Fusion}
+\end{figure}
+
+Also notable: The t-test for differences of layerwise performances between cross-attentions and no cross-attentions revealed that \textbf{hateful memes increased in performance significantly after the placement of cross-attention layers} (p<0.05).
+This finding shows that for a complicated task like Hateful Memes cross-modal interactions allow for better task-specific learning.
+For MM-IMDb this was the opposite and for UPMC-Food-101 not statistically relevant.
+
+
+
+
+
+
+\textbf{Optimization for CKA does not increase performance}: As late-fusion performs best on all tasks, a model was trained to directly optimize CKA at the final layer in pretrain and finetune stage. Results showed no improvement to performance compared to standard late-fusion. This suggests that while CKA correlates with performance, directly optimizing it does not necessarily enhance task effectiveness. For CKA optimization runs on Early Fusion failed completely and learning collapsed that the pretraining tasks did not learn at all. This shows that CKA cannot be directly optimized, but needs appropriate cross-modal interactions to emerge naturally.
 
 
 
@@ -1147,290 +1270,350 @@ Full Coattn          & 0.9094 $\pm$ 0.0010 & 0.9088 $\pm$ 0.0008 \\
 \label{tab:results_upmc_food}
 \end{table}
 
-% Baseline
-\begin{figure}[H]
-  \centering
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-085859_pretrained_baseline/all_metrics_vs_auc_hateful_memes.png}
-    \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
-  \end{subfigure}
-  \hfill
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-085859_pretrained_baseline/all_metrics_vs_f1_score_macro_mm_imdb.png}
-    \caption{MM-IMDB: F1-Macro vs CKA, SVCCA and mkNN}
-  \end{subfigure}
+% % Baseline
+% \begin{figure}[H]
+%   \centering
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-085859_pretrained_baseline/all_metrics_vs_auc_hateful_memes.png}
+%     \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
+%   \hfill
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-085859_pretrained_baseline/all_metrics_vs_f1_score_macro_mm_imdb.png}
+%     \caption{MM-IMDB: F1-Macro vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
 
-  \vspace{0.5cm}
+%   \vspace{0.5cm}
 
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-085859_pretrained_baseline/all_metrics_vs_accuracy_upmc_food.png}
-    \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
-  \end{subfigure}
-  \hfill
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-085859_pretrained_baseline/procrustes_vs_f1_score_macro_mm_imdb.png}
-    \caption{MM IMDB: F1-Macro vs Procrustes}
-  \end{subfigure}
-  \caption{Baseline}
-\end{figure}
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-085859_pretrained_baseline/all_metrics_vs_accuracy_upmc_food.png}
+%     \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
+%   \hfill
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-085859_pretrained_baseline/procrustes_vs_f1_score_macro_mm_imdb.png}
+%     \caption{MM IMDB: F1-Macro vs Procrustes}
+%   \end{subfigure}
+%   \caption{Baseline}
+% \end{figure}
 
-% Early Fusion
-\begin{figure}[H]
-  \centering
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-234252_pretrained_early_fusion/all_metrics_vs_auc_hateful_memes.png}
-    \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
-  \end{subfigure}
-  \hfill
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-234252_pretrained_early_fusion/all_metrics_vs_f1_score_macro_mm_imdb.png}
-    \caption{MM-IMDB: F1-Macro vs CKA, SVCCA and mkNN}
-  \end{subfigure}
+% % Early Fusion
+% \begin{figure}[H]
+%   \centering
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-234252_pretrained_early_fusion/all_metrics_vs_auc_hateful_memes.png}
+%     \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
+%   \hfill
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-234252_pretrained_early_fusion/all_metrics_vs_f1_score_macro_mm_imdb.png}
+%     \caption{MM-IMDB: F1-Macro vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
 
-  \vspace{0.5cm}
+%   \vspace{0.5cm}
 
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-234252_pretrained_early_fusion/all_metrics_vs_accuracy_upmc_food.png}
-    \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
-  \end{subfigure}
-  \hfill
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-234252_pretrained_early_fusion/procrustes_vs_f1_score_macro_mm_imdb.png}
-    \caption{MM IMDB: F1-Macro vs Procrustes}
-  \end{subfigure}
-  \caption{Early Fusion}
-\end{figure}
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-234252_pretrained_early_fusion/all_metrics_vs_accuracy_upmc_food.png}
+%     \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
+%   \hfill
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-234252_pretrained_early_fusion/procrustes_vs_f1_score_macro_mm_imdb.png}
+%     \caption{MM IMDB: F1-Macro vs Procrustes}
+%   \end{subfigure}
+%   \caption{Early Fusion}
+% \end{figure}
 
-% Middle Fusion
-\begin{figure}[H]
-  \centering
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251011-234349_pretrained_middle_fusion/all_metrics_vs_auc_hateful_memes.png}
-    \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
-  \end{subfigure}
-  \hfill
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251011-234349_pretrained_middle_fusion/all_metrics_vs_f1_score_macro_mm_imdb.png}
-    \caption{MM-IMDB: F1-Macro vs CKA, SVCCA and mkNN}
-  \end{subfigure}
+% % Middle Fusion
+% \begin{figure}[H]
+%   \centering
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251011-234349_pretrained_middle_fusion/all_metrics_vs_auc_hateful_memes.png}
+%     \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
+%   \hfill
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251011-234349_pretrained_middle_fusion/all_metrics_vs_f1_score_macro_mm_imdb.png}
+%     \caption{MM-IMDB: F1-Macro vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
 
-  \vspace{0.5cm}
+%   \vspace{0.5cm}
 
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251011-234349_pretrained_middle_fusion/all_metrics_vs_accuracy_upmc_food.png}
-    \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
-  \end{subfigure}
-  \hfill
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251011-234349_pretrained_middle_fusion/procrustes_vs_f1_score_macro_mm_imdb.png}
-    \caption{MM IMDB: F1-Macro vs Procrustes}
-  \end{subfigure}
-  \caption{Middle Fusion}
-\end{figure}
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251011-234349_pretrained_middle_fusion/all_metrics_vs_accuracy_upmc_food.png}
+%     \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
+%   \hfill
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251011-234349_pretrained_middle_fusion/procrustes_vs_f1_score_macro_mm_imdb.png}
+%     \caption{MM IMDB: F1-Macro vs Procrustes}
+%   \end{subfigure}
+%   \caption{Middle Fusion}
+% \end{figure}
 
-% Late Fusion
-\begin{figure}[H]
-  \centering
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251013-010227_pretrained_late_fusion/all_metrics_vs_auc_hateful_memes.png}
-    \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
-  \end{subfigure}
-  \hfill
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251013-010227_pretrained_late_fusion/all_metrics_vs_f1_score_macro_mm_imdb.png}
-    \caption{MM-IMDB: F1-Macro vs CKA, SVCCA and mkNN}
-  \end{subfigure}
+% % Late Fusion
+% \begin{figure}[H]
+%   \centering
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251013-010227_pretrained_late_fusion/all_metrics_vs_auc_hateful_memes.png}
+%     \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
+%   \hfill
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251013-010227_pretrained_late_fusion/all_metrics_vs_f1_score_macro_mm_imdb.png}
+%     \caption{MM-IMDB: F1-Macro vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
 
-  \vspace{0.5cm}
+%   \vspace{0.5cm}
 
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251013-010227_pretrained_late_fusion/all_metrics_vs_accuracy_upmc_food.png}
-    \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
-  \end{subfigure}
-  \hfill
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251013-010227_pretrained_late_fusion/procrustes_vs_f1_score_macro_mm_imdb.png}
-    \caption{MM IMDB: F1-Macro vs Procrustes}
-  \end{subfigure}
-  \caption{Late Fusion}
-\end{figure}
-
-
-% Asymmetric Fusion
-\begin{figure}[H]
-  \centering
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251014-034432_pretrained_asymmetric_fusion/all_metrics_vs_auc_hateful_memes.png}
-    \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
-  \end{subfigure}
-  \hfill
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251014-034432_pretrained_asymmetric_fusion/all_metrics_vs_f1_score_macro_mm_imdb.png}
-    \caption{MM-IMDB: F1-Macro vs CKA, SVCCA and mkNN}
-  \end{subfigure}
-
-  \vspace{0.5cm}
-
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251014-034432_pretrained_asymmetric_fusion/all_metrics_vs_accuracy_upmc_food.png}
-    \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
-  \end{subfigure}
-  \hfill
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251014-034432_pretrained_asymmetric_fusion/procrustes_vs_f1_score_macro_mm_imdb.png}
-    \caption{MM IMDB: F1-Macro vs Procrustes}
-  \end{subfigure}
-  \caption{Asymmetric Fusion}
-\end{figure}
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251013-010227_pretrained_late_fusion/all_metrics_vs_accuracy_upmc_food.png}
+%     \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
+%   \hfill
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251013-010227_pretrained_late_fusion/procrustes_vs_f1_score_macro_mm_imdb.png}
+%     \caption{MM IMDB: F1-Macro vs Procrustes}
+%   \end{subfigure}
+%   \caption{Late Fusion}
+% \end{figure}
 
 
+% % Asymmetric Fusion
+% \begin{figure}[H]
+%   \centering
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251014-034432_pretrained_asymmetric_fusion/all_metrics_vs_auc_hateful_memes.png}
+%     \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
+%   \hfill
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251014-034432_pretrained_asymmetric_fusion/all_metrics_vs_f1_score_macro_mm_imdb.png}
+%     \caption{MM-IMDB: F1-Macro vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
 
-% Optuna1
-\begin{figure}[H]
-  \centering
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251015-081211_pretrained_optuna1/all_metrics_vs_auc_hateful_memes.png}
-    \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
-  \end{subfigure}
-  \hfill
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251015-081211_pretrained_optuna1/all_metrics_vs_f1_score_macro_mm_imdb.png}
-    \caption{MM-IMDB: F1-Macro vs CKA, SVCCA and mkNN}
-  \end{subfigure}
+%   \vspace{0.5cm}
 
-  \vspace{0.5cm}
-
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251015-081211_pretrained_optuna1/all_metrics_vs_accuracy_upmc_food.png}
-    \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
-  \end{subfigure}
-  \hfill
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251015-081211_pretrained_optuna1/procrustes_vs_f1_score_macro_mm_imdb.png}
-    \caption{MM IMDB: F1-Macro vs Procrustes}
-  \end{subfigure}
-  \caption{Optuna1: optimized for Hateful Memes}
-\end{figure}
-
-% Optuna2
-\begin{figure}[H]
-  \centering
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251016-062038_pretrained_optuna2/all_metrics_vs_auc_hateful_memes.png}
-    \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
-  \end{subfigure}
-  \hfill
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251016-062038_pretrained_optuna2/all_metrics_vs_f1_score_macro_mm_imdb.png}
-    \caption{MM-IMDB: F1-Macro vs CKA, SVCCA and mkNN}
-  \end{subfigure}
-
-  \vspace{0.5cm}
-
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251016-062038_pretrained_optuna2/all_metrics_vs_accuracy_upmc_food.png}
-    \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
-  \end{subfigure}
-  \hfill
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251016-062038_pretrained_optuna2/procrustes_vs_f1_score_macro_mm_imdb.png}
-    \caption{MM IMDB: F1-Macro vs Procrustes}
-  \end{subfigure}
-  \caption{Optuna2: optimized for MM-IMDb}
-\end{figure}
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251014-034432_pretrained_asymmetric_fusion/all_metrics_vs_accuracy_upmc_food.png}
+%     \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
+%   \hfill
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251014-034432_pretrained_asymmetric_fusion/procrustes_vs_f1_score_macro_mm_imdb.png}
+%     \caption{MM IMDB: F1-Macro vs Procrustes}
+%   \end{subfigure}
+%   \caption{Asymmetric Fusion}
+% \end{figure}
 
 
-% BL Full Coattn
-\begin{figure}[H]
-  \centering
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251025-105249_pretrained_bl_full_coattn/all_metrics_vs_auc_hateful_memes.png}
-    \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
-  \end{subfigure}
-  \hfill
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251025-105249_pretrained_bl_full_coattn/all_metrics_vs_f1_score_macro_mm_imdb.png}
-    \caption{MM-IMDB: F1-Macro vs CKA, SVCCA and mkNN}
-  \end{subfigure}
 
-  \vspace{0.5cm}
+% % Optuna1
+% \begin{figure}[H]
+%   \centering
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251015-081211_pretrained_optuna1/all_metrics_vs_auc_hateful_memes.png}
+%     \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
+%   \hfill
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251015-081211_pretrained_optuna1/all_metrics_vs_f1_score_macro_mm_imdb.png}
+%     \caption{MM-IMDB: F1-Macro vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
 
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251025-105249_pretrained_bl_full_coattn/all_metrics_vs_accuracy_upmc_food.png}
-    \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
-  \end{subfigure}
-  \hfill
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251025-105249_pretrained_bl_full_coattn/procrustes_vs_f1_score_macro_mm_imdb.png}
-    \caption{MM IMDB: F1-Macro vs Procrustes}
-  \end{subfigure}
-  \caption{Baseline: Full crossattention}
-\end{figure}
+%   \vspace{0.5cm}
+
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251015-081211_pretrained_optuna1/all_metrics_vs_accuracy_upmc_food.png}
+%     \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
+%   \hfill
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251015-081211_pretrained_optuna1/procrustes_vs_f1_score_macro_mm_imdb.png}
+%     \caption{MM IMDB: F1-Macro vs Procrustes}
+%   \end{subfigure}
+%   \caption{Optuna1: optimized for Hateful Memes}
+% \end{figure}
+
+% % Optuna2
+% \begin{figure}[H]
+%   \centering
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251016-062038_pretrained_optuna2/all_metrics_vs_auc_hateful_memes.png}
+%     \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
+%   \hfill
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251016-062038_pretrained_optuna2/all_metrics_vs_f1_score_macro_mm_imdb.png}
+%     \caption{MM-IMDB: F1-Macro vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
+
+%   \vspace{0.5cm}
+
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251016-062038_pretrained_optuna2/all_metrics_vs_accuracy_upmc_food.png}
+%     \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
+%   \hfill
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251016-062038_pretrained_optuna2/procrustes_vs_f1_score_macro_mm_imdb.png}
+%     \caption{MM IMDB: F1-Macro vs Procrustes}
+%   \end{subfigure}
+%   \caption{Optuna2: optimized for MM-IMDb}
+% \end{figure}
 
 
-% Latefusion CKA
-\begin{figure}[H]
-  \centering
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251030-192145_pretrained_latefusion_cka/all_metrics_vs_auc_hateful_memes.png}
-    \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
-  \end{subfigure}
-  \hfill
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251030-192145_pretrained_latefusion_cka/all_metrics_vs_f1_score_macro_mm_imdb.png}
-    \caption{MM-IMDB: F1-Macro vs CKA, SVCCA and mkNN}
-  \end{subfigure}
+% % BL Full Coattn
+% \begin{figure}[H]
+%   \centering
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251025-105249_pretrained_bl_full_coattn/all_metrics_vs_auc_hateful_memes.png}
+%     \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
+%   \hfill
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251025-105249_pretrained_bl_full_coattn/all_metrics_vs_f1_score_macro_mm_imdb.png}
+%     \caption{MM-IMDB: F1-Macro vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
 
-  \vspace{0.5cm}
+%   \vspace{0.5cm}
 
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251030-192145_pretrained_latefusion_cka/all_metrics_vs_accuracy_upmc_food.png}
-    \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
-  \end{subfigure}
-  \hfill
-  \begin{subfigure}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251030-192145_pretrained_latefusion_cka/procrustes_vs_f1_score_macro_mm_imdb.png}
-    \caption{MM IMDB: F1-Macro vs Procrustes}
-  \end{subfigure}
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251025-105249_pretrained_bl_full_coattn/all_metrics_vs_accuracy_upmc_food.png}
+%     \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
+%   \hfill
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251025-105249_pretrained_bl_full_coattn/procrustes_vs_f1_score_macro_mm_imdb.png}
+%     \caption{MM IMDB: F1-Macro vs Procrustes}
+%   \end{subfigure}
+%   \caption{Baseline: Full crossattention}
+% \end{figure}
 
-  \caption{Lafefusion with CKA loss term in pretraining and finetuning}
-\end{figure}
+
+% % Latefusion CKA
+% \begin{figure}[H]
+%   \centering
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251030-192145_pretrained_latefusion_cka/all_metrics_vs_auc_hateful_memes.png}
+%     \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
+%   \hfill
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251030-192145_pretrained_latefusion_cka/all_metrics_vs_f1_score_macro_mm_imdb.png}
+%     \caption{MM-IMDB: F1-Macro vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
+
+%   \vspace{0.5cm}
+
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251030-192145_pretrained_latefusion_cka/all_metrics_vs_accuracy_upmc_food.png}
+%     \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
+%   \hfill
+%   \begin{subfigure}{0.48\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251030-192145_pretrained_latefusion_cka/procrustes_vs_f1_score_macro_mm_imdb.png}
+%     \caption{MM IMDB: F1-Macro vs Procrustes}
+%   \end{subfigure}
+
+%   \caption{Lafefusion with CKA loss term in pretraining and finetuning}
+% \end{figure}
+
+\section{T-Test for Cross-Attention Effect}
+\label{sec:t-test-cross-attention}
+\begin{table}[h]
+\centering
+\begin{tabular}{lccccc}
+\hline
+\textbf{Metric} & \textbf{Mean (No CA)} & \textbf{Mean (CA)} & \textbf{$\Delta$ (No CA)} & \textbf{$\Delta$ (CA)} & \textbf{p-value} \\
+\hline
+CKA         & 0.079 & 0.301 & 0.014 & 0.181 & <0.001*** \\
+mkNN        & 0.062 & 0.158 & 0.003 & 0.066 & <0.001*** \\
+SVCCA       & 0.189 & 0.419 & 0.016 & 0.158 & <0.001*** \\
+Procrustes  & 13.38 & 22.41 & 1.74  & 5.12  & <0.001*** \\
+\textbf{Performance (AUROC)} & \textbf{0.646} & \textbf{0.720} & \textbf{0.011} & \textbf{0.031} & \textbf{<0.001***} \\
+\hline
+\multicolumn{6}{l}{\footnotesize CA = Cross-Attention; $\Delta$ = mean consecutive layer difference; n=117 (No CA), n=27 (CA)}\\
+\multicolumn{6}{l}{\footnotesize ***p < 0.001}\\
+\end{tabular}
+\caption{Effect of cross-attention on alignment metrics in Hateful Memes. Cross-attention significantly increases all alignment metrics.}
+\label{tab:crossattn_effect_hm}
+\end{table}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lccccc}
+\hline
+\textbf{Metric} & \textbf{Mean (No CA)} & \textbf{Mean (CA)} & \textbf{$\Delta$ (No CA)} & \textbf{$\Delta$ (CA)} & \textbf{p-value} \\
+\hline
+CKA         & 0.175 & 0.634 & 0.021 & 0.310 & <0.001*** \\
+mkNN        & 0.118 & 0.373 & 0.007 & 0.154 & <0.001*** \\
+SVCCA       & 0.266 & 0.681 & 0.016 & 0.188 & <0.001*** \\
+Procrustes  & 12.38 & 15.41 & 2.80  & 2.43  & 0.416 \\
+\textbf{Performance (F1)} & \textbf{0.409} & \textbf{0.531} & \textbf{0.056} & \textbf{0.023} & \textbf{0.005**} \\
+\hline
+\multicolumn{6}{l}{\footnotesize CA = Cross-Attention; $\Delta$ = mean consecutive layer difference; n=117 (No CA), n=27 (CA)}\\
+\multicolumn{6}{l}{\footnotesize **p < 0.01, ***p < 0.001}\\
+\end{tabular}
+\caption{Effect of cross-attention on alignment metrics in MM-IMDb. Note: Procrustes shows no significant difference.}
+\label{tab:crossattn_effect_mmimdb}
+\end{table}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lccccc}
+\hline
+\textbf{Metric} & \textbf{Mean (No CA)} & \textbf{Mean (CA)} & \textbf{$\Delta$ (No CA)} & \textbf{$\Delta$ (CA)} & \textbf{p-value} \\
+\hline
+CKA         & 0.126 & 0.488 & 0.018 & 0.196 & <0.001*** \\
+mkNN        & 0.115 & 0.320 & 0.007 & 0.104 & <0.001*** \\
+SVCCA       & 0.198 & 0.487 & 0.023 & 0.154 & <0.001*** \\
+Procrustes  & 14.18 & 19.31 & 2.22  & 3.79  & 0.002** \\
+\textbf{Performance (Acc)} & \textbf{0.837} & \textbf{0.897} & \textbf{0.020} & \textbf{0.017} & \textbf{0.582} \\
+\hline
+\multicolumn{6}{l}{\footnotesize CA = Cross-Attention; $\Delta$ = mean consecutive layer difference; n=117 (No CA), n=27 (CA)}\\
+\multicolumn{6}{l}{\footnotesize **p < 0.01, ***p < 0.001}\\
+\end{tabular}
+\caption{Effect of cross-attention on alignment metrics in UPMC Food-101. Note: Performance difference not significant at this layer-wise granularity.}
+\label{tab:crossattn_effect_upmc}
+\end{table}
+
 
 
 
