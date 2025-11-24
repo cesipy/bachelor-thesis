@@ -55,7 +55,7 @@ Our findings show that \dots
 
 Human perception is fundamentally multimodal, integrating multiple senses to understand the world.
 This naturally inspires researchers to develop artificial intelligence systems with the same capabilities. In fields like autonomous driving, medical data analysis and robotics, systems processing vision, language and audio are essential for understanding complex environments.
-The transformer architecture \cite{vaswani_attention_2023} and the inherent attention mechanism revolutionized machine learning and led to the state-of-the-art (SOTA) performance in many tasks.
+The transformer architecture \cite{vaswani_attention_2017} and the inherent attention mechanism revolutionized machine learning and led to the state-of-the-art (SOTA) performance in many tasks.
 At first, transformers were utilized for natural language processing (NLP) and sequential data modeling.
 Building on this success, transformers were later adapted for computer vision tasks, achieving SOTA performance \cite{dosovitskiy_image_2021} and demonstrating the architecture's versatility with minimal inductive bias.
 In the field of pretrained vision-and-language (V\&L), models recent developments in NLP and CV converged enabling Deep Learning models to operate on both modalities. Here transformers are used to align different modalities such as but not limited to vision and language.
@@ -250,7 +250,7 @@ In \cite{lu_vilbert_2019} the authors proposed co-attention modules at intermedi
 
 Pretraining in ViLBERT was realized using three tasks: Masked Language Modelling (MLM), Masked Image Modelling (MIM), and Alignment Prediction (AP). In the MIM task, a portion of the image regions are masked and the model has to reconstruct them. In this work, I adapt contrastive MIM approaches as proposed in \cite{hondru_masked_2025,wu_denoising_2023}. Although these differ from regression-based reconstruction, \cite{wu_denoising_2023} showed that contrastive methods lead to comparable latent representations.
 \\
-Cross-attention itself is a modification of the standard attention mechanism \cite{vaswani_attention_2023}. The transformer computes three projections of the input, $Q, K, V$, with trainable matrices $W_Q, W_K, W_V$. The attention operation is then
+Cross-attention itself is a modification of the standard attention mechanism \cite{vaswani_attention_2017}. The transformer computes three projections of the input, $Q, K, V$, with trainable matrices $W_Q, W_K, W_V$. The attention operation is then
 
 \[
 \text{attn}(Q,K,V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V.
@@ -263,7 +263,7 @@ In cross-attention, queries are taken from one modality while keys and values co
   \begin{subfigure}{0.45\linewidth}
     \centering
     \includegraphics[width=0.4\linewidth]{res/attention-module.png}
-    \caption{Original encoder block. \cite{vaswani_attention_2023}.}
+    \caption{Original encoder block. \cite{vaswani_attention_2017}.}
     \label{fig:attention-module}
   \end{subfigure}
   \hfill
@@ -276,7 +276,13 @@ In cross-attention, queries are taken from one modality while keys and values co
 \end{figure}
 
 While ViLBERT fixed the placement of co-attention to specific depths, it is still unclear how alignment evolves across layers. This motivates the experiments in this thesis, where cross-attention modules are systematically inserted at different depths and their effect on representational alignment is evaluated.
+
 \section{Related Works}
+Recent work systematically compared single- and dual-stream architectures under controlled settings \cite{bugliarello_multimodal_2021}. Their experiments indicated no significant performance difference between architectural families on various V\&L tasks when trained with identical data and hyperparameters.
+
+\cite{guo_switch-bert_2023} further investigated fusion depth for dual-stream architectures like ViLBERT. Introducing a framework to dynamically adjust fusion-depth per sample, they found that this dynamic approach outperforms static fusion. However, their analysis focused on task-specific architectural patterns rather than quantitative representational alignment.
+
+While those papers analyzed performance implications of fusion depth, they did not systematically analyze representational alignment across layers using similarity metrics. This dissertation investigates alignment quantitatively through layer-wise analysis.
 
 Analyzing alignment in multimodal transformers requires quantitative measures of representational similarity. While some work implicitly analyzes multimodality through probing at inference time \cite{frank_vision-and-language_2021}, systematic analysis of representational alignment in dual-stream architectures remains limited.
 
@@ -537,7 +543,7 @@ To validate results, we check performance on the validation set with 1040 sample
     \caption{Hateful example (stereotype pairing)}
     \label{fig:hm_example_2}
 \end{subfigure}
-\caption{Examples from Hateful Memes dataset illustrating the necessity of multimodal understanding. The same caption combined with different images produces fundamentally different classifications.}
+\caption[Hateful Memes Examples]{Examples from Hateful Memes dataset illustrating the necessity of multimodal understanding. The same caption combined with different images produces fundamentally different classifications.}
 \label{fig:hateful_memes_examples}
 \end{figure}
 
@@ -587,7 +593,7 @@ Here, a text before layer 7 (i.e. after layer 6) attends to the activations of t
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.4\textwidth]{res/vilbert-architecture.drawio.png}  %
-  \caption{\textbf{Architecture of ViLBERT:} Cross-attention placed between text-layer 7 and vision-layer 4}
+  \caption[ViLBERT Architecture]{\textbf{ViLBERT Architecture} Cross-attention placed between text-layer 7 and vision-layer 4. Layers without cross-attention perform self-attention}
   \label{fig:architecture}
 \end{figure}
 Our implementation follows the proposed implementation by \cite{lu_vilbert_2019}. In the original implementation there was the need for asymmetric placements, as there was no encoder for the visual stream. There, the embeddings were precomputed using a Faster R-CNN \cite{ren_faster_2016}, before being passed through a transformer encoder. Therefore, the visual stream had less layers than the text stream, requiring asymmetric placements. With the rise of the Vision Transformer (ViT), both streams can have the same depth, allowing symmetric placements. Nonetheless, we experimented with asymmetric architectures, as described in \ref{sec:model-architectures}.
@@ -674,7 +680,9 @@ Ensuring comparability between different placements (2 cross-attentions vs. 5 cr
 Storing all token activations requires substantial memory. One sample requires approximately $197 \times 768 \times 12 \times 4 \approx 7.3$ MB for vision and language tokens, totaling 14.6 MB per sample. For 1,024 samples, this amounts to approximately 14.7 GB, excluding intermediate memory for metric computation.
 
 Following \cite{huh_platonic_2024,tjandrasuwita_understanding_2025}, we extract only CLS tokens from each layer, reducing memory requirements to approximately 74 MB for 1,024 samples while preserving global layer representations. Stability analysis (Appendix~\ref{sec:metric-correlation-analysis}) confirmed reliable results with sample sizes above 512; we use 1,024 samples to match prior work. These samples are drawn from the test set.
-Before the similarity metrics are calculated, CLS tokens of both modalities are normalized by the $L^2$ norm, following \cite{huh_platonic_2024}
+Before the similarity metrics are calculated, CLS tokens of both modalities are normalized by the $L^2$ norm, following \cite{huh_platonic_2024}.
+
+Note, that CLS tokens for each layer convey only the global representation of that layer. The whole representation of every token provides more detailed, local information. But due to resource constraints and limited prior work on full-token alignment in multimodal models, this thesis focuses on CLS token alignment. More Details in Section~\ref{sec:local_global}.
 
 
 For the analysis, four complementary metrics are computed:
@@ -720,69 +728,95 @@ Full Coattn          & 0.7074 $\pm$ 0.0013 & 0.5283 $\pm$ 0.0036 & 0.9094 $\pm$ 
 Early-Early Fusion   & 0.6770 $\pm$ 0.0093 & 0.5184 $\pm$ 0.0077 & 0.8998 $\pm$ 0.0006 \\
 \hline
 \end{tabular}
-\caption{Results across all datasets using task-specific primary metrics: AUROC for Hateful Memes, F1-Score (Macro) for MM-IMDB, and Accuracy for UPMC Food-101.}
+\caption{Results across all datasets using task-specific primary metrics: AUROC for Hateful Memes (HM), F1-Score (Macro) for MM-IMDB, and Accuracy for UPMC Food-101. n=3 seeds per configuration.}
 \label{tab:results_all_datasets}
 \end{table}
 
 
-Correlation experiments show task-dependent correlations between performance and representational alignment metrics (RAMs). Notable is the high correlation between performance and RAMs for UPMC Food-101 (Table \ref{tab:correlation_upmc_food}), where all metrics show strong correlations (Pearson and Spearman) with performance.
+Correlation experiments show task-dependent correlations between performance and representational alignment metrics (RAMs). The results are presented in Table~\ref{tab:correlation_all_tasks}.
+Notable is the high correlation between performance and RAMs for UPMC Food-101, where all metrics show strong correlations (Pearson and Spearman) with performance.
 In general, correlation between Procrustes and performance is negative, which is expected, as OP is a dissimilarity metric. Notable for OP is the statistical significance in both UPMC Food-101 as well as MM-IMDB with strong correlations of $-0.915$ and $-0.813$ (Pearson).
 
-For MM-IMDB, Pearson correlations are higher with greater statistical significance compared to Spearman. This suggests a strong linear relationship. Spearman, being rank-based, is more robust to outliers \cite{schober_correlation_2018} and shows weaker correlations, indicating the relationship may not be monotonic across all data points. However, as noted in \cite{schober_correlation_2018}, when Pearson and Spearman differ significantly, it signals something is wrong with the assumptions. In Hateful Memes \ref{tab:correlation_hateful_memes} quite a difference can be observed and therefore those values should be interpreted with caution. But Hateful Memes reports really unstable correlations, with only SVCCA showing a statistically significant Pearson correlation of $0.709$ (p=0.049).
+For MM-IMDB, Pearson correlations are higher with greater statistical significance compared to Spearman. This suggests a strong linear relationship. Spearman, being rank-based, is more robust to outliers \cite{schober_correlation_2018} and shows weaker correlations, indicating the relationship may not be monotonic across all data points. However, as noted in \cite{schober_correlation_2018}, when Pearson and Spearman differ significantly, it signals something is wrong with the assumptions. In Hateful Memes quite a difference can be observed and therefore those values should be interpreted with caution. But Hateful Memes reports really unstable correlations, with only SVCCA showing a statistically significant Pearson correlation of $0.709$ (p=0.049).
 
 \begin{table}[h]
 \centering
-\begin{tabular}{lcccc}
+\begin{tabular}{llcccc}
 \hline
-\textbf{Metric} & \textbf{Pearson $\varrho$} & \textbf{Pearson $p$} & \textbf{Spearman $\varrho$} & \textbf{Spearman $p$} \\
+\textbf{Task} & \textbf{Metric} & \textbf{Pearson $\varrho$} & \textbf{Pearson $p$} & \textbf{Spearman $\varrho$} & \textbf{Spearman $p$} \\
 \hline
-mknn & +0.634 & 0.091 & +0.381 & 0.352 \\
-cka & +0.456 & 0.256 & +0.071 & 0.867 \\
-svcca & +0.709 & 0.049 & +0.405 & 0.320 \\
-procrustes & $-$0.075 & 0.860 & +0.071 & 0.867 \\
+Hateful Memes & mknn & +0.634 & 0.091 & +0.381 & 0.352 \\
+ & cka & +0.456 & 0.256 & +0.071 & 0.867 \\
+ & svcca & +0.709 & 0.049 & +0.405 & 0.320 \\
+ & procrustes & $-$0.075 & 0.860 & +0.071 & 0.867 \\
+\hline
+MM-IMDB & mknn & +0.867 & 0.005 & +0.524 & 0.183 \\
+ & cka & +0.916 & 0.001 & +0.762 & 0.028 \\
+ & svcca & +0.914 & 0.001 & +0.619 & 0.102 \\
+ & procrustes & $-$0.915 & 0.001 & $-$0.881 & 0.004 \\
+\hline
+UPMC Food & mknn & +0.766 & 0.027 & +0.857 & 0.007 \\
+ & cka & +0.908 & 0.002 & +0.929 & 0.001 \\
+ & svcca & +0.939 & 0.001 & +0.976 & 0.000 \\
+ & procrustes & $-$0.813 & 0.014 & $-$0.905 & 0.002 \\
 \hline
 \end{tabular}
-\caption{Correlation between alignment metrics and performance on Hateful Memes. n=8}
-\label{tab:correlation_hateful_memes}
+\caption[Metric-Performance Correlation]{Correlation between alignment metrics and performance across tasks. n=8 per task}
+\label{tab:correlation_all_tasks}
 \end{table}
+% \begin{table}[h]
+% \centering
+% \begin{tabular}{lcccc}
+% \hline
+% \textbf{Metric} & \textbf{Pearson $\varrho$} & \textbf{Pearson $p$} & \textbf{Spearman $\varrho$} & \textbf{Spearman $p$} \\
+% \hline
+% mknn & +0.634 & 0.091 & +0.381 & 0.352 \\
+% cka & +0.456 & 0.256 & +0.071 & 0.867 \\
+% svcca & +0.709 & 0.049 & +0.405 & 0.320 \\
+% procrustes & $-$0.075 & 0.860 & +0.071 & 0.867 \\
+% \hline
+% \end{tabular}
+% \caption{Correlation between alignment metrics and performance on Hateful Memes. n=8}
+% \label{tab:correlation_hateful_memes}
+% \end{table}
 
-\begin{table}[h]
-\centering
-\begin{tabular}{lcccc}
-\hline
-\textbf{Metric} & \textbf{Pearson $\varrho$} & \textbf{Pearson $p$} & \textbf{Spearman $\varrho$} & \textbf{Spearman $p$} \\
-\hline
-mknn & +0.867 & 0.005 & +0.524 & 0.183 \\
-cka & +0.916 & 0.001 & +0.762 & 0.028 \\
-svcca & +0.914 & 0.001 & +0.619 & 0.102 \\
-procrustes & $-$0.915 & 0.001 & $-$0.881 & 0.004 \\
-\hline
-\end{tabular}
-\caption{Correlation between alignment metrics and performance on MM-IMDB. n=8}
-\label{tab:correlation_mm_imdb}
-\end{table}
+% \begin{table}[h]
+% \centering
+% \begin{tabular}{lcccc}
+% \hline
+% \textbf{Metric} & \textbf{Pearson $\varrho$} & \textbf{Pearson $p$} & \textbf{Spearman $\varrho$} & \textbf{Spearman $p$} \\
+% \hline
+% mknn & +0.867 & 0.005 & +0.524 & 0.183 \\
+% cka & +0.916 & 0.001 & +0.762 & 0.028 \\
+% svcca & +0.914 & 0.001 & +0.619 & 0.102 \\
+% procrustes & $-$0.915 & 0.001 & $-$0.881 & 0.004 \\
+% \hline
+% \end{tabular}
+% \caption{Correlation between alignment metrics and performance on MM-IMDB. n=8}
+% \label{tab:correlation_mm_imdb}
+% \end{table}
 
-\begin{table}[h]
-\centering
-\begin{tabular}{lcccc}
-\hline
-\textbf{Metric} & \textbf{Pearson $\varrho$} & \textbf{Pearson $p$} & \textbf{Spearman $\varrho$} & \textbf{Spearman $p$} \\
-\hline
-mknn & +0.766 & 0.027 & +0.857 & 0.007 \\
-cka & +0.908 & 0.002 & +0.929 & 0.001 \\
-svcca & +0.939 & 0.001 & +0.976 & 0.000 \\
-procrustes & $-$0.813 & 0.014 & $-$0.905 & 0.002 \\
-\hline
-\end{tabular}
-\caption{Correlation between alignment metrics and performance on UPMC Food. n=8}
-\label{tab:correlation_upmc_food}
-\end{table}
+% \begin{table}[h]
+% \centering
+% \begin{tabular}{lcccc}
+% \hline
+% \textbf{Metric} & \textbf{Pearson $\varrho$} & \textbf{Pearson $p$} & \textbf{Spearman $\varrho$} & \textbf{Spearman $p$} \\
+% \hline
+% mknn & +0.766 & 0.027 & +0.857 & 0.007 \\
+% cka & +0.908 & 0.002 & +0.929 & 0.001 \\
+% svcca & +0.939 & 0.001 & +0.976 & 0.000 \\
+% procrustes & $-$0.813 & 0.014 & $-$0.905 & 0.002 \\
+% \hline
+% \end{tabular}
+% \caption{Correlation between alignment metrics and performance on UPMC Food. n=8}
+% \label{tab:correlation_upmc_food}
+% \end{table}
 
 
 
 \subsection{Layerwise Probing Results}
 
-Layerwise linear probing provided rich insights in the inner workings of alignment in the dual-stream architecture. There were clear differences between the two baselines, which form the extrema of a spectrum. While baseline1 % todo refer to table
+Layerwise linear probing provided rich insights in the inner workings of alignment in the dual-stream architecture. There were clear differences between the two baselines, which form the extrema of a spectrum. While Baseline 1 % todo refer to table
 has no cross-attention placements, baseline2 incorporates symmetric cross-attention at every layer.
 Layerwise performance plotted against RAM are shown in Figure~\ref{fig:linear-probing-baseline} and Figure~\ref{fig:linear-probing-baseline-full-coattn}.
 \\
@@ -819,7 +853,7 @@ To test whether both peaks could be leveraged, we constructed hybrid architectur
     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-085859_pretrained_baseline/all_metrics_vs_accuracy_upmc_food.png}
     \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
   \end{subfigure}
-  \caption{Baseline}
+  \caption[Linear Probing Baseline 1]{Baseline}
   \label{fig:linear-probing-baseline}
 \end{figure}
 
@@ -844,7 +878,7 @@ To test whether both peaks could be leveraged, we constructed hybrid architectur
     \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
   \end{subfigure}
 
-  \caption{Baseline: Full cross-attention}
+  \caption[Linear Probing Baseline 2]{Baseline: Full cross-attention}
   \label{fig:linear-probing-baseline-full-coattn}
 \end{figure}
 
@@ -885,15 +919,15 @@ For MM-IMDb, we observed the opposite; for UPMC Food-101, differences were not s
 \begin{figure}[H]
   \centering
   \begin{subfigure}{0.49\linewidth}
-    \includegraphics[width=\linewidth]{./res/20251011_plots_linear_probing/20251010-234252_pretrained_early_fusion/all_metrics_vs_auc_hateful_memes.png}  % ← changed [options] to [width=\linewidth]
+    \includegraphics[width=\linewidth]{./res/20251011_plots_linear_probing/20251010-234252_pretrained_early_fusion/all_metrics_vs_auc_hateful_memes.png}
     \caption{Early Fusion}
   \end{subfigure}
   \hfill
   \begin{subfigure}{0.49\linewidth}
-    \includegraphics[width=\linewidth]{./res/20251011_plots_linear_probing/20251013-010227_pretrained_late_fusion/all_metrics_vs_auc_hateful_memes.png}  % ← changed [options] to [width=\linewidth]
+    \includegraphics[width=\linewidth]{./res/20251011_plots_linear_probing/20251013-010227_pretrained_late_fusion/all_metrics_vs_auc_hateful_memes.png}
     \caption{Late Fusion}
   \end{subfigure}
-  \caption{\textbf{Hateful Memes:} Early vs. Late Fusion}
+  \caption[Linear Probing Early vs. Late Fusion]{\textbf{Hateful Memes:} Early vs. Late Fusion}
   \label{fig:early-vs-late}
 \end{figure}
 
@@ -918,7 +952,7 @@ On the contrary, the early fusion  configuration demonstrates alignment happenin
   \includegraphics[width=\linewidth]{./res/20251211_ram_matrix/pretrained_late_fusion_mm_imdb/0/latefusion_hm_cka_matrices.png}
 \caption{\textbf{MM-IMDb: } Late Fusion}
 \end{subfigure}
-\caption{Layer-to-layer CKA matrices for Early Fusion vs Late Fusion in MM-IMDb. Late Fusion shows clear alignment in later layers in cross-modal representations, while Early Fusion shows noisy patterns}
+\caption[Layer-to-Layer CKA Matrix]{Layer-to-layer CKA matrices for Early Fusion vs Late Fusion in MM-IMDb. Late Fusion shows clear alignment in later layers in cross-modal representations, while Early Fusion shows noisy patterns}
 \label{fig:cka-matrices-mm-imdb}
 \end{figure}
 
@@ -976,7 +1010,7 @@ These distinguishable results highlight the importance of different metrics.
 \subsection{Mechanistic analysis: Why Late Fusion outperforms}
 To understand why late fusion outperforms other placements, two complementary metrics were used for analysing representational evolution across layers: intra-modal CKA similarity between consecutive layers and effective dimensionality.
 
-
+% \subsubsection{Cross-attention Restructures Representations}
 \textbf{Crossattention causes representational restructuring}
 For any latent representation $\mathbf{R_i}$ at layer $l_i$ in a stream similarity with the consecutive layer $l_{i+1}$ was computed using CKA $\operatorname{CKA}(\mathbf{R_i}, \mathbf{R_{i+1}})$. This reveals the magnitude of transformations happening in self- and cross-attention layers, as well as whether the trajectory consists of balanced transformations or sudden jumps.
 Figure~\ref{fig:intra_modal_cka_evolution} revealed that cross-attention placements (in gray) abruptly change latents. While layers before cross-interactions show gradual changes (high CKA similarity, $>0.8$), cross-attention layers introduce significant restructuring (low CKA similarity, $0.2$-$0.4$). This indicates that \textit{cross-modal attention does not only add information but fundamentally reorganizes the representation space}.
@@ -1001,7 +1035,7 @@ Notably, \textit{vision is more susceptible to structural changes than text}. Ac
     \includegraphics[width=\linewidth]{./res/20251811_metric_evolution/pretrained_late_fusion/intra_modal_cka.png}
     \caption{Late Fusion: Intra-modal CKA evolution}
   \end{subfigure}
-  \caption[Intra-modal CKA Evolution]{Intra-modal CKA evolution across training for Early Fusion (top), Middle Fusion (middle) and Late Fusion (bottom). Each plot shows the CKA trajectory for text (left) and vision (right) separately. The x-axis represents similarity between two consecutive representations $\operatorname{CKA}(\mathbf{R_i}, \mathbf{R_{i+1}})$}.
+  \caption[Intra-modal CKA Evolution]{Intra-modal CKA evolution across training for Early Fusion (top), Middle Fusion (middle) and Late Fusion (bottom). Each plot shows the CKA trajectory for text (left) and vision (right) separately. The y-axis represents similarity between two consecutive representations $\operatorname{CKA}(\mathbf{R_i}, \mathbf{R_{i+1}})$. The x-axis represents the layer transition}
   \label{fig:intra_modal_cka_evolution}
 \end{figure}
 
@@ -1036,7 +1070,7 @@ These findings correspond to the layer-wise comparison in \ref{fig:cka-matrices-
     \includegraphics[width=\linewidth]{./res/20251811_dim_red/late_fusion/dimension_reduction.png}
     \caption{Late Fusion: Effective Dimensionality evolution}
   \end{subfigure}
-  \caption[Effective Dimensionality Evolution]{Effective Dimensionality evolution across training for Early Fusion (top), Middle Fusion (middle) and Late Fusion (bottom). Each plot shows the effective dimensionality trajectory for text (left) and vision (right) separately. The y-axis represents the effective dimensionality computed as in}% \cite{tononi1998complexity}.} %todo
+  \caption[Effective Dimensionality Evolution]{Effective Dimensionality evolution across training for Early Fusion (top), Middle Fusion (middle) and Late Fusion (bottom). Each plot shows the effective dimensionality trajectory for text (left) and vision (right) separately. The y-axis represents the effective dimensionality. Note the \textbf{dimensionality collapse} in the Vision stream (purple) for Early Fusion (top row) compared to the preserved richness in Late Fusion (bottom row).}
   \label{fig:effective_dimensionality_evolution}
 \end{figure}
 
@@ -1062,15 +1096,17 @@ Our experiments showed a clear correlation between performance and representatio
 
 The field of representational alignment metrics is still new with many open questions. The high-dimensional spaces in transformers offer a high degree of freedom. It is difficult to reduce such high-dimensional vectors to a single scalar metric bounded by $[0,1]$. While metrics like SVCCA and CKA are useful, they do not provide a complete picture of representational similarity. As shown by \cite{davari_reliability_2022}, CKA can easily be manipulated to different values without affecting performance. In addition, they reported that CKA is not robust against transformations preserving linear separability, even when the same SVM classifier could correctly separate the transformed representations with identical margins. This further suggests the need for different metrics to capture distinct aspects of similarity.
 
+\subsection{Local versus Global}
 \label{sec:local_global}
-\textbf{CLS-only analysis}: A limiting factor in this analysis is the scope of local alignment we measured. We did employ local metrics like mkNN, which assess neighborhood structure in the representation space across 1024 samples ($1024$ samples $\times$ $768$ dimensions).
+% \textbf{CLS-only analysis}:
+A limiting factor in this analysis is the scope of local alignment we measured. We did employ local metrics like mkNN, which assess neighborhood structure in the representation space across 1024 samples ($1024$ samples $\times$ $768$ dimensions).
 However, this captures local alignment at the representation level, not at the token level. True token-level local alignment would require comparing individual text tokens to their corresponding image patches, measuring fine-grained concept correspondence. For example, in vision-language tasks, specific text tokens should align with particular image patches representing the same concept \cite{liang_foundations_2023}. Computing such pairwise token alignments would require substantially more memory and computation than our representation-level approach.
 Due to computational limitations, we did not pursue token-level alignment. This remains an interesting direction for future work, particularly since recent literature has focused primarily on global alignment (CLS Token) \cite{huh_platonic_2024,tjandrasuwita_understanding_2025,klabunde_towards_2023}.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.6\textwidth]{res/conceptual-captions-example.png}
-  \caption{Sample from conceptual captions with caption: "a commuter train travels next" \cite{sharma_conceptual_2018}.}
+  \caption[Token-level Global vs. Local Alignment Example]{Sample from conceptual captions with caption: "a commuter train travels next" \cite{sharma_conceptual_2018}.}
   % this is from validation set, maybe i need further citation: a commuter train travels next	http://l7.alamy.com/zooms/aa08dbd5cc744c708c7b5683d78dcb3c/a-metro-north-commuter-train-travels-next-to-the-harlem-river-in-the-eyf61w.jpg
   \label{fig:conceptual-caption}
 \end{figure}
@@ -1163,7 +1199,7 @@ Balancing statistical reliability with computational efficiency, a sample size o
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.9\textwidth]{res/20252010_alignment_metrics_comparison.png}  %TODO:
-  \caption{Rank correlation with absolute values diverging.}
+  \caption[Stable Metrics with Unstable Absolute Values]{Rank correlation with absolute values diverging.}
   % this is from validation set, maybe i need further citation: a commuter train travels next	http://l7.alamy.com/zooms/aa08dbd5cc744c708c7b5683d78dcb3c/a-metro-north-commuter-train-travels-next-to-the-harlem-river-in-the-eyf61w.jpg
   \label{fig:absolute_val_divergence}
 \end{figure}
@@ -1240,8 +1276,8 @@ After 72 trials/runs the optimization study was stopped. The following analyzes 
   \centering
   \includegraphics[width=1\textwidth]{res/hm_acc_optuna.png}
   % \includegraphics[width=1\textwidth]{res/mmimdb_acc_optuna.png}
-  \caption{Hateful Memes Parallel Coordinate: Shows different configurations and their results. On the left there are the negated values for accuracy, the violet marker indicates the selection of the best 50\%. One indicates one run. }
-  % this is from validation set, maybe i need further citation: a commuter train travels next	http://l7.alamy.com/zooms/aa08dbd5cc744c708c7b5683d78dcb3c/a-metro-north-commuter-train-travels-next-to-the-harlem-river-in-the-eyf61w.jpg
+  \caption[Hateful Memes Parallel Coordinate]{Hateful Memes Parallel Coordinate: Shows different configurations and their results. On the left there are the negated values for accuracy, the violet marker indicates the selection of the best 50\%. One line indicates one run. }
+
   \label{fig:optuna}
 \end{figure}
 
@@ -1296,7 +1332,7 @@ In the pretraining phase also a contrastive loss term for alignment was explored
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.7\textwidth]{res/20252210_comparison_contrastive.png}  %TODO:
-  \caption{Hateful Memes: non-contrastive pretrain vs. contrastive pretrain}
+  \caption{Hateful Memes: Non-contrastive Pretrain vs. Contrastive Pretrain}
   % this is from validation set, maybe i need further citation: a commuter train travels next	http://l7.alamy.com/zooms/aa08dbd5cc744c708c7b5683d78dcb3c/a-metro-north-commuter-train-travels-next-to-the-harlem-river-in-the-eyf61w.jpg
   \label{fig:comparison_contrastive}
 \end{figure}
@@ -1728,37 +1764,38 @@ Procrustes  & 14.18 & 19.31 & 2.22  & 3.79  & 0.002** \\
 
 
 \subsection{RAM Matrices}
+\label{fig:ram}
 \begin{figure}[H]
   \begin{subfigure}{0.48\linewidth}
     \includegraphics[width=\linewidth]{res/20251211_ram_matrix/pretrained_early_fusion_hateful_memes/0/latefusion_hm_cka_matrices.png}
-    \caption{HM: early fusion}
+    \caption{HM: Early Fusion}
   \end{subfigure}
   \hfill
   \begin{subfigure}{0.48\linewidth}
     \includegraphics[width=\linewidth]{res/20251211_ram_matrix/pretrained_late_fusion_hateful_memes/0/latefusion_hm_cka_matrices.png}
-    \caption{HM: late fusion}
+    \caption{HM: Late Fusion}
   \end{subfigure}
   \vspace{0.5cm}
   \begin{subfigure}{0.48\linewidth}
     \includegraphics[width=\linewidth]{res/20251211_ram_matrix/pretrained_early_fusion_mm_imdb/0/latefusion_hm_cka_matrices.png}
-    \caption{MM-IMDB: early fusion}
+    \caption{MM-IMDB: Early Fusion}
   \end{subfigure}
   \hfill
   \begin{subfigure}{0.48\linewidth}
     \includegraphics[width=\linewidth]{res/20251211_ram_matrix/pretrained_late_fusion_mm_imdb/0/latefusion_hm_cka_matrices.png}
-    \caption{MM-IMDB: late fusion}
+    \caption{MM-IMDB: Late Fusion}
     \end{subfigure}
   \vspace{0.5cm}
   \begin{subfigure}{0.48\linewidth}
     \includegraphics[width=\linewidth]{res/20251211_ram_matrix/pretrained_early_fusion_upmc_food/0/latefusion_hm_cka_matrices.png}
-    \caption{UPMC Food-101: early fusion}
+    \caption{UPMC Food-101: Early Fusion}
   \end{subfigure}
   \hfill
   \begin{subfigure}{0.48\linewidth}
     \includegraphics[width=\linewidth]{res/20251211_ram_matrix/pretrained_late_fusion_upmc_food/0/latefusion_hm_cka_matrices.png}
-    \caption{UPMC Food-101: late fusion}
+    \caption{UPMC Food-101: Late Fusion}
   \end{subfigure}
-  \label{fig:ram}
+
   \caption[Detailed RAM Matrices]{Detailed representational alignment metrics (CKA) for Early Fusion (left) and Late Fusion (right) across the three tasks. Each figure shows three plots. Left: CKA matrix between all layers of both modalities; Middle: Intra-modality similarity for text; Right: Intra-modality similarity for vision.}
 \end{figure}
 
@@ -1800,7 +1837,7 @@ Procrustes  & 14.18 & 19.31 & 2.22  & 3.79  & 0.002** \\
     \includegraphics[width=\linewidth]{./res/20251811_dim_red/late_fusion/dimension_reduction.png}
     \caption{Late Fusion: Effective Dimensionality evolution}
   \end{subfigure}
-  \caption[Effective Dimensionality Evolution]{Effective Dimensionality evolution across training for Early Fusion (top), Middle Fusion (middle) and Late Fusion (bottom). Each plot shows the effective dimensionality trajectory for text (left) and vision (right) separately. The y-axis represents the effective dimensionality computed as in}% \cite{tononi1998complexity}.} %todo
+  \caption[Effective Dimensionality Evolution]{Effective Dimensionality evolution across training for Early Fusion (top), Middle Fusion (middle) and Late Fusion (bottom). Each plot shows the effective dimensionality trajectory for text (left) and vision (right) separately. The y-axis represents the effective dimensionality}
   \label{fig:effective_dimensionality_evolution2}
 \end{figure}
 
