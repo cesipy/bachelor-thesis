@@ -28,7 +28,7 @@
 % - also add prediction task in dataset table .
 % - mention resi: ihre correlation analysis ist anders als meine: sie machen nur seed anders, ich mache seed und confg anders. gute extension!
 % - explain the twoNN used for intrinsic dim estimation; cite "the shape of learning..."
-
+% - explain cls token for image. additional token, similar to cls
 
 \title{Probing Layer-wise Alignment Depth in Multimodal Transformers}
 \author{Cedric Immanuel Sillaber}
@@ -951,7 +951,7 @@ Model & Accuracy & F1-Score (Macro) \\
 Late Fusion        & \textbf{0.9278 $\pm$ 0.0005} & \textbf{0.9272 $\pm$ 0.0006} \\
 Late Fusion (CKA)  & 0.9262 $\pm$ 0.0015 & 0.9256 $\pm$ 0.0016 \\
 Early Fusion       & 0.8930 $\pm$ 0.0001 & 0.8921 $\pm$ 0.0001 \\
-Early Fusion (CKA) & ......              & ......              \\
+Early Fusion (CKA) & 0.8566 $\pm$ 0.0018 & 0.8569 $\pm$ 0.0019 \\
 \hline
 \end{tabular}
 \caption{Results on UPMC Food-101 dataset.}
@@ -976,18 +976,24 @@ We hypothesize that representations with better performance are already embedded
 These distinguishable results highlight the importance of different metrics.
 \\
 
+
+
+
+
 \subsection{Mechanistic analysis: Why Late Fusion outperforms}
 To understand why late fusion outperforms other placements, two complementary metrics were used for analysing representational evolution across layers: intra-modal CKA similarity between consecutive layers and effective dimensionality.
 
 % \subsubsection{Cross-attention Restructures Representations}
 \textbf{Crossattention causes representational restructuring}
 For any latent representation $\mathbf{R_i}$ at layer $l_i$ in a stream similarity with the consecutive layer $l_{i+1}$ was computed using CKA $\operatorname{CKA}(\mathbf{R_i}, \mathbf{R_{i+1}})$. This reveals the magnitude of transformations happening in self- and cross-attention layers, as well as whether the trajectory consists of balanced transformations or sudden jumps.
-Figure~\ref{fig:intra_modal_cka_evolution} revealed that cross-attention placements (in gray) abruptly change latents. While layers before cross-interactions show gradual changes (high CKA similarity, $>0.8$), cross-attention layers introduce significant restructuring (low CKA similarity, $0.2$-$0.4$). This indicates that \textit{cross-modal attention does not only add information but fundamentally reorganizes the representation space}.
+Figure~\ref{fig:intra_modal_cka_evolution} reveals that cross-attention placements (in gray) induce abrupt latent transformations. While layers before cross-interactions show gradual changes (high CKA similarity, $>0.8$), cross-attention layers introduce significant restructuring (low CKA similarity, $0.2$-$0.4$). This indicates that \textit{cross-modal attention does not only add information but fundamentally reorganizes the representation space}.
 
 
-Critically, \textbf{early fusion undergoes the largest structural changes at a formative stage of learning}. By placing cross-attention at layers 5-7, early fusion impedes modalityspecific feature development before representations mature. While representations partially recover in subsequent layers, this early disruption limits the richness of features that can develop. This can be further seen in Section~\ref{sec:representational_collapse}.
+Critically, \textbf{early fusion undergoes the largest structural changes at a formative stage of learning}. By placing cross-attention at layers 5-7, early fusion impedes modalityspecific feature development before representations mature. This early disruption limits the richness of features that can develop. This can be further seen in Section~\ref{sec:representational_collapse}. As the subsequent layers exhibit intra-modality CKA values spiking to $\approx 1.0$, there are no further major transformations recovering from it.
 
 Notably, \textit{vision is more susceptible to structural changes than text}. Across all fusion strategies, vision shows stronger restructuring at cross-attention layers than text. This suggests vision representations require more adaptation to align with text, while text representations remain relatively stable.
+
+
 
 \begin{figure}[H]
   \begin{subfigure}{\linewidth}
@@ -1004,7 +1010,7 @@ Notably, \textit{vision is more susceptible to structural changes than text}. Ac
     \includegraphics[width=\linewidth]{./res/20251811_metric_evolution/pretrained_late_fusion/intra_modal_cka.png}
     \caption{Late Fusion: Intra-modal CKA evolution}
   \end{subfigure}
-  \caption[Intra-modal CKA Evolution]{Intra-modal CKA evolution across training for Early Fusion (top), Middle Fusion (middle) and Late Fusion (bottom). Each plot shows the CKA trajectory for text (left) and vision (right) separately. The y-axis represents similarity between two consecutive representations $\operatorname{CKA}(\mathbf{R_i}, \mathbf{R_{i+1}})$. The x-axis represents the layer transition}
+  \caption[Intra-modal CKA Evolution]{Intra-modal CKA evolution across layers for Early Fusion (top), Middle Fusion (middle) and Late Fusion (bottom). Each plot shows the CKA trajectory for text (left) and vision (right) separately. The y-axis represents similarity between two consecutive representations $\operatorname{CKA}(\mathbf{R_i}, \mathbf{R_{i+1}})$. The x-axis represents the layer transition}
   \label{fig:intra_modal_cka_evolution}
 \end{figure}
 
@@ -1014,12 +1020,19 @@ Notably, \textit{vision is more susceptible to structural changes than text}. Ac
 \label{sec:representational_collapse}
 Figure~\ref{fig:effective_dimensionality_evolution} reveals an even more striking pattern.
 For text and vision separately the representation is reduced to $n$ dimensions using PCA, where $n$ is the number of dimensions that explain 95\% of variance. Here, the threshold variance is fixed, while the number of dimensions is the variable of interest. For each architecture we plot the trajectory of the number of dimensions across layers.
-Text representations develop steadily to 250-300 dimensions across all fusion strategies, indicating effective feature learning.
-Vision representations, however, exhibit \textbf{significant dimensionality reduction in Early Fusion}: effective dimensionality drops from $\sim$150 dimensions (20\% of the 768-dimensional space) to $\sim$10-20 dimensions (1-3\% of feature space). This is an 87\% reduction following early cross-attention.
+% Text representations develop steadily to 250-300 dimensions across all fusion strategies, indicating effective feature learning.
+% Vision representations, however, exhibit \textbf{significant dimensionality reduction in Early Fusion}: effective dimensionality drops from $\sim$150 dimensions (20\% of the 768-dimensional space) to $\sim$10-20 dimensions (1-3\% of feature space). This is an 87\% reduction following early cross-attention.
+
+
+Text representations (yellow) develop steadily to 250-300 dimensions across all fusion strategies, indicating robust and independent feature learning.
+Vision representations (purple), however, exhibit a fundamental fragility. As seen in the architectural baselines (see Appendix \ref{fig:effective_dimensionality_baselines}), the vision encoder requires cross-modal interaction to expand its representational capacity; without it, it remains low-dimensional.
+
+
+
 While dimensionality fluctuates in subsequent layers, it remains substantially constrained compared to late fusion. In Hateful Memes, vision remains suppressed below 30 dimensions; in MM-IMDB and UPMC Food, partial recovery occurs but dimensionality stays well below the 150-200 dimensions achieved in late fusion.
 
 In contrast, late fusion allows vision to develop rich representations (150-200 dimensions) before fusion. Both modalities undergo controlled dimensionality reduction only at the fusion point (layers 9-11), after modality-specific features are extracted.
-Note that the final effective dimension for a task is quite similar across configurations.
+Note that the final effective dimension for a task is quite similar across configurations. (except in Hateful Memes)
 
 These findings correspond to the layer-wise comparison in \ref{fig:cka-matrices-mm-imdb} and in more detail in the Appendix,~
 \ref{fig:ram}. The vision-to-vision figures for early fusion show highly similar latents across layer 6-12.
@@ -1039,16 +1052,15 @@ These findings correspond to the layer-wise comparison in \ref{fig:cka-matrices-
     \includegraphics[width=\linewidth]{./res/20251811_dim_red/late_fusion/dimension_reduction.png}
     \caption{Late Fusion: Effective Dimensionality evolution}
   \end{subfigure}
-  \caption[Effective Dimensionality Evolution]{Effective Dimensionality evolution across training for Early Fusion (top), Middle Fusion (middle) and Late Fusion (bottom). Each plot shows the effective dimensionality trajectory for text (left) and vision (right) separately. The y-axis represents the effective dimensionality. Note the \textbf{dimensionality collapse} in the Vision stream (purple) for Early Fusion (top row) compared to the preserved richness in Late Fusion (bottom row).}
+  \caption[Effective Dimensionality Evolution]{Effective Dimensionality evolution across layers for Early Fusion (top), Middle Fusion (middle) and Late Fusion (bottom). Each plot shows the effective dimensionality trajectory for text (left) and vision (right) separately. The y-axis represents the effective dimensionality. Note the \textbf{dimensionality collapse} in the Vision stream (purple) for Early Fusion (top row) compared to the preserved richness in Late Fusion (bottom row).}
   \label{fig:effective_dimensionality_evolution}
 \end{figure}
 
 
 \textbf{Implications}:
+These findings reveal that vision is fragile. While the text stream maintains robustness, Early fusion forces the vision stream early on to compress to a low-dimensional subspace. In contrast the other configurations allow vision to develop rich, high-dimensional features before fusion.
+Late fusion preserves both modality-specific information ($I(R_V)$, $I(R_T)$) and cross-modal information ($I(R_V, R_T)$). We hypothesize that this explains its 2-5\% performance advantage.
 
-These findings reveal that early cross-attention significantly diminishes vision-specific representational capacity. In all configurations tested, the effective dimensionalities of vision latents decreases with cross-attention placement.
-Early fusion therefore forces the vision stream early on to compress to a low-dimensional subspace. In contrast the other configurations allow vision to develop rich, high-dimensional features before fusion.
-Late fusion preserves both modality-specific information ($I(R_V; Y)$, $I(R_T; Y)$) and cross-modal information ($I(R_V, R_T; Y)$). We hypothesize that this explains its 2-5\% performance advantage.
 
 
 
@@ -1099,7 +1111,7 @@ Cross-attention blocks induce a direct, statistically significant increase in al
 \\
 
 \textbf{RQ2: What is the relationship between representational alignment metrics and downstream task performance?}
-Correlation is highly context-dependent. We observed strong correlations ($\varrho > 0.9$) for tasks with redundant modalities (e.g., UPMC Food-101) but weak, unstable correlations ($\varrho \approx 0.7$) for complex reasoning tasks (e.g., Hateful Memes). This suggests that high geometric alignment is not a universal proxy for performance, particularly when tasks require complementary cross-modal reasoning rather than simple overlap.
+Correlation is context-dependent. We observed strong correlations ($\varrho > 0.9$) for tasks with redundant modalities (e.g., UPMC Food-101) but weak, unstable correlations ($\varrho \approx 0.7$) for complex reasoning tasks (e.g., Hateful Memes). This suggests that high geometric alignment is not a universal proxy for performance, particularly when tasks require complementary cross-modal reasoning rather than simple overlap.
 \\
 
 \textbf{RQ3: What representational changes occur when cross-attention is introduced at different depths?}
@@ -1681,7 +1693,7 @@ Early-Early Fusion   & 0.8998 $\pm$ 0.0006 & 0.8991 $\pm$ 0.0007 & / \\
 \section{T-Test for Cross-Attention Effect}
 \label{sec:t-test-cross-attention}
 
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \begin{tabular}{lccccc}
 \hline
@@ -1692,7 +1704,7 @@ Early-Early Fusion   & 0.8998 $\pm$ 0.0006 & 0.8991 $\pm$ 0.0007 & / \\
 CKA         & 0.079 & 0.301 & 0.014 & 0.181 & <0.001*** \\
 mkNN        & 0.062 & 0.158 & 0.003 & 0.066 & <0.001*** \\
 SVCCA       & 0.189 & 0.419 & 0.016 & 0.158 & <0.001*** \\
-Procrustes  & 13.38 & 22.41 & 1.74  & 5.12  & <0.001*** \\
+OP          & 13.38 & 22.41 & 1.74  & 5.12  & <0.001*** \\
 \textbf{Performance (AUROC)} & \textbf{0.646} & \textbf{0.720} & \textbf{0.011} & \textbf{0.031} & \textbf{<0.001***} \\
 \hline
 \multicolumn{6}{c}{\textit{MM-IMDb}} \\
@@ -1700,7 +1712,7 @@ Procrustes  & 13.38 & 22.41 & 1.74  & 5.12  & <0.001*** \\
 CKA         & 0.175 & 0.634 & 0.021 & 0.310 & <0.001*** \\
 mkNN        & 0.118 & 0.373 & 0.007 & 0.154 & <0.001*** \\
 SVCCA       & 0.266 & 0.681 & 0.016 & 0.188 & <0.001*** \\
-Procrustes  & 12.38 & 15.41 & 2.80  & 2.43  & 0.416 \\
+OP          & 12.38 & 15.41 & 2.80  & 2.43  & 0.416 \\
 \textbf{Performance (F1)} & \textbf{0.409} & \textbf{0.531} & \textbf{0.056} & \textbf{0.023} & \textbf{0.005**} \\
 \hline
 \multicolumn{6}{c}{\textit{UPMC Food-101}} \\
@@ -1708,7 +1720,7 @@ Procrustes  & 12.38 & 15.41 & 2.80  & 2.43  & 0.416 \\
 CKA         & 0.126 & 0.488 & 0.018 & 0.196 & <0.001*** \\
 mkNN        & 0.115 & 0.320 & 0.007 & 0.104 & <0.001*** \\
 SVCCA       & 0.198 & 0.487 & 0.023 & 0.154 & <0.001*** \\
-Procrustes  & 14.18 & 19.31 & 2.22  & 3.79  & 0.002** \\
+OP          & 14.18 & 19.31 & 2.22  & 3.79  & 0.002** \\
 \textbf{Performance (Acc)} & \textbf{0.837} & \textbf{0.897} & \textbf{0.020} & \textbf{0.017} & \textbf{0.582} \\
 \hline
 \multicolumn{6}{l}{\footnotesize CA = Cross-Attention; $\Delta$ = mean consecutive layer difference; n=117 (No CA), n=27 (CA)}\\
@@ -1760,19 +1772,16 @@ Procrustes  & 14.18 & 19.31 & 2.22  & 3.79  & 0.002** \\
 \begin{figure}[H]
   \begin{subfigure}{\linewidth}
     \includegraphics[width=\linewidth]{./res/20251811_metric_evolution/pretrained_early_fusion/intra_modal_cka.png}
-    \caption{Early Fusion: Intra-modal CKA evolution}
   \end{subfigure}
   \vspace{0.5cm}
   \begin{subfigure}{\linewidth}
     \includegraphics[width=\linewidth]{./res/20251811_metric_evolution/pretrained_middle_fusion/intra_modal_cka.png}
-    \caption{Middle Fusion: Intra-modal CKA evolution}
   \end{subfigure}
   \vspace{0.5cm}
   \begin{subfigure}{\linewidth}
     \includegraphics[width=\linewidth]{./res/20251811_metric_evolution/pretrained_late_fusion/intra_modal_cka.png}
-    \caption{Late Fusion: Intra-modal CKA evolution}
   \end{subfigure}
-  \caption[Intra-modal CKA Evolution]{Intra-modal CKA evolution across training for Early Fusion (top), Middle Fusion (middle) and Late Fusion (bottom). Each plot shows the CKA trajectory for text (left) and vision (right) separately. The x-axis represents similarity between two consecutive representations $\operatorname{CKA}(\mathbf{R_i}, \mathbf{R_{i+1}})$}.
+  \caption[Intra-modal CKA Evolution]{Intra-modal CKA evolution across layers for Early Fusion (top), Middle Fusion (middle) and Late Fusion (bottom). Each plot shows the CKA trajectory for text (left) and vision (right) separately. The x-axis represents similarity between two consecutive representations $\operatorname{CKA}(\mathbf{R_i}, \mathbf{R_{i+1}})$. n=3}
   \label{fig:intra_modal_cka_evolution2}
 \end{figure}
 
@@ -1781,22 +1790,43 @@ Procrustes  & 14.18 & 19.31 & 2.22  & 3.79  & 0.002** \\
 \begin{figure}[H]
   \begin{subfigure}{\linewidth}
     \includegraphics[width=\linewidth]{./res/20251811_dim_red/early_fusion/dimension_reduction.png}
-    \caption{Early Fusion: Effective Dimensionality evolution}
   \end{subfigure}
   \vspace{0.5cm}
   \begin{subfigure}{\linewidth}
     \includegraphics[width=\linewidth]{./res/20251811_dim_red/middle_fusion/dimension_reduction.png}
-    \caption{Middle Fusion: Effective Dimensionality evolution}
   \end{subfigure}
   \vspace{0.5cm}
   \begin{subfigure}{\linewidth}
     \includegraphics[width=\linewidth]{./res/20251811_dim_red/late_fusion/dimension_reduction.png}
-    \caption{Late Fusion: Effective Dimensionality evolution}
   \end{subfigure}
-  \caption[Effective Dimensionality Evolution]{Effective Dimensionality evolution across training for Early Fusion (top), Middle Fusion (middle) and Late Fusion (bottom). Each plot shows the effective dimensionality trajectory for text (left) and vision (right) separately. The y-axis represents the effective dimensionality}
+  \caption[Effective Dimensionality Evolution]{Effective Dimensionality evolution across layers for Early Fusion (top), Middle Fusion (middle) and Late Fusion (bottom). Each plot shows the effective dimensionality trajectory for text (left) and vision (right) separately. The y-axis represents the effective dimensionality. n=3}
   \label{fig:effective_dimensionality_evolution2}
 \end{figure}
 
+\subsubsection{Baselines}
+Cross-modal interactions in Early-, Middle- and Late Fusion induce a dimensionality reduction.
+However, the baselines show a more nuanced picture.
+Whilst both configurations show similar trends of effective dimensionality for text, vision differs significantly and helps identifying a more general pattern.
+We refer to Baseline 1 as the model without any cross-attention layers and Baseline 2 as the model with full cross-attention layers.
+
+Baseline 1's trajectory for vision remains limited and never reaches dimensions above 80; for Hateful Memes and MM-IMDb this limitation is even more pronounced ($<50$). This directly challenges our hypothesis that cross-attention decreases effective dimensionality, as Baseline 1 shows the lowest effective dimensionality overall. However, the lack of fusion in the network does not allow for a stable gradient flow between both modalities. Hence, the vision stream never develops any sophisticated features, likely due to the lack of guidance from the text modality.
+
+Baseline 2, on the other hand, is constrained by the necessity to align both modalities at all layers. This leads to coupled representations that differ from the autonomous behavior of Baseline 1. While the effective dimensionality for vision decreases steadily due to this constraint, the final representations remain higher in comparison to Baseline 1, suggesting that the continuous interaction provides structural support.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{\linewidth}
+    \includegraphics[width=\linewidth]{res/20251811_dim_red/baseline/dimension_reduction.png}
+    \caption{Baseline 1 (No Cross-Attention)}
+  \end{subfigure}
+  \vspace{0.5cm}
+  \begin{subfigure}{\linewidth}
+    \includegraphics[width=\linewidth]{res/20251811_dim_red/bl_full_coattn/dimension_reduction.png}
+    \caption{Baseline 2 (Full Cross-Attention)}
+  \end{subfigure}
+  \caption[Effective Dimensionality Evolution - Baselines]{Effective Dimensionality evolution across layers for Baseline (top) and Full Cross-Attention (bottom). Each plot shows the effective dimensionality trajectory for text (left) and vision (right) separately. The y-axis represents the effective dimensionality, x-axis the layer index. n=3}
+  \label{fig:effective_dimensionality_baselines}
+\end{figure}
 
 
 
