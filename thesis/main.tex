@@ -32,7 +32,7 @@
 
 \title{Probing Layer-wise Alignment Depth in Multimodal Transformers}
 \author{Cedric Immanuel Sillaber}
-% \author{Maximilian Ciceronem}
+
 \supervisor{Prof. Antonio Rodriguez-Sanchez, PhD.\\ Javier Urena, MSc}
 
 \begin{document}
@@ -65,15 +65,24 @@ Our findings show that \dots
 Human perception is fundamentally multimodal, integrating multiple senses to understand the world.
 This naturally inspires researchers to develop artificial intelligence systems with the same capabilities. In fields like autonomous driving, medical data analysis and robotics, systems processing vision, language and audio are essential for understanding complex environments.
 The transformer architecture \cite{vaswani_attention_2017} and the inherent attention mechanism revolutionized machine learning and led to the state-of-the-art (SOTA) performance in many tasks.
-At first, transformers were utilized for natural language processing (NLP) and sequential data modeling.
+At first, transformers were utilized for natural language processing and sequential data modeling.
 Building on this success, transformers were later adapted for computer vision tasks, achieving SOTA performance \cite{dosovitskiy_image_2021} and demonstrating the architecture's versatility with minimal inductive bias.
-In the field of pretrained vision-and-language (V\&L), models recent developments in NLP and CV converged enabling Deep Learning models to operate on both modalities. Here transformers are used to align different modalities such as but not limited to vision and language.
-Multimodal transformer research employs several architectural approaches to achieve joint representations. Typically, separate encoders transform the modalities in the first layers before they are integrated together in later layers.
-Dual-stream architectures like ViLBERT \cite{lu_vilbert_2019} use several layers of cross-attention to achieve alignment between the two modalities vision and language. More prominent architectures like CLIP \cite{radford_learning_2021} also use separate encoders before learning a unified representation using contrastive learning. The loss function encourages similar concepts to have similar representations, while dissimilar concepts are pushed apart in the latent space.
+In vision-and-language (V\&L) research, recent developments in natural language processing and computer vision have converged, enabling deep learning models to operate on both modalities. %Here transformers are used to align different modalities such as but not limited to vision and language.
+%Multimodal transformer research employs several architectural approaches to achieve joint representations.
+Several approaches using the transformer architecture emerged for aligning modalities.
+One approach uses separate encoders to transform the modalities in the first layers before they are integrated together in later layers.
+Dual-stream architectures like ViLBERT \cite{lu_vilbert_2019} use several layers of cross-attention to achieve alignment between the two modalities of vision and language.
+%More prominent architectures like CLIP \cite{radford_learning_2021} also utilize separate encoders before learning a unified representation using contrastive learning. Here the loss function encourages similar concepts to have similar representations, while different concepts are separated in the latent space.
 % This leads to a joint representation of vision and language, allowing the model to understand and relate both modalities.
 
-However, alignment in multimodal transformers is not well understood. Despite their success, it is unclear at what layer depth alignment between modalities is most effective. This thesis investigates representational alignment in dual-stream multimodal transformers like ViLBERT. Through systematic insertion of cross-attention modules at various depths, we aim to identify where cross-modal alignment emerges and how it influences performance on alignment-sensitive tasks. Alignment of hidden representations in different depths is measured using alignment measures like CKA \cite{kornblith_similarity_2019} and Singular Vector Canonical Correlation. The former allows for detailed structural analysis of cross modal interactions, while the latter provides dimensionality-reduced correlation. We evaluate the resulting models on tasks such as image-text retrieval and referring expression comprehension. Furthermore, this thesis visually analyses hidden states after cross-attention modules to gain insights into the alignment process.\\
-To our knowledge, representational alignment was not measured before in dual-stream architectures. This thesis conducts analysis on the learned representations and their alignment properties. This analysis shows intuitive results like alignment increasing with cross-attention module hold true in such architectures.
+%However, alignment in multimodal transformers is not well understood.
+However, the optimal placement of cross-attention for alignment in dual-stream transformers remains unclear.
+The configuration of cross-attention layers is critical, as it determines how and when the modalities interact. The embeddings from each modality are inherently distinct in structure and information content and therefore need a sophisticated combination of self- and cross-modal transformation. If fusion happens too early, the modalities may not be sufficiently transformed to extract coherent features; if it occurs too late, the model might fail to capture complex cross-modal relationships.
+This thesis investigates alignment through the systematic insertion of cross-attention modules at varying depths.
+
+Additionally, we quantify alignment using representational similarity metrics like Centered Kernel Alignment (CKA) \cite{kornblith_similarity_2019}.
+%This thesis investigates representational alignment in dual-stream multimodal transformers like ViLBERT. Through systematic insertion of cross-attention modules at various depths, we aim to identify where cross-modal alignment emerges and how it influences performance on alignment-sensitive tasks. Alignment of hidden representations at different depths is measured using alignment measures like Centered Kernel Alignment (CKA)\cite{kornblith_similarity_2019} and Singular Vector Canonical Correlation (SVCCA). The former allows for detailed structural analysis of cross modal interactions, while the latter provides dimensionality-reduced correlation. We evaluate the resulting models on tasks such as image-text retrieval and referring expression comprehension. Furthermore, this thesis visually analyses hidden states after cross-attention modules to gain insights into the alignment process.\\
+To our knowledge, representational alignment has not been systematically measured at different depths in dual-stream architectures. While representational alignment was only recently used to analyze multiple modalities (e.g., \cite{huh_platonic_2024,tjandrasuwita_understanding_2025}), prior work mainly focused on single-stream architectures. Representational similarity metrics like CKA can discover correspondences in the high dimensional representations. Through layer-by-layer analysis of representational alignment across multiple datasets, this thesis systematically investigates how cross-attention placement influences both alignment evolution and downstream task performance.
 \\
 
 \textbf{Research Questions:} This work analyzes representational alignment in
@@ -86,9 +95,12 @@ dual-stream multimodal transformers, systematically investigating:
 \end{itemize}
 
 
+The thesis is structured as follows: Chapter \ref{background} introduces multimodal learning theory and transformer architectures. Chapter~\ref{methodology} presents the theoretical framework for representational alignment analysis using four complementary metrics (CKA, mkNN, SVCCA, OP). Chapter~\ref{experiments} details eight cross-attention configurations evaluated across three multimodal datasets, analyzing how placement depth influences both representational alignment and downstream task performance.
+
+
 
 \chapter{Background}
-
+\label{background}
 \section{Multimodal Learning}
 
 The world consists of physical objects that follow the laws of physics. Humans interacting with the world sample data about the physical objects in various ways. The signals we get from the different senses are inhomogeneous. While there are sensory data points from our skin, we also sample auditory and visual signals from the environment. The brain collects these signals and processes them to an abstract model of the world.
@@ -109,7 +121,6 @@ With the rise of encoder models like word2vec \cite{mikolov_efficient_2013} and 
 \begin{align}
   \operatorname{enc}: \mathbb{R}^n \rightarrow \mathbb{R}^m
 \end{align}
-
 
 that maps the data points to a vector space of dimensionality $m$. Here in the training step the matrix $W$ is estimated/calculated, so that the vector for a datapoint is calculated using $z = W x +B$. The high dimensional vector $z$ is referred to as the representation, latent representation or activations. In this work, those terms are used interchangeably.
 The learned representation is then used for a down-stream task like classification, regression or databases in form of vector databases.
@@ -142,9 +153,7 @@ By encoding the raw modalities using suitable encoders, the representations beco
 % As a baseline, outputs of the pretrained unimodal encoder stage are concatenated
 % and compared to the various cross-attention versions. This will further shed light on the platonic representation hypothesis.
 
-In the literature there exists the distinction between \textit{homogeneous} and \textit{heterogeneous} modalities \cite{liang_foundations_2023}. While points of data sampled from homogeneous distributions share structure, qualities and result in similar representations, heterogeneous modalities are inherently different. For example, vision and language are heterogeneous, as the data structure is different. Vision data is continuous and spatiotemporal, while natural language is discrete and sequential.
-
-
+In the literature there exists the distinction between \textit{homogeneous} and \textit{heterogeneous} modalities \cite{liang_foundations_2023}. While points of data sampled from homogeneous distributions share structure, qualities and result in similar representations, heterogeneous modalities are inherently different. For example, vision and language are heterogeneous, as the data structure is different. Vision data is continuous and spatio-temporal, while natural language is discrete and sequential.
 
 % \begin{figure}[h]
 %   \centering
@@ -182,8 +191,6 @@ These theoretical foundations lead to two key properties that guide multimodal l
 i) Different modalities are heterogeneous. In \cite{liang_foundations_2023} is argued that information in modalities has different structures, amount of noise and varied distributions.\\
 ii) Modalities share some information about an underlying ground truth. The mutual information can be aligned between them and further complement each other with new information.
 
-
-
 In order to enable multimodal representational learning, it is essential to have some mutual information between modalities. Mutual information $I(X;Y)$ quantifies the shared information between two modalities: high mutual information indicates the modalities encode overlapping concepts, while low mutual information suggests they contain complementary information.
 
 Mutual information for two random variables $X,Y$ is defined as:
@@ -210,7 +217,7 @@ The most prominent approaches are Multi-stream models and contrastive learning m
 Multi-stream architectures use separate encoders for each modality.
 Encoding raw sensory signals results in an abstract representation of the modality that is easier to align.
 
-Raw sensory data of modalities like vision and language have different structures of information. While vision data is inherently spatiotemporal and continuous, natural language is sequential and discrete.
+Raw sensory data from modalities like vision and language have different structures of information. While vision data is inherently spatio-temporal and continuous, natural language is sequential and discrete.
 Ergo, %or consequentially
 combining the data is inherently difficult. By encoding each modality to a more suitable vector representation and given the convergence hypothesis of \cite{huh_platonic_2024}, the task of aligning is easier to solve with the latent representations.
 
@@ -302,6 +309,7 @@ Despite these advances, no prior work has systematically analyzed representation
 
 % \chapter{Alignment}
 \chapter{Methodology}
+\label{methodology}
 Alignment refers to the notion of identifying mutual information in different modalities and integrating them into a cross-modal representation.
 The dual-stream architecture we use in our experiments utilizes cross-attention transformer blocks to achieve implicit alignment. In order to analyze at what depth cross-modal correspondence occurs, it is mandatory to  have quantitative measures of alignment. Hence, the following chapter introduces representational alignment metrics (RAMs).
 
@@ -310,12 +318,11 @@ The dual-stream architecture we use in our experiments utilizes cross-attention 
 Multi-layer neural networks compute hidden representations as input for the subsequent layer. Representational analysis examines similarities in those latent representations. The analysis can be multifaceted with possible comparisons across different layers and different architectures.
 \cite{kornblith_similarity_2019} establish a framework of a \textit{similarity function} with Centered Kernel Alignment (CKA) to compare activations between different layers and models.
 
-A \textbf{similarity function} is a function
+A \textbf{similarity function} is a function comparing two vectors of same dimensionality $d$.
 
 \[
 \varphi: \mathbb R^d \times \mathbb R^d \rightarrow \mathbb R
 \]
-comparing two vectors of same dimensionality $d$.
 $\mathbf{u},\mathbf{v} \in \mathbb{R}^d$ are hidden activations from two distinct layers, models or modalities. The function  $\varphi(\mathbf{u}, \mathbf{v})$ performs a similarity comparison and results in a scalar value. Optimally the resulting scalar is bounded by $[0,1]$, but as will be discussed below, this is not the case for all metrics.
 
 \cite{kornblith_similarity_2019} showed that such functions demand specific invariances. In representational analysis, the structure between representations is compared and therefore some invariances are mandatory. One intuitive example is the following. For representation $\mathbf{u},\mathbf{v} \in \mathbb{R}^n$, where $\mathbf{v} = -\mathbf{u}$, the representations are structurally identical, but mirrored. It is necessary for similarity functions to be invariant to such transformations.
@@ -332,6 +339,7 @@ The following four properties are critical for similarity functions \cite{klabun
   % alternatively I could also add permutation invariance.
   % \item \label{prop:invertible} No invariance to invertible transformations: A regular invertible linear transformation.
 \end{enumerate}
+
 Note here that other invariances are also applicable for specific problems, as discussed extensively in \cite{klabunde_similarity_2025}.
 As different metrics have different invariances, the choice of similarity function is critical. The objective is to have a range of similarity measures with different invariances to have a robust analysis.
 \\
@@ -343,11 +351,6 @@ As different metrics have different invariances, the choice of similarity functi
 Here for a sample $\mathbf{u} \in \mathbf{X}$ and the respective sample to compare $\mathbf{v} \in \mathbf{Y}$ the k-nearest neighbors are calculated. If the neighborhoods overlap significantly, the two representations are similar in a local sense. An example for local alignment is the following: Suppose representations of the concept "dog" are clustered together in both modalities. In modality A cats are equidistant to dogs as frogs are. But in modality B cats and frogs are distributed unevenly in the representation space. Hence, the global structure is really different, while the local structure around "dog" is similar.
 
 
-
-
-
-
-
 In the literature, two primary methods have emerged for understanding neural network representations: analysis of latent representations (e.g., \cite{kornblith_similarity_2019}) and probing at inference time (e.g., \cite{frank_vision-and-language_2021}). Building on this, \cite{klabunde_similarity_2025} provides a more refined classification, distinguishing between representational similarity, which measures the structural closeness of internal representations, and functional similarity, which assesses how models differ in their outputs and task performance.
 
 This thesis adopts a combined approach. Our primary focus is on representational similarity, as we aim to systematically analyze the learned representations at various depths. We will use functional similarity on downstream tasks to validate our findings, thereby linking the internal representational properties to the model's practical capabilities.
@@ -357,7 +360,7 @@ Having established the theoretical foundations of similarity functions and their
 
 \section{Alignment Measures}
 \label{sec:alignment_measures}
-In the literature several measures to compare neural networks were proposed. \cite{klabunde_similarity_2025} discuss a variety of representational similarity measures with respect to their invariances. Their work included a ranking of methods and proposed practical recommendations for usage in further studies.
+In the literature, several measures to compare neural networks were proposed. \cite{klabunde_similarity_2025} discuss a variety of representational similarity measures with respect to their invariances. Their work included a ranking of methods and proposed practical recommendations for usage in further studies.
 They found that representational similarities vary significantly between different measures \cite{klabunde_towards_2023,klabunde_similarity_2025}
 In the structural analysis of ViLBERT's learned representations between modalities in this work we implemented several measurements, but this section mainly focuses on \textit{Centered Kernel Alignment (CKA) \cite{kornblith_similarity_2019}, Singular Vector CCA \cite{raghu_svcca_2017}  mutual K Nearest-Neighbors and Orthogonal Procrustes (OP)}. Details on the metrics as well as a rationale for the metric selection are provided in \ref{sec:metric_selection}.
 
@@ -523,7 +526,7 @@ In addition, RAMs are computed at each layer to correlate representational align
 % \chapter{Technical Content}
 
 \chapter{Experiments}
-
+\label{experiments}
 
 \section{Experimental Setup}
 This section covers the setup used for the experimental analysis of representational alignment in dual-stream architectures. First, the datasets used for pretraining and finetuning are described. Next, the implementation details of the architecture and training procedures are outlined. Finally, the metric collection step is explained.
@@ -727,7 +730,7 @@ Each stream benefits from longer unimodal processing before correspondence betwe
 has different characteristics, than finetune-only.
 In addition, they show similar performance in all tasks, especially in Hateful Memes and MM-IMDB.
 
-%TODO also mention that i will do a comparison for all architectures on only finetuned without pretraining, started tomorrow.
+
 \begin{table}[h]
 \centering
 \begin{tabular}{lccc}
@@ -1116,6 +1119,7 @@ While Late Fusion is superior, the performance gap widens for complex tasks requ
 
 
 \chapter{Conclusion}
+\label{conclusion}
 This dissertation systematically analyzed representational alignment in dual-stream V\&L transformers across eight different cross-attention placements and three multimodal datasets. Each configuration underwent pretraining and finetuning. To quantify alignment, representational alignment metrics (CKA, SVCCA, mkNN, and Orthogonal Procrustes) were utilized. These metrics measured similarity between latent representations in the network. We analyzed intra-modality and inter-modality alignment across layers. In addition, we performed layer-wise linear probing on finetuned models to assess task performance in relation to alignment.
 
 Experiments across the multimodal tasks demonstrated that late fusion consistently outperforms early and middle fusion configurations. Representational alignment metrics correlated with performance, with the strength of this relationship depending on task characteristics: strong correlations emerged for redundant-modality tasks like UPMC Food-101 ($\varrho=0.939$), while complex reasoning tasks like Hateful Memes showed weaker correlations ($\varrho=0.709$). Furthermore, directly optimizing for CKA did not improve performance, but rahter hinder learning in some configurations.
