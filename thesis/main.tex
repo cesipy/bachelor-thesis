@@ -53,10 +53,11 @@ Our findings show that \dots
 % \chapternn{Acknowledgments}
 % Thank you to the friendly members of the IIS Team
 
-\tableofcontents
-\listoffigures
-\listoftables
-\uibkdeclaration
+% TODO: enable at final submission!
+%\tableofcontents
+%\listoffigures
+%\listoftables
+%\uibkdeclaration
 \label{chap:declare}
 
 \chapter{Introduction}
@@ -103,18 +104,20 @@ The thesis is structured as follows: Chapter \ref{background} introduces multimo
 \label{background}
 \section{Multimodal Learning}
 
-The world consists of physical objects that follow the laws of physics. Humans interacting with the world sample data about the physical objects in various ways. The signals we get from the different senses are inhomogeneous. While there are sensory data points from our skin, we also sample auditory and visual signals from the environment. The brain collects these signals and processes them to an abstract model of the world.
-In this metonymy the senses represent distinct \textit{modalities}.
-%Here the different data streams of different kinds of data represent modalities.
-%maybe remove
-Different animals have distinct perceptions of the same world. While dogs only see in two colors,  humans have trichromatic vision. Bats use echolocation to navigate in the dark, while some bacteria use one dimensional inputs.
-% so you can think of different encoders for different species.
-Each of the examples above represents a distinguishable encoder of the world, resulting in individual representations of the same world.
-To further build intuition, consider the following example: When we perceive a tree in the world, we combine multiple sensory signals to one platonic idea of "tree-ness".
 
-This notion of our own perception sparks interest in the machine learning community to combine different modalities to achieve a more holistic understanding of the world. Here a modality is simply a specific way of recording data from the world to a digitized format. For example, when there is a tree, one could capture an audio recording of the leaves rustling in the wind, capture a picture of the tree and describing it in natural language. The modalities here have different data formats, but convey a shared information.
+Humans perceive the world through multiple senses simultaneously. The signals we get from our senses are heterogeneous. For example, while the eyes sample visual signals from the world, our ears capture auditory signals. The brain collects these signals and combines them to an abstract model of the world. In this analogy, the senses represent distinct modalities.
 
-The central challenge is learning to align these heterogeneous representations. This results in a new representation combining mutual information of the distinct embeddings and their distinct information.
+Animals perceive the world through vastly different sensory systems. Dogs see in shades of blue and yellow, not red and green like humans. Bats navigate using echolocation, creating a sonic map of their environment that a human can barely imagine. All of these different sensory systems encode information about the same world, but adapted to their evolutionary needs.
+
+%To further build intuition, consider the following example: When we perceive a tree in the world, we combine multiple sensory signals to one platonic idea of "tree-ness".
+
+To further build intuition, consider a concrete example. When you encounter a tree, you are simultaneously processing visual information (shape, color), sounds (rustling of leaves) and smell (pine scent). The brain integrates these pieces of information and forms a unified concept. Each sense captures information not available in the others. Yet there is also shared information across senses that the brain integrates to form a coherent perception. The brain leverages this mutual information to create integrated perceptions.
+
+This notion of our own perception sparks interest in the machine learning community to combine different modalities to achieve a more holistic understanding of the world. Here a modality is simply a specific way of recording data from the world to a digitized format. For the example with the tree, one could capture an audio recording of the leaves rustling in the wind, capture a picture of the tree and describe it in natural language. The modalities here have different data formats, but convey a shared information.
+
+% The central challenge is learning to align these heterogeneous representations. This results in a new representation combining mutual information of the distinct embeddings and their distinct information.
+The central challenge in multimodal learning is to align these heterogeneous representations. In general this is difficult, as modalities are fundamentally different. For instance vision and language have orthogonal properties. Vision data is continuous and spatial, with a 2d array of pixels, while language is a sequence of discrete tokens. Simply adding them together does not work for such complex structures. Instead, the model learns to identify which aspects of the vision representations interact with which parts of the text, and vice versa.
+The task of combining these fundamentally different representations lies at the heart of multimodal learning. This enables richer representations that capture both shared information and each modality's unique information.
 
 With the rise of encoder models like word2vec \cite{mikolov_efficient_2013} and later BERT \cite{devlin_bert_2019} vectorization of data became popular. The core idea is to have a function
 
@@ -122,47 +125,43 @@ With the rise of encoder models like word2vec \cite{mikolov_efficient_2013} and 
   \operatorname{enc}: \mathbb{R}^n \rightarrow \mathbb{R}^m
 \end{align}
 
-that maps the data points to a vector space of dimensionality $m$. Here in the training step the matrix $W$ is estimated/calculated, so that the vector for a datapoint is calculated using $z = W x +B$. The high dimensional vector $z$ is referred to as the representation, latent representation or activations. In this work, those terms are used interchangeably.
+that maps the data points to a vector space of dimensionality $m$. During training, the matrix $W$ and $B$ are learned, such that the vector for a datapoint is calculated using $z = W x +B$. The high dimensional vector $z$ is referred to as the representation, latent representation or activations. In this work, those terms are used interchangeably.
 The learned representation is then used for a down-stream task like classification, regression or databases in form of vector databases.
 
-There are multiple benefits of having a learned hidden representation. First, the representation has a fixed dimensionality. For natural language texts with different lengths can be encoded to a fixed length. The major advantage is the ability to use mathematical operations on the vectors. Thus dot products, Euclidean distances, outer products and other operations are well-defined and have a meaning.
+There are multiple benefits of having a learned representation. The representations enable downstream tasks. Instead of training models on raw data like pixels or words, more modular models are trained on these learned representations.
+Importantly, learned representations have fixed dimensionality, which standardizes inputs with varying input sizes.
+Texts with varying lengths can be encoded to a fixed dimensionality.
+Therefore, short messages and long articles can be encoded to the same dimensionality $m$.
 
-This part of machine learning is termed as \textit{representation learning} \cite{bengio_representation_2014}. The goal is to learn a representation that is suitable for a downstream task.
+The major advantage is the ability to use mathematical operations on the vectors. For instance, the dot product between two representations measures similarity between them. The dot product of two vectors encoding similar concepts is high, while for unrelated representations the value is small. This allows the model to organize knowledge based on semantics in large vector spaces.
+%Multimodal research focuses on encoding two or more different data formats to a representation including information from multiple modalities.
+%The task of bringing the modalities together is called fusion \cite{liang_foundations_2023}. Therefore the goal of multimodal machine learning is to do representational learning on multiple modalities.
+This part of machine learning is termed as representation learning \cite{bengio_representation_2014}.
 
-Multimodal research focuses on encoding two or more different data formats to a representation including information from multiple modalities.
-The task of bringing the modalities together is called fusion \cite{liang_foundations_2023}. Therefore the goal of multimodal machine learning is to do representational learning on multiple modalities.
+
+However, the real-world data often comes from multiple sources simultaneously. Rather than learning a representation from a single modality, multimodal learning extends this idea. Here two or more different data formats are encoded into a shared representation that captures information from all modalities. This process of combining modalities into a unified representation is called fusion \cite{liang_foundations_2023}. Therefore, the goal of multimodal machine learning is to perform representation learning across  multiple modalities, creating representations that are richer and more robust than any single modality alone.
 
 \subsection{Modality Theory }
 A modality in machine learning refers to a way data is recorded and stored in different formats.
-With the enormous corpora of data available in the internet, there is a myriad of data spread in various modalities. For example, videos on YouTube include relevant information that is not available in the corpus of natural language alone \cite{li_multimodal_2024}. Current machine learning models utilize self-supervised learning to pretrain only on the language modality of the internet. Extending pretraining on other modalities
+With the enormous corpora of data available in the internet, there is a myriad of data spread in various modalities. For example, videos on YouTube include relevant information that is not available in the corpus of natural language alone (\cite{li_multimodal_2024}). Current machine learning models utilize self-supervised learning to pretrain only on the language modality of the internet. Extending pretraining to other modalities
 prevalent in the web can increase performance significantly \cite{boehm_harnessing_2022}.
 
 % Therefore multimodality in machine learning refers to multiple modalities interacting with each other.
 
-In modality theory there is the distinction of raw and abstract modalities \cite{liang_foundations_2023}. The distinction is not binary, but rather continuous and also rather a philosophical concept. Data signals recorded by a sensor are raw, while processed data and further away are abstract. This thesis focuses on abstract modalities, where each modality is encoded by a pretrained model (BERT \cite{devlin_bert_2019} and ViT \cite{dosovitskiy_image_2021}).\\
-The idea is, that raw modalities are high dimensional and have idiosyncratic structure. In the example of recording a tree with audio and taking a picture of it the raw data is highly variant. While the audio consists of a time series of pressure waves, the image is a 2D array of pixel values. The data formats are inherently different.
+In modality theory there is the distinction of raw and abstract modalities \cite{liang_foundations_2023}. This distinction is not strictly binary, but rather exists on a continuum. Raw modalities are data signals directly recorded by sensors, like pixels from cameras, or pressure waves captured by microphones.
+Raw modalities are high dimensional and have idiosyncratic structure.
 By encoding the raw modalities using suitable encoders, the representations become more similar in structure, which is referred to as abstract modalities.
 
-% \textbf{Fusion}: The term \textit{Fusion} or \textit{Alignment} refers to bringing two distinct modalities together to a joint representation.
 
-% not mention here
-% The notion of abstract representations of modalities is also discussed in \cite{huh_platonic_2024}. Their work investigates the hypothesis stating that sufficiently large models trained with stochastic gradient descent on different data and different modalities converge to a shared model.This hypothesis indicates a platonic ground truth towards models converge. When models with enough parameters are trained on a sufficiently large dataset, they converge to a latent representation in diverse modalities.
-% This hypothesis is relevant for dual-stream architectures like ViLBERT.
-% In this work, we focus individually encoded modalities interacting at various depths after the initial encoding step.
-% The idea is an extension to the manifold hypothesis \cite{bengio_representation_2014,Goodfellow-et-al-2016} stating that real world data lies on a low-dimensional manifold embedded in a high-dimensional space. The platonic representation hypothesis expands this theory to multiple modalities.
-% As a baseline, outputs of the pretrained unimodal encoder stage are concatenated
-% and compared to the various cross-attention versions. This will further shed light on the platonic representation hypothesis.
+This thesis focuses on abstract modalities, where each modality is encoded by a pretrained model (BERT \cite{devlin_bert_2019} and ViT \cite{dosovitskiy_image_2021}).\\
 
-In the literature there exists the distinction between \textit{homogeneous} and \textit{heterogeneous} modalities \cite{liang_foundations_2023}. While points of data sampled from homogeneous distributions share structure, qualities and result in similar representations, heterogeneous modalities are inherently different. For example, vision and language are heterogeneous, as the data structure is different. Vision data is continuous and spatio-temporal, while natural language is discrete and sequential.
 
-% \begin{figure}[h]
-%   \centering
-%   \includegraphics[width=0.7\textwidth]{res/venn-diagram2.png}
-%   \caption{Heterogeneous vs homogeneous  \cite{liang_foundations_2023}.}
-%   %from morency's paper
-%   \label{fig:homogeneous-vs-heterogeneous}
-% \end{figure}
+In the literature there exists the distinction between homogeneous
+and heterogeneous
+modalities \cite{liang_foundations_2023}. While points of data sampled from homogeneous distributions share structure, qualities and result in similar representations, heterogeneous modalities are inherently distinct. For example, vision and language are heterogeneous, as the data structure is different. Vision data is continuous and spatio-temporal, while natural language is discrete and sequential.
 
+The distinction between heterogeneous and homogeneous modalities, in combination with mutual information,
+is illustrated in Figure~\ref{fig:homogeneous-vs-heterogeneous}.
 \begin{figure}[H]
   \begin{subfigure}{0.3\linewidth}
     \includegraphics[width=\linewidth]{./res/heterogen_no_mutual_information.drawio.png}
@@ -183,14 +182,13 @@ In the literature there exists the distinction between \textit{homogeneous} and 
   \caption[Heterogeneous vs. Homogeneous Modalities]{Heterogeneous vs. Homogeneous Modalities.}
   \label{fig:homogeneous-vs-heterogeneous}
 \end{figure}
-
-The term \textit{Alignment} refers to aligning mutual information and integrate distinct information from the heterogeneous data points in the modalities.
+The term alignment refers to aligning mutual information and integrating distinct information from the heterogeneous data points in the modalities.
 
 These theoretical foundations lead to two key properties that guide multimodal learning approaches \cite{li_multimodal_2024,liang_foundations_2023}:
-\\
-i) Different modalities are heterogeneous. In \cite{liang_foundations_2023} is argued that information in modalities has different structures, amount of noise and varied distributions.\\
-ii) Modalities share some information about an underlying ground truth. The mutual information can be aligned between them and further complement each other with new information.
-
+\begin{itemize}[nosep]
+    \item Different modalities are heterogeneous. According to \cite{liang_foundations_2023}, information in modalities has different structures, amount of noise and varied distributions.
+    \item Modalities share some information about an underlying ground truth. The mutual information can be aligned between them and further complement each other with new information.
+\end{itemize}
 In order to enable multimodal representational learning, it is essential to have some mutual information between modalities. Mutual information $I(X;Y)$ quantifies the shared information between two modalities: high mutual information indicates the modalities encode overlapping concepts, while low mutual information suggests they contain complementary information.
 
 Mutual information for two random variables $X,Y$ is defined as:
@@ -200,15 +198,15 @@ Mutual information for two random variables $X,Y$ is defined as:
   \label{eq:mutual_information}
 \end{equation}
 where $H(X)$ and $H(Y)$ are the individual entropies, and $H(X,Y)$ is the joint entropy of the two variables.
-
-The distinction between heterogeneous and homogeneous in combination with mutual information is shown in Figure~\ref{fig:homogeneous-vs-heterogeneous}
-
 Using learning algorithms, this mutual information is detected and aligned across the distinct modalities. This can be achieved using various architectural approaches, as discussed in the next section.
 
 
 \section{Architectures}
-Finding a shared transformation in for the encoder is a non-trivial task, which led to different architectural decisions to solve the problem. There are explicit and implicit alignment methods, as discussed in \cite{liang_foundations_2023}.
-Current SOTA models utilize implicit alignment methods, where the architecture itself enables alignment during training. For this task, transformers are a popular choice, as the attention mechanism allows for implicit learning of cross-modal patterns.
+%Finding a shared transformation in for the encoder is a non-trivial task, which led to different architectural decisions to solve the problem.
+Fusion of two modalities is a non-trivial task. While there are explicit and implicit alignment methods (\cite{liang_foundations_2023}), SOTA performance was achieved with implicit methods using transformers.
+
+In the field of transformer alignment, different architectural
+For this task, transformers are a popular choice, as the attention mechanism allows for implicit learning of cross-modal patterns.
 
 The most prominent approaches are Multi-stream models and contrastive learning methods that are based on coordinated approaches.
 
@@ -235,26 +233,21 @@ This thesis focuses on implicit alignment using cross-modal transformers.
 
 
 
-\subsection{Contrastive Alignment}
-Models like CLIP \cite{radford_learning_2021} use contrastive learning based on cosine similarity to align modalities.
-The cosine similarity between two latents is a simple similarity function which is covered in more detail in Section \ref{sec:alignment_measures}.
-Pretraining in the model consist of one task, namely the following function $\phi: I \times T \rightarrow \{0,1\}$ that predicts if a given image $I$ and text $T$ match.
-The contrastive loss function below \ref{eq:clip_loss} encourages similar concepts to have similar representations, while dissimilar concepts are pushed apart in the latent space.
-Similarity scores of a batch of $N$ (image, caption) pairs are calculated, resulting in a $N \times N$ matrix. The logits of the scores are learned using cross entropy.
+%\subsection{Contrastive Alignment}
+%Models like CLIP \cite{radford_learning_2021} use contrastive learning based on cosine similarity to align modalities. The cosine similarity between two latents is a simple similarity function which is covered in more detail in Section \ref{sec:alignment_measures}. Pretraining in the model consist of one task, namely the following function $\phi: I \times T \rightarrow \{0,1\}$ that predicts if a given image $I$ and text $T$ match. The contrastive loss function below \ref{eq:clip_loss} encourages similar concepts to have similar representations, while dissimilar concepts are pushed apart in the latent space. Similarity scores of a batch of $N$ (image, caption) pairs are calculated, resulting in a $N \times N$ matrix. The logits of the scores are learned using cross entropy.
 
 
 
 
-\begin{align}
-\text{logits} &= V_e \cdot L_e^T \cdot \exp(t) \\
-L_{CLIP} &= \frac{1}{2}\left[\text{cross\_entropy}(\text{logits}, \text{labels}, \text{axis}=0) + \text{cross\_entropy}(\text{logits}, \text{labels}, \text{axis}=1)\right]
-\label{eq:clip_loss}
-\end{align}
+%\begin{align}
+%\text{logits} &= V_e \cdot L_e^T \cdot \exp(t) \\
+%L_{CLIP} &= \frac{1}{2}\left[\text{cross\_entropy}(\text{logits}, \text{labels}, \text{axis}=0) + \text{cross\_entropy}(\text{logits}, \text{labels}, \text{axis}%=1)\right]
+%\label{eq:clip_loss}
+%\end{align}
 
-where $V_e$ and $L_e$ are the encoded vision and language representations with same dimensionality $m$, and $t$ is a learned temperature parameter \cite{radford_learning_2021}. The loss consists of two cross entropy losses, one for each modality.
+%where $V_e$ and $L_e$ are the encoded vision and language representations with same dimensionality $m$, and $t$ is a learned temperature parameter \cite{radford_learning_2021}. The loss consists of two cross entropy losses, one for each modality.
 
-While CLIP still resembles the dual stream architecture, as V\&L are encoded using BERT \cite{devlin_bert_2019} and ViT \cite{dosovitskiy_image_2021}, there is no interaction between the modalities in the architecture. The alignment is purely driven by the contrastive loss function.
-In our approach of dual stream architecture, modality correspondence is only implicitly achieved in the cross-attention \cite{lu_vilbert_2019} layers.
+%While CLIP still resembles the dual stream architecture, as V\&L are encoded using BERT \cite{devlin_bert_2019} and ViT \cite{dosovitskiy_image_2021}, there is no interaction between the modalities in the architecture. The alignment is purely driven by the contrastive loss function.In our approach of dual stream architecture, modality correspondence is only implicitly achieved in the cross-attention \cite{lu_vilbert_2019} layers.
 
 
 \section{Cross-Attention}
@@ -311,19 +304,20 @@ Despite these advances, no prior work has systematically analyzed representation
 \chapter{Methodology}
 \label{methodology}
 Alignment refers to the notion of identifying mutual information in different modalities and integrating them into a cross-modal representation.
-The dual-stream architecture we use in our experiments utilizes cross-attention transformer blocks to achieve implicit alignment. In order to analyze at what depth cross-modal correspondence occurs, it is mandatory to  have quantitative measures of alignment. Hence, the following chapter introduces representational alignment metrics (RAMs).
+The dual-stream architecture we use in our experiments utilizes cross-attention transformer blocks to achieve implicit alignment. In order to analyze at what depth cross-modal correspondence occurs, it is mandatory to  have quantitative measures of alignment.
+%Hence, the following chapter introduces representational alignment metrics (RAMs).
 
 
 \section{Theoretical Framework}
 Multi-layer neural networks compute hidden representations as input for the subsequent layer. Representational analysis examines similarities in those latent representations. The analysis can be multifaceted with possible comparisons across different layers and different architectures.
-\cite{kornblith_similarity_2019} establish a framework of a \textit{similarity function} with Centered Kernel Alignment (CKA) to compare activations between different layers and models.
+\cite{kornblith_similarity_2019} establish a framework of a \textit{similarity function} with Centered Kernel Alignment (CKA) to compare latent representations between different layers and models.
 
 A \textbf{similarity function} is a function comparing two vectors of same dimensionality $d$.
 
 \[
 \varphi: \mathbb R^d \times \mathbb R^d \rightarrow \mathbb R
 \]
-$\mathbf{u},\mathbf{v} \in \mathbb{R}^d$ are hidden activations from two distinct layers, models or modalities. The function  $\varphi(\mathbf{u}, \mathbf{v})$ performs a similarity comparison and results in a scalar value. Optimally the resulting scalar is bounded by $[0,1]$, but as will be discussed below, this is not the case for all metrics.
+$\mathbf{u},\mathbf{v} \in \mathbb{R}^d$ are hidden representations from two distinct layers, models or modalities. The function  $\varphi(\mathbf{u}, \mathbf{v})$ performs a similarity comparison and results in a scalar value. Optimally the resulting scalar is bounded by $[0,1]$, but as will be discussed below, this is not the case for all metrics.
 
 \cite{kornblith_similarity_2019} showed that such functions demand specific invariances. In representational analysis, the structure between representations is compared and therefore some invariances are mandatory. One intuitive example is the following. For representation $\mathbf{u},\mathbf{v} \in \mathbb{R}^n$, where $\mathbf{v} = -\mathbf{u}$, the representations are structurally identical, but mirrored. It is necessary for similarity functions to be invariant to such transformations.
 
@@ -344,7 +338,7 @@ Note here that other invariances are also applicable for specific problems, as d
 As different metrics have different invariances, the choice of similarity function is critical. The objective is to have a range of similarity measures with different invariances to have a robust analysis.
 \\
 
-\textbf{Global vs. local alignment}: Representational alignment can be assessed in terms of different scales \cite{liang_foundations_2023}. When measuring representational similarity between activations, data points are stored in two matrices $\mathbf{X,Y} \in \mathbb{R}^{n\times d}$ of $n$ samples of dimensionality $d$. When computing similarity measure $\varphi(\mathbf{X}, \mathbf{Y})$ the similarity between the representation spaces are measured.
+\textbf{Global vs. local alignment}: Representational alignment can be assessed in terms of different scales \cite{liang_foundations_2023}. When measuring representational similarity between latents, data points are stored in two matrices $\mathbf{X,Y} \in \mathbb{R}^{n\times d}$ of $n$ samples of dimensionality $d$. When computing similarity measure $\varphi(\mathbf{X}, \mathbf{Y})$ the similarity between the representation spaces are measured.
 \textit{Global alignment measures} compare the global structure of the two spaces. Here different aspects can be calculated, like the global covariance of structure, the correlation between dimensionality-reduced spaces or geometric properties. In this thesis, CKA, SVCCA and OP report on global alignment.
 
 \textit{Local alignment metrics} operate on the representation space and focus on neighborhood similarity. In this work, mutual k-nearest neighbors (mkNN) measures whether samples have similar k-nearest neighbors in their respective modality representations. This captures local structure but remains different from token-level alignment, where individual text tokens are matched to image patches. The limitation of CLS token-only experiments is further discussed in Section~\ref{sec:local_global}.
