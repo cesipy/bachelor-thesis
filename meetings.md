@@ -1,14 +1,113 @@
 <div align="center">
 
 # Meetings
+</div>
+
+
+## nov 25
+
+late fusion worked best for all three tasks
+
+full coattention revealed two peaks => hybrid pretraining. did not result in better results! between middle fusion and late fusion.
+
+inter- and intra-modality analysis:
+intra: compared cka($R_i$, $R_{i+1}$)
+- selfattn: smooth (cka > 0.8), crossattn: jumpy (cka < 0.5)
+- indicates restructuring
+- further test on "entropy"/ effective dimensionality of modalities
+    - indicated dimensionality reduction for cross attention layers in early, middle and late fusion
+    - baselines: noisy.
+    - hypothesis: vision is fragile and more dependent on text to develop.
+
+
+- found papers about different fusion depths. one paper used a dynamic approach for vilbert to select fusion depth per sample. showed that different tasks require different fusion depths.
+- showed that embeddings are especially important. They "debunked" UNITERs claims that their new pretraining method is superior to be likely cause of better embeddings.
+- ViT as embeddings is different than Faster Rcnn.
+qs:
+- other papers with ViT backbone?
+- is scope enough?
+- are my passages fine?
+- remove optuna?
+
+why using transformer; what happens inside transformer block
+- what happens inside it.
+
+
+## Nov 11
+are my correlation studies sound?
+- saw a paper where they correlated representational alignment metrics with performance. Only trained models with different seeds. This correlation then is only limited to one architecture
+- i use vilbert, but different coattention placements. seems to be a more broader computation.
+
+novelty:
+- RAMs (CKA, SVCCA, OP) used for distinct models, like emerging alignment.
+- internal crossmodal alignment: didnt find any research.
+- there is correlation analysis, but either limited as above, or only for distinct models. no analysis for our approach.
+
+
+linear probing:
+- I conducted linear probing on the finetuned models. fitted linear layers on top of frozen pretrain+finetuned models.
+- with 3 epochs
+- analysed performance metrics + alignment metrics
+- should i put them all next to each other? seem to be small
+
+
+cka optimization
+- really high cka only in last layer, not in intermediate layers
+- higher alignment !=> better performance
+
+
+
+
+
+
+hybrid run with early and late cross attention
+- what are really the problems i want to solve? what are my points?
+a conclusion: two stream models are still relevant as they convey lots of flexibility
+
+
+
+
+
+
 
 
 ## oktober 28
+- finetunes done: 6 pretrains, 3 datasets, 3 seeds each => 9 runs
+    - late fusion is best across all tasks
+
+- correlation of parameters with optuna run:
+    - hm is parameter insensitive
+    - mm-imdb prefers t_center in later layers.
+
+
+- upmc food accuracy, hm auc, f1 macro (used in the origirnal papers from javier); i should not use acc alone for the tables
+- comparision of untrained and trained metrics-  show that there is also a higher similarity metric for init-only models
+- correlation of alignment and fusion methods for performance.
+- train a model with alignment loss, see how it performs
+
+**answers to qs**:
+- I, We and passive voice is fine.
+- baseline makes no real sense, as it has not pretrained encoders; also not possible to use alignment metrics here.
+
+
+
 
 **qs**:
 - we instead of I? I seems odd
-- all hyperparameters in thesis?
+- all hyperparameters in thesis in a table
 - how should early concat baseline look like? it has no pretrained encoders (bert, vit)?
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 ## september 16
