@@ -831,56 +831,105 @@ These findings align with \citet{tjandrasuwita_understanding_2025} that tasks wi
 Baseline 2 shows a pattern of two peaks in representational alignment across all datasets, as visible in Figure~\ref{fig:linear-probing-baseline-full-coattn}. An initial peak occurs around layers 4-5, followed by a dip and a second peak around layers 9-11. This suggests that early cross-modal interactions facilitate initial alignment, while later interactions refine and consolidate this alignment.
 To test whether both peaks could be leveraged, we constructed hybrid architectures combining early and late placements.
 Results indicate this is not possible; hybrid models consistently underperform pure Late Fusion (e.g., 0.7585 vs. 0.7637 on Hateful Memes). This suggests that early cross-attention forces a premature collapse of the representation space, creating a bottleneck that persists even with subsequent refinement layers, thereby negating the benefits of Late Fusion.
-
-
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251227_plots_linear_probing/20251010-085859_pretrained_baseline/all_metrics_vs_auc_hateful_memes.png}
+    \caption{Baseline}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res/20251227_plots_linear_probing/20251025-105249_pretrained_bl_full_coattn/all_metrics_vs_auc_hateful_memes.png}
+    \caption{Full cross-attention}
+  \end{subfigure}
+  \caption[Hateful Memes]{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
+  \label{fig:linear-probing-hateful-memes}
+\end{figure}
 
 \begin{figure}[H]
   \centering
-  \begin{subfigure}{0.3\linewidth}
+  \begin{subfigure}{0.48\textwidth}
     \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-085859_pretrained_baseline/all_metrics_vs_auc_hateful_memes.png}
-    \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
+    \includegraphics[width=\linewidth]{res/20251227_plots_linear_probing/20251010-085859_pretrained_baseline/all_metrics_vs_f1_score_macro_mm_imdb.png}
+    \caption{Baseline}
   \end{subfigure}
   \hfill
-  \begin{subfigure}{0.3\linewidth}
+  \begin{subfigure}{0.48\textwidth}
     \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-085859_pretrained_baseline/all_metrics_vs_f1_score_macro_mm_imdb.png}
-    \caption{MM-IMDb: F1-Macro vs CKA, SVCCA and mkNN}
+    \includegraphics[width=\linewidth]{res/20251227_plots_linear_probing/20251025-105249_pretrained_bl_full_coattn/all_metrics_vs_f1_score_macro_mm_imdb.png}
+    \caption{Full cross-attention}
   \end{subfigure}
-  \hfill
-  \begin{subfigure}{0.3\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-085859_pretrained_baseline/all_metrics_vs_accuracy_upmc_food.png}
-    \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
-  \end{subfigure}
-  \caption[Linear Probing Baseline 1]{Baseline}
-  \label{fig:linear-probing-baseline}
+  \caption[MM-IMDb]{MM-IMDb: F1-Macro vs CKA, SVCCA and mkNN}
+  \label{fig:linear-probing-mm-imdb}
 \end{figure}
-
 
 \begin{figure}[H]
   \centering
-  \begin{subfigure}{0.3\textwidth}
+  \begin{subfigure}{0.48\textwidth}
     \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251025-105249_pretrained_bl_full_coattn/all_metrics_vs_auc_hateful_memes.png}
-    \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
+    \includegraphics[width=\linewidth]{res/20251227_plots_linear_probing/20251010-085859_pretrained_baseline/all_metrics_vs_accuracy_upmc_food.png}
+    \caption{Baseline}
   \end{subfigure}
   \hfill
-  \begin{subfigure}{0.3\textwidth}
+  \begin{subfigure}{0.48\textwidth}
     \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251025-105249_pretrained_bl_full_coattn/all_metrics_vs_f1_score_macro_mm_imdb.png}
-    \caption{MM-IMDb: F1-Macro vs CKA, SVCCA and mkNN}
+    \includegraphics[width=\linewidth]{res/20251227_plots_linear_probing/20251025-105249_pretrained_bl_full_coattn/all_metrics_vs_accuracy_upmc_food.png}
+    \caption{Full cross-attention}
   \end{subfigure}
-  \hfill
-  \begin{subfigure}{0.3\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251025-105249_pretrained_bl_full_coattn/all_metrics_vs_accuracy_upmc_food.png}
-    \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
-  \end{subfigure}
-
-  \caption[Linear Probing Baseline 2]{Baseline: Full cross-attention}
-  \label{fig:linear-probing-baseline-full-coattn}
+  \caption[UPMC]{UPMC: Accuracy vs CKA, SVCCA and mkNN}
+  \label{fig:linear-probing-upmc}
 \end{figure}
+
+% \begin{figure}[H]
+%   \centering
+%   \begin{subfigure}{0.3\linewidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-085859_pretrained_baseline/all_metrics_vs_auc_hateful_memes.png}
+
+%     \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
+%   \hfill
+%   \begin{subfigure}{0.3\linewidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-085859_pretrained_baseline/all_metrics_vs_f1_score_macro_mm_imdb.png}
+%     \caption{MM-IMDb: F1-Macro vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
+%   \hfill
+%   \begin{subfigure}{0.3\linewidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251010-085859_pretrained_baseline/all_metrics_vs_accuracy_upmc_food.png}
+%     \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
+%   \caption[Linear Probing Baseline 1]{Baseline}
+%   \label{fig:linear-probing-baseline}
+% \end{figure}
+
+
+% \begin{figure}[H]
+%   \centering
+%   \begin{subfigure}{0.3\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251025-105249_pretrained_bl_full_coattn/all_metrics_vs_auc_hateful_memes.png}
+%     \caption{Hateful Memes: AUROC vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
+%   \hfill
+%   \begin{subfigure}{0.3\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251025-105249_pretrained_bl_full_coattn/all_metrics_vs_f1_score_macro_mm_imdb.png}
+%     \caption{MM-IMDb: F1-Macro vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
+%   \hfill
+%   \begin{subfigure}{0.3\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{res/20251011_plots_linear_probing/20251025-105249_pretrained_bl_full_coattn/all_metrics_vs_accuracy_upmc_food.png}
+%     \caption{UPMC: Accuracy vs CKA, SVCCA and mkNN}
+%   \end{subfigure}
+
+%   \caption[Linear Probing Baseline 2]{Baseline: Full cross-attention}
+%   \label{fig:linear-probing-baseline-full-coattn}
+% \end{figure}
 
 
 \subsubsection*{Cross-Attention increases Alignment}
@@ -917,15 +966,29 @@ Conversely, MM-IMDb and UPMC-Food101 exhibit the opposite effect, where performa
 This finding demonstrates that for a complicated task like Hateful Memes, cross-modal interactions allow for better task-specific learning.
 For MM-IMDb, we observe the opposite; for UPMC-Food101, differences were not statistically significant.
 
+% \begin{figure}[H]
+%   \centering
+%   \begin{subfigure}{0.49\linewidth}
+%     \includegraphics[width=\linewidth]{./res/20251011_plots_linear_probing/20251010-234252_pretrained_early_fusion/all_metrics_vs_auc_hateful_memes.png}
+%     \caption{Early Fusion}
+%   \end{subfigure}
+%   \hfill
+%   \begin{subfigure}{0.49\linewidth}
+%     \includegraphics[width=\linewidth]{./res/20251011_plots_linear_probing/20251013-010227_pretrained_late_fusion/all_metrics_vs_auc_hateful_memes.png}
+%     \caption{Late Fusion}
+%   \end{subfigure}
+%   \caption[Linear Probing Early vs. Late Fusion]{\textbf{Hateful Memes:} Early vs. Late Fusion}
+%   \label{fig:early-vs-late}
+% \end{figure}
 \begin{figure}[H]
   \centering
   \begin{subfigure}{0.49\linewidth}
-    \includegraphics[width=\linewidth]{./res/20251011_plots_linear_probing/20251010-234252_pretrained_early_fusion/all_metrics_vs_auc_hateful_memes.png}
+    \includegraphics[width=\linewidth]{./res/20251227_plots_linear_probing/20251010-234252_pretrained_early_fusion/all_metrics_vs_auc_hateful_memes.png}
     \caption{Early Fusion}
   \end{subfigure}
   \hfill
   \begin{subfigure}{0.49\linewidth}
-    \includegraphics[width=\linewidth]{./res/20251011_plots_linear_probing/20251013-010227_pretrained_late_fusion/all_metrics_vs_auc_hateful_memes.png}
+    \includegraphics[width=\linewidth]{./res/20251227_plots_linear_probing/20251013-010227_pretrained_late_fusion/all_metrics_vs_auc_hateful_memes.png}
     \caption{Late Fusion}
   \end{subfigure}
   \caption[Linear Probing Early vs. Late Fusion]{\textbf{Hateful Memes:} Early vs. Late Fusion}
@@ -944,11 +1007,13 @@ In contrast, the Early Fusion  configuration demonstrates alignment emerging imm
 
 \begin{figure}[H]
 \begin{subfigure}{\linewidth}
-  \includegraphics[width=\linewidth]{./res/20251211_ram_matrix/pretrained_early_fusion_mm_imdb/0/latefusion_hm_cka_matrices.png}
+  % \includegraphics[width=\linewidth]{./res/20251211_ram_matrix/pretrained_early_fusion_mm_imdb/0/latefusion_hm_cka_matrices.png}
+  \includegraphics[width=\linewidth]{./res/20251227_ram_matrix/pretrained_early_fusion_mm_imdb/0/latefusion_hm_cka_matrices.png}
   \caption{\textbf{MM-IMDb: } Early Fusion}
 \end{subfigure}
 \hfill
 \begin{subfigure}{\linewidth}
+  % \includegraphics[width=\linewidth]{./res/20251211_ram_matrix/pretrained_late_fusion_mm_imdb/0/latefusion_hm_cka_matrices.png}
   \includegraphics[width=\linewidth]{./res/20251211_ram_matrix/pretrained_late_fusion_mm_imdb/0/latefusion_hm_cka_matrices.png}
 \caption{\textbf{MM-IMDb: } Late Fusion}
 \end{subfigure}
@@ -1714,7 +1779,7 @@ CKA         & 0.079 & 0.301 & 0.014 & 0.181 & <0.001*** \\
 mkNN        & 0.062 & 0.158 & 0.003 & 0.066 & <0.001*** \\
 SVCCA       & 0.189 & 0.419 & 0.016 & 0.158 & <0.001*** \\
 OP          & 13.38 & 22.41 & 1.74  & 5.12  & <0.001*** \\
-\textbf{Performance (AUROC)} & \textbf{0.646} & \textbf{0.720} & \textbf{0.011} & \textbf{0.031} & \textbf{<0.001***} \\
+\textbf{AUROC} & \textbf{0.646} & \textbf{0.720} & \textbf{0.011} & \textbf{0.031} & \textbf{<0.001***} \\
 \hline
 \multicolumn{6}{c}{\textit{MM-IMDb}} \\
 \hline
@@ -1722,7 +1787,7 @@ CKA         & 0.175 & 0.634 & 0.021 & 0.310 & <0.001*** \\
 mkNN        & 0.118 & 0.373 & 0.007 & 0.154 & <0.001*** \\
 SVCCA       & 0.266 & 0.681 & 0.016 & 0.188 & <0.001*** \\
 OP          & 12.38 & 15.41 & 2.80  & 2.43  & 0.416 \\
-\textbf{Performance (F1)} & \textbf{0.409} & \textbf{0.531} & \textbf{0.056} & \textbf{0.023} & \textbf{0.005**} \\
+\textbf{F1 Macro} & \textbf{0.409} & \textbf{0.531} & \textbf{0.056} & \textbf{0.023} & \textbf{0.005**} \\
 \hline
 \multicolumn{6}{c}{\textit{UPMC-Food101}} \\
 \hline
@@ -1730,7 +1795,7 @@ CKA         & 0.126 & 0.488 & 0.018 & 0.196 & <0.001*** \\
 mkNN        & 0.115 & 0.320 & 0.007 & 0.104 & <0.001*** \\
 SVCCA       & 0.198 & 0.487 & 0.023 & 0.154 & <0.001*** \\
 OP          & 14.18 & 19.31 & 2.22  & 3.79  & 0.002** \\
-\textbf{Performance (Acc)} & \textbf{0.837} & \textbf{0.897} & \textbf{0.020} & \textbf{0.017} & \textbf{0.582} \\
+\textbf{Accuracy} & \textbf{0.837} & \textbf{0.897} & \textbf{0.020} & \textbf{0.017} & \textbf{0.582} \\
 \hline
 \multicolumn{6}{l}{\footnotesize CA = Cross-Attention; $\Delta$ = mean consecutive layer difference; n=117 (No CA), n=27 (CA)}\\
 \multicolumn{6}{l}{\footnotesize **p < 0.01, ***p < 0.001}\\
@@ -1744,32 +1809,32 @@ OP          & 14.18 & 19.31 & 2.22  & 3.79  & 0.002** \\
 \label{fig:ram}
 \begin{figure}[H]
   \begin{subfigure}{0.48\linewidth}
-    \includegraphics[width=\linewidth]{res/20251211_ram_matrix/pretrained_early_fusion_hateful_memes/0/latefusion_hm_cka_matrices.png}
+    \includegraphics[width=\linewidth]{res/20251227_ram_matrix/pretrained_early_fusion_hateful_memes/0/latefusion_hm_cka_matrices.png}
     \caption{HM: Early Fusion}
   \end{subfigure}
   \hfill
   \begin{subfigure}{0.48\linewidth}
-    \includegraphics[width=\linewidth]{res/20251211_ram_matrix/pretrained_late_fusion_hateful_memes/0/latefusion_hm_cka_matrices.png}
+    \includegraphics[width=\linewidth]{res/20251227_ram_matrix/pretrained_late_fusion_hateful_memes/0/latefusion_hm_cka_matrices.png}
     \caption{HM: Late Fusion}
   \end{subfigure}
   \vspace{0.5cm}
   \begin{subfigure}{0.48\linewidth}
-    \includegraphics[width=\linewidth]{res/20251211_ram_matrix/pretrained_early_fusion_mm_imdb/0/latefusion_hm_cka_matrices.png}
+    \includegraphics[width=\linewidth]{res/20251227_ram_matrix/pretrained_early_fusion_mm_imdb/0/latefusion_hm_cka_matrices.png}
     \caption{MM-IMDb: Early Fusion}
   \end{subfigure}
   \hfill
   \begin{subfigure}{0.48\linewidth}
-    \includegraphics[width=\linewidth]{res/20251211_ram_matrix/pretrained_late_fusion_mm_imdb/0/latefusion_hm_cka_matrices.png}
+    \includegraphics[width=\linewidth]{res/20251227_ram_matrix/pretrained_late_fusion_mm_imdb/0/latefusion_hm_cka_matrices.png}
     \caption{MM-IMDb: Late Fusion}
     \end{subfigure}
   \vspace{0.5cm}
   \begin{subfigure}{0.48\linewidth}
-    \includegraphics[width=\linewidth]{res/20251211_ram_matrix/pretrained_early_fusion_upmc_food/0/latefusion_hm_cka_matrices.png}
+    \includegraphics[width=\linewidth]{res/20251227_ram_matrix/pretrained_early_fusion_upmc_food/0/latefusion_hm_cka_matrices.png}
     \caption{UPMC-Food101: Early Fusion}
   \end{subfigure}
   \hfill
   \begin{subfigure}{0.48\linewidth}
-    \includegraphics[width=\linewidth]{res/20251211_ram_matrix/pretrained_late_fusion_upmc_food/0/latefusion_hm_cka_matrices.png}
+    \includegraphics[width=\linewidth]{res/20251227_ram_matrix/pretrained_late_fusion_upmc_food/0/latefusion_hm_cka_matrices.png}
     \caption{UPMC-Food101: Late Fusion}
   \end{subfigure}
 
