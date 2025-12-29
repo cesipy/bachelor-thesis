@@ -1,7 +1,5 @@
 \documentclass[bachelor]{iisthesis}
-%           or master (bachelor or master is required)
 
-% These two packages are highly recommended:
 \usepackage[T1]{fontenc} % make non-ASCII characters cut&pastable in PDF
 \usepackage{lmodern}     % easiest way to get outline fonts with T1 encoding
 \usepackage{mathrsfs}
@@ -13,7 +11,6 @@
 \usepackage{subcaption}
 
 
-% TODO: remove, is only temporary to deavtivate the warnings for overfull/underfull
 \hbadness=10000
 \vbadness=10000
 \hfuzz=2pt
@@ -21,14 +18,11 @@
 
 
 % TODO:
-% - theory behind placement decisions: earlier placement=more basic alignment, late=complex alignment (e.g. hateful_memes)
-% - table for all hyperparameters
-% - optuna finish- correlation analysis of the paper.
 % - rate difficulty of datasets, also in discussion say that the correlation is best on the easiest task.
 % - also add prediction task in dataset table .
 % - mention resi: ihre correlation analysis ist anders als meine: sie machen nur seed anders, ich mache seed und confg anders. gute extension!
 % - explain the twoNN used for intrinsic dim estimation; cite "the shape of learning..."
-% - explain cls token for image. additional token, similar to cls
+
 
 \title{Probing Layer-wise Alignment Depth in Multimodal Transformers}
 \author{Cedric Immanuel Sillaber}
@@ -52,13 +46,13 @@ Our findings show that \dots
 
 % \chapternn{Acknowledgments}
 % Thank you to the friendly members of the IIS Team
+\label{chap:declare}
 
 % TODO: enable at final submission!
 \tableofcontents
 \listoffigures
 \listoftables
 \uibkdeclaration
-\label{chap:declare}
 
 \chapter{Introduction}
 
@@ -121,7 +115,7 @@ With the rise of encoder models such as word2vec \citep{mikolov_efficient_2013} 
   \operatorname{enc}: \mathbb{R}^n \rightarrow \mathbb{R}^m
 \end{align}
 
-that maps the data points to a vector space of dimensionality $m$. During training, the matrices $W$ and $B$ are learned, such that the vector for a data point is calculated using $z = W x +B$. The high-dimensional vector $z$ is referred to as the representation, latent representation or hidden representation. In this work, those terms are used interchangeably.
+that maps the data points to a vector space of dimensionality $m$. During training, the matrix $W$ and vector $b$ are learned, such that the vector for a data point is calculated using $z = W x +b$. The high-dimensional vector $z$ is referred to as the representation, latent representation or hidden representation. In this work, those terms are used interchangeably.
 The learned representation is then used for a downstream task like classification, regression or databases in the form of vector databases.
 
 There are multiple benefits of having a learned representation. The representations enable downstream tasks. Instead of training models on raw data like pixels or words, more modular models are trained on these learned representations.
@@ -146,7 +140,7 @@ With the enormous corpora of data available on the internet, there is a myriad o
 In modality theory there is the distinction of raw and abstract modalities \citep{liang_foundations_2023}. This distinction is not strictly binary, but rather exists on a continuum. Raw modalities are signals directly recorded by sensors, like pixels from cameras, or pressure waves captured by microphones.
 Raw modalities are high-dimensional and have idiosyncratic structure.
 By encoding the raw modalities using suitable encoders, the representations become more similar in structure, which is referred to as abstract modalities.
-This thesis focuses on abstract modalities, where each modality is encoded by a pretrained model BERT \citep{devlin_bert_2019} and ViT \citep{dosovitskiy_image_2021}.
+This thesis focuses on abstract modalities, where each modality is encoded by a pretrained model BERT and ViT \citep{dosovitskiy_image_2021}.
 
 
 The literature distinguishes between homogeneous and heterogeneous modalities \citep{liang_foundations_2023}. While points of data sampled from homogeneous distributions share structure and qualities, and result in similar representations, heterogeneous modalities are inherently distinct. For example, vision and language are heterogeneous, as the data structure is different. Vision data are continuous and spatio-temporal, while natural language is discrete and sequential.
@@ -202,7 +196,7 @@ Single-stream architectures like ViLT \citep{kim_vilt_2021} concatenate embeddin
 
 Multi-stream architectures, on the contrary, utilize separate encoders \citep{radford_learning_2021,lu_vilbert_2019}.
 They offer the advantage of flexibility. Each modality stream allows self-attention to develop more abstract features in one modality, while cross-attention acts as a coordination between both streams. Furthermore, each stream leverages pretrained unimodal encoders, which already extract relevant features. Therefore, representations from more abstract modalities are fused.
-This work focuses on dual-stream architectures, specifically a variant of ViLBERT \citep{lu_vilbert_2019}.
+This work focuses on dual-stream architectures, specifically a variant of ViLBERT.
 
 
 
@@ -226,15 +220,9 @@ In this thesis, we systematically vary fusion depth to understand how the layer 
 
 
 
-% In \cite{liang_foundations_2023} the classification for multi-stream models is based on the timing of interaction between the streams.
-% While early interaction is referred to as early fusion, late interaction is called late fusion. Note that in the survey the authors differentiate between coordination and fusion. While fusion creates one final representation, in coordination the two streams interact, creating to seperate representations. In this thesis I will refer to both as fusion, as the two streams interact to create a joint representation.
-% In the fusion process, alignment is achieved between the streams using implicit or explicit alignment methods.
-% This thesis focuses on implicit alignment using cross-modal transformers.
 
 
 
-%\subsection{Contrastive Alignment}
-%Models like CLIP \cite{radford_learning_2021} use contrastive learning based on cosine similarity to align modalities. The cosine similarity between two latents is a simple similarity function which is covered in more detail in Section \ref{sec:alignment_measures}. Pretraining in the model consist of one task, namely the following function $\phi: I \times T \rightarrow \{0,1\}$ that predicts if a given image $I$ and text $T$ match. The contrastive loss function below \ref{eq:clip_loss} encourages similar concepts to have similar representations, while dissimilar concepts are pushed apart in the latent space. Similarity scores of a batch of $N$ (image, caption) pairs are calculated, resulting in a $N \times N$ matrix. The logits of the scores are learned using cross entropy.
 
 
 
@@ -251,8 +239,7 @@ In this thesis, we systematically vary fusion depth to understand how the layer 
 
 
 \section{Cross-Attention}
-\citet{lu_vilbert_2019} proposed cross-attention modules at intermediate depths to achieve cross-modal alignment during pretraining. This extends the single-stream BERT architecture \citep{devlin_bert_2019}, where only self-attention is used. %In ViLBERT, cross-attention layers are inserted between self-attention layers, enabling vision and language representations to interact explicitly.
-
+\citet{lu_vilbert_2019} proposed cross-attention modules at intermediate depths to achieve cross-modal alignment during pretraining. This extends the single-stream BERT architecture, where only self-attention is used.
 
 
 \subsection*{Attention Mechanism}
@@ -308,6 +295,7 @@ However, it is still unclear how alignment evolves across layers. This motivates
 \section{Related Works}
 Recent work systematically compared single- and dual-stream architectures under controlled settings \citep{bugliarello_multimodal_2021}. Their experiments indicated no significant performance difference between architectural families on various V\&L tasks when trained with identical data and hyperparameters.
 
+
 \citet{guo_switch-bert_2023} further investigated fusion depth for dual-stream architectures like ViLBERT. Introducing a framework to dynamically adjust fusion depth per sample, they found that this dynamic approach outperforms static fusion. However, their analysis focused on task-specific architectural patterns rather than quantitative representational alignment.
 
 While these studies analyzed performance implications of fusion depth, they did not systematically analyze representational alignment across layers using similarity metrics. This thesis investigates alignment quantitatively through layer-wise analysis.
@@ -321,7 +309,7 @@ Building on this, \citet{huh_platonic_2024} proposed the Platonic representation
 
 However, \citet{tjandrasuwita_understanding_2025} found empirical limitations to this hypothesis. Using CKA on CLIP models, they showed that vision-language representations remain quite dissimilar. Critically, they found that the Platonic hypothesis holds only for redundant modalities with high mutual information; tasks with modality-specific information show weak and unstable alignment correlations.
 
-Despite these advances, no prior work has systematically analyzed representational alignment in dual-stream architectures like ViLBERT \citep{lu_vilbert_2019}, where cross-attention placement and its effect on alignment across layers remains unexplored. This gap is the focus of the present work.
+Despite these advances, no prior work has systematically analyzed representational alignment in dual-stream architectures like ViLBERT, where cross-attention placement and its effect on alignment across layers remains unexplored. This gap is the focus of the present work.
 
 
 
@@ -372,7 +360,7 @@ Note here that other invariances are also applicable for specific problems, as d
 As different metrics have different invariances, the choice of similarity function is critical. The objective is to have a range of similarity measures with different invariances to have a robust analysis.
 \\
 
-\textbf{Global vs. local alignment}: Representational alignment can be assessed in terms of different scales (\citep{liang_foundations_2023}). When measuring representational similarity between latent features, data points are stored in two matrices $\mathbf{X,Y} \in \mathbb{R}^{n\times d}$ of $n$ samples of dimensionality $d$. Those matrices correspond to the representational space of a modality.
+\textbf{Global vs. Local Alignment}: Representational alignment can be assessed in terms of different scales (\citep{liang_foundations_2023}). When measuring representational similarity between latent features, data points are stored in two matrices $\mathbf{X,Y} \in \mathbb{R}^{n\times d}$ of $n$ samples of dimensionality $d$. Those matrices correspond to the representational space of a modality.
 When computing similarity measure $\varphi(\mathbf{X}, \mathbf{Y})$ the similarity between the representation spaces is measured.
 Global alignment measures compare the global structure of the two spaces. Here different aspects can be calculated, such as the global covariance of structure, the correlation between dimensionality-reduced spaces or geometric properties. In this thesis, CKA, Singular Vector Canonical Correlation Analysis (SVCCA) and Orthogonal Procrustes (OP) report on global alignment.
 
@@ -396,7 +384,7 @@ Details on the metrics as well as a rationale for the metric selection are provi
 
 Experiments on decoder-only transformers showed high variance in similarity scores for different measures, even with the same invariances \citep{klabunde_towards_2023}. Some representations with high similarity scores on one measurement, resulted in low scores in another. Furthermore, scores are often hard to interpret, since a range of measures is not bounded.
 Evaluation on different tasks in \citet{klabunde_towards_2023} indicated inconsistencies in similarity implying task dependence in alignment.
-The research in the above paper was conducted on decoder-only models, modern Large Language Models. Our research extends this to a different paradigm of encoder-only models, such as BERT (\cite{devlin_bert_2019}). In addition, autoregressive LLMs have the property of being indeterministic, while this is not the case for encoder-only models.
+The research in the above paper was conducted on decoder-only models, modern Large Language Models. Our research extends this to a different paradigm of encoder-only models, such as BERT. In addition, autoregressive LLMs have the property of being indeterministic, while this is not the case for encoder-only models.
 The field of systematically analyzing the models is still in its infancy and requires further research.
 Research suggests a combination of different measurements to have a robust analysis \citep{klabunde_similarity_2025,klabunde_towards_2023}.
 
@@ -404,7 +392,7 @@ Research suggests a combination of different measurements to have a robust analy
 
 \subsection{Centered Kernel Alignment}
 % \label{sec:cka}
-Centered Kernel Alignment provides a robust global similarity measure between two representations.
+Centered Kernel Alignment \citep{kornblith_similarity_2019} provides a robust global similarity measure between two representations.
 
 Let $\mathbf{X}, \mathbf{Y} \in \mathbb{R}^{n \times d}$ be mean-centered activations of two models to compare, where $n$ is the number of samples and $d$ the dimensionality of the representation.
 Row $x_{i,:}$ represents the activations of a single sample. Therefore, for a fixed $i$, $x_{i,j}$ are the features in an example.
@@ -462,7 +450,7 @@ where $|\cdot|$ denotes set cardinality. This approach effectively constrains th
 
 
 \subsection{Orthogonal Procrustes}
-Orthogonal Procrustes (OP) is a distance metric invariant to orthogonal transformations that captures geometric alignment.
+Orthogonal Procrustes (OP) \citep{ding_grounding_2021} is a distance metric invariant to orthogonal transformations that captures geometric alignment.
 \begin{equation}
   \text{procrustes}(\mathbf{X}, \mathbf{Y}) = \min_{\mathbf{Q}} \| \mathbf{X}\mathbf{Q} - \mathbf{Y} \|_F %= \sqrt{\| \mathbf{X} \|_F^2 + \| \mathbf{Y} \|_F^2 - 2\| \mathbf{X}^T\mathbf{Y} \|_*}
   \label{eq:procrustes}
@@ -480,6 +468,7 @@ Singular Vector Canonical Correlation Analysis (SVCCA) \citep{raghu_svcca_2017} 
 
 The computation of the similarity metric contains two stages:
 In the first step, SVD is utilized to reduce dimensionality of the hidden representations. This removes noise from high-dimensional representations that are susceptible to small perturbations.
+%maybe the notation is problematic
 For representations $\mathbf{X} \in \mathbb{R}^{n \times d}$ and $\mathbf{Y} \in \mathbb{R}^{n \times d}$, SVD decomposes each as $\mathbf{X} = \mathbf{U_X \Sigma_X V_X^T}$ and $\mathbf{Y} = \mathbf{U_Y} \mathbf{\Sigma_Y} \mathbf{V_Y^T}$. Keeping only the top $k$ singular vectors (equivalent to PCA \citep{klabunde_similarity_2025}) yields denoised representations $\mathbf{\tilde{X}} = \mathbf{U_X[:, :k]}$ and $\mathbf{\tilde{Y}} = \mathbf{U_Y}[:, :k]$.
 \\
 Second, CCA is used to find correlations between the reduced representations $\tilde{X}$ and $\tilde{Y}$.
@@ -562,7 +551,6 @@ The train set consists of 8500 samples with a slight class imbalance of 55\% pos
 To account for this imbalance, a weighted Binary Cross Entropy (BCE) loss function was used during training.
 To validate results, we checked performance on the validation set with 1040 samples after every epoch and reported final results on the test set, which consists of 3000 samples. The weighted loss function was only used during training; in validation and test phases, an unweighted BCE was used.
 \\
-
 \begin{figure}[h]
 \centering
 \begin{subfigure}{0.45\textwidth}
@@ -581,8 +569,6 @@ To validate results, we checked performance on the validation set with 1040 samp
 \caption[Hateful Memes Examples]{Examples from Hateful Memes dataset illustrating the necessity of multimodal understanding. The same caption combined with different images produces fundamentally different classifications \citep{kiela_hateful_2021}}.
 \label{fig:hateful_memes_examples}
 \end{figure}
-
-
 \textbf{UPMC-Food101} \citep{wang_recipe_2015} is a dataset with images of food dishes and their recipes. The task is to classify the dish into one of 101 categories.
 The dataset contains around 90k samples, split into train (64k), validation (16k), and test (9k) sets.
 \cite{wang_recipe_2015} showed that multimodal models outperform unimodal baselines significantly, indicating that the dataset is well suited for multimodal learning.
@@ -607,7 +593,7 @@ MM-IMDb             & 20k  &  5k & 5k \\
 
 During the process of this thesis, the models were trained on the train splits and evaluated on the validation split for epoch-evaluation and early stopping. The final results were reported on the test sets of each dataset. The representational alignment measurements were also computed on the test sets.
 
-Following \citet{ma_are_2022}, we use different performance metrics for the evaluation of the datasets, as each task has different characteristics. Hence, for Hateful Memes AUROC was reported, while for UPMC-Food101 accuracy was used. For MM-IMDb the macro F1 score was the main metric, as it is a multi-label classification task with imbalanced classes.
+Following \citet{ma_are_2022}, we use different performance metrics for the evaluation of the datasets, as each task has different characteristics. Hence, for Hateful Memes AUROC was reported, while for UPMC-Food101 accuracy was used. For MM-IMDb the F1-Macro score was the main metric, as it is a multi-label classification task with imbalanced classes.
 
 
 
@@ -766,7 +752,7 @@ Baseline 2         & 0.7074 $\pm$ 0.0013 & 0.5283 $\pm$ 0.0036 & 0.9094 $\pm$ 0.
 % Early-Early Fusion   & 0.6770 $\pm$ 0.0093 & 0.5184 $\pm$ 0.0077 & 0.8998 $\pm$ 0.0006 \\
 \hline
 \end{tabular}
-\caption{Results across all datasets using task-specific primary metrics: AUROC for Hateful Memes (HM), F1-Score (Macro) for MM-IMDb, and Accuracy for UPMC-Food101. n=3 seeds per configuration.
+\caption{Results across all datasets using task-specific primary metrics: AUROC for Hateful Memes (HM), F1-Macro Score for MM-IMDb, and Accuracy for UPMC-Food101. n=3 seeds per configuration.
 Baseline 1 has no cross-attention layers, Baseline 2 has cross-attention at every layer.}
 \label{tab:results_all_datasets}
 \end{table}
@@ -796,7 +782,7 @@ MM-IMDb & mkNN & +0.867 & 0.005 & +0.524 & 0.183 \\
  & SVCCA & +0.914 & 0.001 & +0.619 & 0.102 \\
  & O. Procrustes & $-$0.915 & 0.001 & $-$0.881 & 0.004 \\
 \hline
-UPMC Food & mkNN & +0.766 & 0.027 & +0.857 & 0.007 \\
+UPMC-Food101 & mkNN & +0.766 & 0.027 & +0.857 & 0.007 \\
  & CKA & +0.908 & 0.002 & +0.929 & 0.001 \\
  & SVCCA & +0.939 & 0.001 & +0.976 & 0.000 \\
  & O. Procrustes & $-$0.813 & 0.014 & $-$0.905 & 0.002 \\
@@ -826,7 +812,7 @@ Layer-wise performances plotted against RAM are shown in Figure~\ref{fig:linear-
 
 \textbf{Baselines}: For Baseline 1, representational alignment slightly increases with depth of the transformer.
 % This finding supports the \textit{platonic representational alignment hypothesis} proposed by \cite{huh_platonic_2024}, which posits that independent unimodal processing can lead to emergent alignment in deeper layers.
-Furthermore, this effect is prominent in MM-IMDb and UPMC-Food, the datasets with more similarity between modalities.
+Furthermore, this effect is prominent in MM-IMDb and UPMC-Food101, the datasets with more similarity between modalities.
 These findings align with \citet{tjandrasuwita_understanding_2025} that tasks with redundant modalities exhibit higher representational alignment. This supports the hypothesis of unimodal encoders generalizing to similar learned representations, proposed by \citet{huh_platonic_2024}.
 Baseline 2 shows a pattern of two peaks in representational alignment across all datasets, as visible in Figure~\ref{fig:linear-probing-baseline-full-coattn}. An initial peak occurs around layers 4-5, followed by a dip and a second peak around layers 9-11. This suggests that early cross-modal interactions facilitate initial alignment, while later interactions refine and consolidate this alignment.
 To test whether both peaks could be leveraged, we constructed hybrid architectures combining early and late placements.
@@ -878,7 +864,7 @@ Results indicate this is not possible; hybrid models consistently underperform p
     \includegraphics[width=\linewidth]{res/20251227_plots_linear_probing/20251025-105249_pretrained_bl_full_coattn/all_metrics_vs_accuracy_upmc_food.png}
     \caption{Full cross-attention}
   \end{subfigure}
-  \caption[UPMC]{UPMC: Accuracy vs CKA, SVCCA and mkNN}
+  \caption[UPMC-Food101]{UPMC-Food101: Accuracy vs CKA, SVCCA and mkNN}
   \label{fig:linear-probing-upmc}
 \end{figure}
 
@@ -1039,7 +1025,7 @@ Table~\ref{tab:upmc_food_cka_optim} shows results for both Early and Late Fusion
 \centering
 \begin{tabular}{lcc}
 \hline
-Model & Accuracy & F1-Score (Macro) \\
+Model & Accuracy & F1-Macro Score \\
 \hline
 Late Fusion        & \textbf{0.9278 $\pm$ 0.0005} & \textbf{0.9272 $\pm$ 0.0006} \\
 Late Fusion (CKA)  & 0.9262 $\pm$ 0.0015 & 0.9256 $\pm$ 0.0016 \\
@@ -1151,9 +1137,9 @@ While \citet{guo_switch-bert_2023}'s experiments using a dynamic cross-attention
 This work utilized a ViT-base backbone, which likely contributes to the divergence from their findings. Whilst Faster R-CNNs extract object-centric regions of interest and produce object-centric features, ViTs process images as raw patches. This paradigm shift in embeddings causes different representational dynamics in the dual-stream architecture.
 The superiority of Late Fusion emphasizes the need for rich unimodal feature extraction before cross-modal interaction. In Early Fusion, the model has less capacity to learn features specific to each modality due to the aforementioned dimensionality collapse.
 As Faster R-CNNs impose a major inductive bias, we decided to utilize the more general ViT architecture.
-Furthermore, it allows for simpler symmetric placements. The original ViLBERT architecture incorporates asymmetric cross-attention placements \citep{lu_12--1_2020,lu_vilbert_2019}, since extracted object features are more abstract than raw image patches. The ViT approach facilitates symmetric placements, simplifying analysis.
+Furthermore, it allows for simpler symmetric placements. The original ViLBERT architecture incorporates asymmetric cross-attention placements, since extracted object features are more abstract than raw image patches. The ViT approach facilitates symmetric placements, simplifying analysis.
 
-Our experiments showed a clear correlation between performance and representational alignment metrics. This correlation is task dependent and most promising for UPMC-Food101. Interestingly, the highest correlation is observed for the simpler task UPMC and the moderately simple task of MM-IMDb. For Hateful Memes, the hard task that requires complex multimodal reasoning, the correlations are weak and unstable. This finding aligns with \citet{tjandrasuwita_understanding_2025}'s work. They reported a high correlation between alignment metrics and performance for tasks with redundant modalities. Conversely, tasks with high uniqueness in each modality have low and unstable correlation.
+Our experiments showed a clear correlation between performance and representational alignment metrics. This correlation is task dependent and most promising for UPMC-Food101. Interestingly, the highest correlation is observed for the simpler task UPMC-Food101 and the moderately simple task of MM-IMDb. For Hateful Memes, the hard task that requires complex multimodal reasoning, the correlations are weak and unstable. This finding aligns with \citet{tjandrasuwita_understanding_2025}'s work. They reported a high correlation between alignment metrics and performance for tasks with redundant modalities. Conversely, tasks with high uniqueness in each modality have low and unstable correlation.
 
 The field of representational alignment metrics is still new with many open questions. The high-dimensional spaces in transformers offer a high degree of freedom. It is difficult to reduce such high-dimensional vectors to a single scalar metric bounded by $[0,1]$. While metrics like SVCCA and CKA are useful, they do not provide a complete picture of representational similarity. As shown by \citet{davari_reliability_2022}, CKA can easily be manipulated to different values without affecting performance. In addition, that work reported that CKA is not robust against transformations preserving linear separability, even when the same SVM classifier could correctly separate the transformed representations with identical margins. This further suggests the need for different metrics to capture distinct aspects of similarity.
 
@@ -1234,7 +1220,7 @@ where each pretrained model is fine-tuned on three tasks with three seeds and fo
 In previous works \citep{huh_platonic_2024}, a correlation analysis between RAM was conducted, but did not focus on impact of dataset size on RAM.
 
 For this work, correlation analysis was conducted on the dataset size for the test-set used for alignment metric calculation.
-49 different fine-tuned-only models were used to calculate representational alignment on the validation sets of Hateful Memes, MM-IMDb and UPMC-Food 101.  For each task three models with different seeds were trained, such that the set of models consisted of 15 models for MM-IMDb, 19 on Hateful Memes and 15 on UPMC food.
+49 different fine-tuned-only models were used to calculate representational alignment on the validation sets of Hateful Memes, MM-IMDb and UPMC-Food 101.  For each task three models with different seeds were trained, such that the set of models consisted of 15 models for MM-IMDb, 19 on Hateful Memes and 15 on UPMC-Food101.
 % The hypothesis that dataset does not influence the ranks of the alignment metrics was tested with the following methodology:
 Using the following methodology, we tested whether the dataset size influences the ranks of the alignment metrics:
 \\
@@ -1346,7 +1332,7 @@ For the desired amount of co-attentions, $\nu$, $\nu$ equidistant probabilities 
 This process discretizes the two distributions with $\nu$ points, which are then rounded to the nearest integer and clipped to the valid range of layer indices. As the architecture is symmetric, we assert $|V| = |T|$.
 
 
-Optuna \cite{akiba_optuna_2019} was utilized to optimize the five parameters for Hateful Memes and MM-IMDb based on accuracy. This optimization run used AdamW \cite{loshchilov_decoupled_2019} optimizer with a learning rate of $3.4e-5$. For each task, the model was trained for 7 epochs.
+Optuna \cite{akiba_optuna_2019} was utilized to optimize the five parameters for Hateful Memes and MM-IMDb based on accuracy. This optimization run used AdamW optimizer with a learning rate of $3.4e-5$. For each task, the model was trained for 7 epochs.
 For optimization the validation accuracy after 7 epochs was used as objective to maximize.\\
 After 72 trials/runs the optimization study was stopped. The following section analyzes the results from the optimizations.
 
@@ -1435,7 +1421,7 @@ In this section all metrics are reported for each dataset in a single comprehens
 \centering
 \begin{tabular}{lccc}
 \hline
-\textbf{Model} & \textbf{Accuracy} & \textbf{F1-Score (Macro)} & \textbf{AUROC} \\
+\textbf{Model} & \textbf{Accuracy} & \textbf{F1-Macro Score} & \textbf{AUROC} \\
 \hline
 \multicolumn{4}{c}{\textit{Hateful Memes}} \\
 \hline
@@ -1474,7 +1460,7 @@ Full Cross-Attention & 0.9094 $\pm$ 0.0010 & 0.9088 $\pm$ 0.0008 & / \\
 Early-Early Fusion   & 0.8998 $\pm$ 0.0006 & 0.8991 $\pm$ 0.0007 & / \\
 \hline
 \end{tabular}
-\caption{Comprehensive results across all datasets and architectures. For Hateful Memes, AUROC is the primary metric; for MM-IMDb, F1-Score (Macro) is primary; for UPMC-Food101, Accuracy is primary. All values are mean $\pm$ std across 3 seeds.}
+\caption{Comprehensive results across all datasets and architectures. For Hateful Memes, AUROC is the primary metric; for MM-IMDb, F1-Macro Score is primary; for UPMC-Food101, Accuracy is primary. All values are mean $\pm$ std across 3 seeds.}
 \label{tab:detailed_results_all}
 \end{table}
 
@@ -1787,7 +1773,7 @@ CKA         & 0.175 & 0.634 & 0.021 & 0.310 & <0.001*** \\
 mkNN        & 0.118 & 0.373 & 0.007 & 0.154 & <0.001*** \\
 SVCCA       & 0.266 & 0.681 & 0.016 & 0.188 & <0.001*** \\
 OP          & 12.38 & 15.41 & 2.80  & 2.43  & 0.416 \\
-\textbf{F1 Macro} & \textbf{0.409} & \textbf{0.531} & \textbf{0.056} & \textbf{0.023} & \textbf{0.005**} \\
+\textbf{F1-Macro} & \textbf{0.409} & \textbf{0.531} & \textbf{0.056} & \textbf{0.023} & \textbf{0.005**} \\
 \hline
 \multicolumn{6}{c}{\textit{UPMC-Food101}} \\
 \hline
