@@ -3,6 +3,54 @@
 # Meetings
 </div>
 
+## jan 7
+- did you have a look at chapter 4? is the scope okay, conclusion okay?
+- is the size of the figures okay? unfortunately some are bold, hard to switch
+- best practises for proof reading? tools?
+- presentation
+
+print it out. to proofreads
+spilt experiments
+
+current methodology section => background
+experimental setup => methodology.
+experiments => result.
+
+
+methodology should have:
+- datasets, algorithms, methods,
+- configurations
+- linear probing
+
+discussions:
+- maybe completely remove it, all in results; not a separate section
+- keep limitations in conclusions; but cover it more in the disussion section
+- dont bash own work.
+- reconsider rqs in discussion section
+
+
+optuna optimization => different name; more simple.
+- remove the figure, change title like "architectural search"
+- reduce.
+
+explored pbut not persued:
+- change title.- pretraining approaches,
+- shorten it, eg. rm first two paragraphs.
+- contrastive learning: simplify and make it clearer.
+
+
+in general: add new descriptions in the appendix-detailed results.
+appendix b: figure b.1 explain more
+
+b1: move bigger and maybe remove the titels, they are way too redundant.
+- eg text and vision layer
+- cross
+
+
+
+
+
+
 
 ## nov 25
 
