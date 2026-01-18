@@ -74,7 +74,7 @@ This thesis investigates alignment through the systematic insertion of cross-att
 
 Additionally, we quantify alignment using representational similarity metrics like Centered Kernel Alignment (CKA) \citep{kornblith_similarity_2019}.
 %This thesis investigates representational alignment in dual-stream multimodal transformers like ViLBERT. Through systematic insertion of cross-attention modules at various depths, we aim to identify where cross-modal alignment emerges and how it influences performance on alignment-sensitive tasks. Alignment of hidden representations at different depths is measured using alignment measures like Centered Kernel Alignment (CKA)\cite{kornblith_similarity_2019} and Singular Vector Canonical Correlation (SVCCA). The former allows for detailed structural analysis of cross modal interactions, while the latter provides dimensionality-reduced correlation. We evaluate the resulting models on tasks such as image-text retrieval and referring expression comprehension. Furthermore, this thesis visually analyses hidden states after cross-attention modules to gain insights into the alignment process.\\
-To our knowledge, representational alignment has not been systematically measured in dual-stream architectures. While representational alignment has only recently been used to analyze multiple modalities (e.g. \citet{huh_platonic_2024,tjandrasuwita_understanding_2025}), prior work mainly focused on single-stream architectures. Representational similarity metrics like CKA can discover correspondences in the high-dimensional representations. Through layer-by-layer analysis of representational alignment across multiple datasets, this thesis systematically investigates how cross-attention placement influences both alignment evolution and downstream task performance.
+To our knowledge, representational alignment has not been systematically measured in dual-stream architectures. While representational alignment has only recently been used to analyze multiple modalities (e.g. \citealp{huh_platonic_2024,tjandrasuwita_understanding_2025}), prior work mainly focused on single-stream architectures. Representational similarity metrics like CKA can discover correspondences in the high-dimensional representations. Through layer-by-layer analysis of representational alignment across multiple datasets, this thesis systematically investigates how cross-attention placement influences both alignment evolution and downstream task performance.
 \\
 
 \textbf{Research Questions:} This work analyzes representational alignment in
@@ -100,7 +100,8 @@ Humans perceive the world through multiple senses simultaneously. The signals we
 
 Animals perceive the world through vastly different sensory systems. Dogs see in shades of blue and yellow, not red and green like humans. Bats navigate using echolocation, creating a sonic map of their environment that humans can barely imagine. All of these different sensory systems encode information about the same world, but are adapted to their evolutionary needs.
 
-%To further build intuition, consider the following example: When we perceive a tree in the world, we combine multiple sensory signals to one platonic idea of "tree-ness".
+%To further build intuition, consider the following example: When we perceive a tree in the world, we combine multiple sensory signals to one Platonic idea of "tree-ness".
+
 
 To further build intuition, consider a concrete example. When you encounter a tree, you are simultaneously processing visual information (shape, color), sounds (rustling of leaves), and smells (pine scent). The brain integrates these pieces of information and forms a unified concept. Each sense captures information not available in the others. Yet there is also shared information across senses that the brain integrates to form a coherent perception. The brain leverages this mutual information to create integrated perceptions.
 
@@ -1001,7 +1002,8 @@ We hypothesize that the added loss term conflates the actual loss and destabiliz
 To understand why Late Fusion outperforms other placements, two complementary metrics were used for analyzing representational evolution across layers: intra-modal CKA similarity between consecutive layers and effective dimensionality.
 
 % \subsubsection{Cross-attention Restructures Representations}
-\textbf{Cross-attention causes representational restructuring}:
+% \textbf{Cross-attention causes representational restructuring}:
+\subsubsection*{Cross-attention Restructures Representations}
 For any latent representation $\mathbf{R_i}$ at layer $l_i$ similarity with the consecutive layer $l_{i+1}$ was computed using $\operatorname{CKA}(\mathbf{R_i}, \mathbf{R_{i+1}})$.
 The similarity was computed for each stream respectively.
 This provides insights into the magnitude of transformations happening to self- and cross-attention layers, as well as whether the trajectory consists of balanced transformations or sudden jumps.
@@ -1033,7 +1035,8 @@ Notably, vision is more susceptible to structural changes than text. Across all 
 
 
 
-\textbf{Early Fusion constrains representational development}:
+% \textbf{Early Fusion constrains representational development}:
+\subsubsection*{Early Fusion Constrains Development}
 \label{sec:representational_collapse}
 Figure~\ref{fig:effective_dimensionality_evolution} reveals an even more striking pattern.
 For text and vision separately, the representation is reduced to $n$ dimensions using PCA, where $n$ is the number of dimensions that explain 95\% of the variance. Here, the threshold variance is fixed, while the number of dimensions is the variable of interest. For each architecture we plot the trajectory of the number of dimensions across layers.
@@ -1046,6 +1049,30 @@ In contrast, Late Fusion allows vision to develop rich representations (150-200 
 Note that the final effective dimension for a task is quite similar across configurations (except in Hateful Memes).
 
 These findings correspond to the layer-wise comparison in Figure~\ref{fig:cka-matrices-mm-imdb} and are shown in more detail in Appendix~\ref{fig:ram}. The vision-to-vision figures for Early Fusion show highly similar latent features across layers 6-12.
+
+
+\subsubsection*{Collapse Hypothesis}
+\label{sec:collapse_hypothesis}
+We hypothesize that the observed dimensionality collapse is induced by the fundamental difference in the abstraction level of the input embeddings.
+While text embeddings are discrete and token-wise, visual embeddings are simply 16 $\times$ 16 pixel patches.
+By splitting the image into patches, semantic information is fragmented. Patches contain low-level signals instead of high level semantics.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{./res/24165_patches.png}
+\caption[ViT Patch Visualization]{ViT Patch Visualization: An example image (left) split into 16x16 patches (right) as used in Vision Transformers. Each patch contains low-level pixel information without high-level semantic context.}
+\label{fig:patches}
+\end{figure}
+
+Figure~\ref{fig:patches} illustrates the fragmentation of the patches. A majority of the patches contain only noisy signals or background texture. The ViT model requires several layers of self-attention to extract the high-level information. This is directly related to the notion of raw and abstract modalities. While raw image patches are noisy and not really generalizable, encoded representations are more abstract.
+
+
+
+
+In Early Fusion, cross-modal attention forces these raw, low-level patches to align with high-level text tokens at layers 4--6.
+We argue that the vision stream \textbf{lacks sufficient depth} at this stage to have developed semantic parity with the text stream.
+Forced to minimize alignment loss against semantically rich text tokens, the vision stream abandons its high-dimensional feature exploration and collapses into a low-dimensional subspace.
+Late Fusion avoids this by allowing the vision stream to "mature" (layers 1--9) before interaction occurs.
 
 \begin{figure}[H]
   \begin{subfigure}{0.33\linewidth}
@@ -1079,7 +1106,9 @@ Our findings diverge from theirs and show that the optimal cross-attention place
 While \citet{guo_switch-bert_2023}'s experiments using a dynamic cross-attention placement strategy resulted in task-specific placements to handle modality misalignment, our findings offer a nuanced perspective. We found that static Early Fusion configurations induce a severe dimensionality collapse in the vision stream, where effective dimensionality drops from $\sim150$ to $\sim10-20$ dimensions (an $87\%$ reduction) immediately following cross-attention. \citet{guo_switch-bert_2023} attributes misalignment to semantic discrepancies between inputs; our mechanistic analysis confirms this, showing that forcing raw ViT patches to align early with text constrains the representational capacity of the vision encoder. Thus, while Switch-BERT proposes dynamic routing, our results suggest that for ViT-based dual-stream models, simply delaying fusion to prevent this representational collapse is a robust solution.
 
 \citet{bugliarello_multimodal_2021} concluded that embeddings have a major impact on downstream performance. Prior literature dissecting ViLBERT architectures utilized Faster R-CNN backbones for image feature extraction.
-This work utilized a ViT-base backbone, which likely contributes to the divergence from their findings. Whilst Faster R-CNNs extract object-centric regions of interest and produce object-centric features, ViTs process images as raw patches. This paradigm shift in embeddings causes different representational dynamics in the dual-stream architecture.
+This work utilized a ViT-base backbone, which likely contributes to the divergence from their findings. Whilst Faster R-CNNs extract object-centric regions of interest and produce object-centric features, ViTs process images as raw patches.
+As detailed in section \ref{sec:collapse_hypothesis}, these raw patches lack semantic information to align with text tokens early.
+This paradigm shift in embeddings causes different representational dynamics in the dual-stream architecture.
 The superiority of Late Fusion emphasizes the need for rich unimodal feature extraction before cross-modal interaction. In Early Fusion, the model has less capacity to learn features specific to each modality due to the aforementioned dimensionality collapse.
 As Faster R-CNNs impose a major inductive bias, we decided to utilize the more general ViT architecture.
 Furthermore, it allows for simpler symmetric placements. The original ViLBERT architecture incorporates asymmetric cross-attention placements, since extracted object features are more abstract than raw image patches. The ViT approach facilitates symmetric placements, simplifying analysis.
@@ -1731,7 +1760,7 @@ OP          & 14.18 & 19.31 & 2.22  & 3.79  & 0.002** \\
 \multicolumn{6}{l}{\footnotesize CA = Cross-Attention; $\Delta$ = mean consecutive layer difference; n=117 (No CA), n=27 (CA)}\\
 \multicolumn{6}{l}{\footnotesize **p < 0.01, ***p < 0.001}\\
 \end{tabular}
-\caption[Detailed Cross-Attention's impact on Alignment]]{Effect of cross-attention on alignment metrics across all datasets. Cross-attention significantly increases alignment metrics in all tasks. Note: Procrustes shows no significant difference in MM-IMDb; performance difference not significant in UPMC-Food101 at layer-wise granularity.}
+\caption[Detailed Cross-Attention's impact on Alignment]{Effect of cross-attention on alignment metrics across all datasets. Cross-attention significantly increases alignment metrics in all tasks. Note: Procrustes shows no significant difference in MM-IMDb; performance difference not significant in UPMC-Food101 at layer-wise granularity.}
 \label{tab:crossattn_effect_all}
 \end{table}
 
