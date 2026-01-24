@@ -11,14 +11,11 @@
 \usepackage{subcaption}
 
 
-\hbadness=10000
-\vbadness=10000
-\hfuzz=2pt
-\vfuzz=2pt
+% \hbadness=10000
+% \vbadness=10000
+% \hfuzz=2pt
+% \vfuzz=2pt
 
-
-% TODO:
-% - mention resi: ihre correlation analysis ist anders als meine: sie machen nur seed anders, ich mache seed und confg anders. gute extension!
 
 
 
@@ -31,8 +28,6 @@
 \maketitle
 
 \chapternn{Abstract}
-
-
 Multimodal transformers achieve cross-modal understanding by implicitly learning to align representations from different modalities such as vision and language.
 Dual-stream architectures utilize separate encoders for each modality before attending between hidden representations in later layers via cross-attention.
 While this architecture is flexible, the optimal depth for cross-modal correspondence in these architectures remains unclear. This thesis investigates the evolution of alignment by systematically inserting cross-attention modules at varying depths.
@@ -40,16 +35,15 @@ We evaluate these configurations on three diverse benchmarks: Hateful Memes, MM-
 To understand the internal dynamics, we quantify representational alignment using metrics such as Centered Kernel Alignment (CKA) and Singular Vector CCA (SVCCA), alongside an analysis of effective dimensionality.
 
 Our experiments consistently demonstrate that Late Fusion outperforms other strategies. Mechanistic analysis reveals that Early Fusion induces major effective dimensionality reduction in the vision stream, permanently constraining the model's capacity to extract rich features.
-% In contrast, Late Fusion preserves modality-specific richness before integration.
+In contrast, Late Fusion preserves modality-specific richness before integration.
 Furthermore, we find that the correlation between representational alignment and performance is task-dependent, being strongest for tasks with redundant modalities.
 
 
 
-% \chapternn{Acknowledgments}
-% Thank you to the friendly members of the IIS Team
+\chapternn{Acknowledgments}
+Thank you to the friendly members of the IIS Team
 \label{chap:declare}
 
-% TODO: enable at final submission!
 \tableofcontents
 \listoffigures
 \listoftables
@@ -73,7 +67,7 @@ The configuration of cross-attention layers is critical, as it determines how an
 This thesis investigates alignment through the systematic insertion of cross-attention modules at varying depths.
 
 Additionally, we quantify alignment using representational similarity metrics like Centered Kernel Alignment (CKA) \citep{kornblith_similarity_2019}.
-%This thesis investigates representational alignment in dual-stream multimodal transformers like ViLBERT. Through systematic insertion of cross-attention modules at various depths, we aim to identify where cross-modal alignment emerges and how it influences performance on alignment-sensitive tasks. Alignment of hidden representations at different depths is measured using alignment measures like Centered Kernel Alignment (CKA)\cite{kornblith_similarity_2019} and Singular Vector Canonical Correlation (SVCCA). The former allows for detailed structural analysis of cross modal interactions, while the latter provides dimensionality-reduced correlation. We evaluate the resulting models on tasks such as image-text retrieval and referring expression comprehension. Furthermore, this thesis visually analyses hidden states after cross-attention modules to gain insights into the alignment process.\\
+%This thesis investigates representational alignment in dual-stream multimodal transformers like ViLBERT. Through systematic insertion of cross-attention modules at various depths, we aim to identify where cross-modal alignment emerges and how it influences performance on alignment-sensitive tasks. Alignment of hidden representations at different depths is measured using alignment measures like Centered Kernel Alignment (CKA)\cite{kornblith_similarity_2019} and Singular Vector Canonical Correlation (SVCCA). The former allows for detailed structural analysis of cross-modal interactions, while the latter provides dimensionality-reduced correlation. We evaluate the resulting models on tasks such as image-text retrieval and referring expression comprehension. Furthermore, this thesis visually analyses hidden states after cross-attention modules to gain insights into the alignment process.\\
 To our knowledge, representational alignment has not been systematically measured in dual-stream architectures. While representational alignment has only recently been used to analyze multiple modalities (e.g. \citealp{huh_platonic_2024,tjandrasuwita_understanding_2025}), prior work mainly focused on single-stream architectures. Representational similarity metrics like CKA can discover correspondences in the high-dimensional representations. Through layer-by-layer analysis of representational alignment across multiple datasets, this thesis systematically investigates how cross-attention placement influences both alignment evolution and downstream task performance.
 \\
 
@@ -98,7 +92,7 @@ The thesis is structured as follows: Chapter \ref{background} introduces multimo
 
 Humans perceive the world through multiple senses simultaneously. The signals we get from our senses are heterogeneous. For example, while the eyes sample visual signals from the world, our ears capture auditory signals. The brain collects these signals and combines them into an abstract model of the world. In this analogy, the senses represent distinct modalities.
 
-Animals perceive the world through vastly different sensory systems. Dogs see in shades of blue and yellow, not red and green like humans. Bats navigate using echolocation, creating a sonic map of their environment that humans can barely imagine. All of these different sensory systems encode information about the same world, but are adapted to their evolutionary needs.
+Animals perceive the world through vastly different sensory systems. Dogs see in shades of blue and yellow, not red and green like humans. Bats navigate using echolocation, creating a sonic map of their environment representing a fundamentally different sensory model. All of these different sensory systems encode information about the same world, but are adapted to their evolutionary needs.
 
 %To further build intuition, consider the following example: When we perceive a tree in the world, we combine multiple sensory signals to one Platonic idea of "tree-ness".
 
@@ -108,7 +102,7 @@ To further build intuition, consider a concrete example. When you encounter a tr
 This notion of our own perception has sparked interest in the machine learning community to combine different modalities to achieve a more holistic understanding of the world. A modality is simply a specific way of recording data from the world into a digitized format. In the tree example, one could capture an audio recording of the leaves rustling in the wind, capture a picture of the tree and describe it in natural language. The modalities here have different data formats, but convey shared information.
 
 
-The central challenge in multimodal learning is to align these heterogeneous representations. In general, this is difficult, as modalities are fundamentally different. For instance, vision and language have orthogonal properties. Vision data are continuous and spatial, with a 2D array of pixels, while language is a sequence of discrete tokens. Simply adding them together does not work for such complex structures. Instead, the model learns to identify which aspects of the vision representations interact with which parts of the text, and vice versa.
+The central challenge in multimodal learning is to align these heterogeneous representations. In general, this is difficult, as modalities are fundamentally different. For instance, vision and language have distinct properties. Vision data are continuous and spatial, with a 2D array of pixels, while language is a sequence of discrete tokens. Simply adding them together does not work for such complex structures. Instead, the model learns to identify which aspects of the vision representations interact with which parts of the text, and vice versa.
 The task of combining these fundamentally different representations lies at the heart of multimodal learning. This enables richer representations that capture both shared information and each modality's unique information.
 
 With the rise of encoder models such as word2vec \citep{mikolov_efficient_2013} and later BERT \citep{devlin_bert_2019} vectorization of data has become popular. The core idea is to utilize a function
@@ -117,7 +111,8 @@ With the rise of encoder models such as word2vec \citep{mikolov_efficient_2013} 
   \operatorname{enc}: \mathbb{R}^n \rightarrow \mathbb{R}^m
 \end{align}
 
-that maps the data points to a vector space of dimensionality $m$. During training, the matrix $W$ and vector $b$ are learned, such that the vector for a data point is calculated using $z = W x +b$. The high-dimensional vector $z$ is referred to as the representation, latent representation or hidden representation. In this work, those terms are used interchangeably.
+that maps the data points to a vector space of dimensionality $m$. During training, the matrix $W$ and vector $b$ are learned, such that the vector for a data point is calculated using $z = W x +b$. The high-dimensional vector $z$ is referred to as the representation, latent representation or hidden representation.
+In this work, those terms are used interchangeably.
 The learned representation is then used for a downstream task like classification, regression or databases in the form of vector databases.
 
 There are multiple benefits of having a learned representation. The representations enable downstream tasks. Instead of training models on raw data like pixels or words, more modular models are trained on these learned representations.
@@ -743,14 +738,15 @@ Early Fusion         & 0.7226 $\pm$ 0.0034 & 0.5118 $\pm$ 0.0206 & 0.8930 $\pm$ 
 Middle Fusion        & 0.7497 $\pm$ 0.0090 & 0.5334 $\pm$ 0.0075 & 0.9181 $\pm$ 0.0013 \\
 \textbf{Late Fusion} & \textbf{0.7637 $\pm$ 0.0041} & \textbf{0.5448 $\pm$ 0.0120} & \textbf{0.9278 $\pm$ 0.0005} \\
 Asymmetric Fusion    & 0.7245 $\pm$ 0.0018 & 0.5274 $\pm$ 0.0050 & 0.9010 $\pm$ 0.0002 \\
-Optuna1              & 0.7460 $\pm$ 0.0025 & 0.5339 $\pm$ 0.0081 & 0.9178 $\pm$ 0.0004 \\
-Optuna2              & 0.7401 $\pm$ 0.0050 & 0.5340 $\pm$ 0.0040 & 0.9215 $\pm$ 0.0010 \\
+O-HM             & 0.7460 $\pm$ 0.0025 & 0.5339 $\pm$ 0.0081 & 0.9178 $\pm$ 0.0004 \\
+O-MM              & 0.7401 $\pm$ 0.0050 & 0.5340 $\pm$ 0.0040 & 0.9215 $\pm$ 0.0010 \\
 Baseline 2         & 0.7074 $\pm$ 0.0013 & 0.5283 $\pm$ 0.0036 & 0.9094 $\pm$ 0.0010 \\
 % Early-Early Fusion   & 0.6770 $\pm$ 0.0093 & 0.5184 $\pm$ 0.0077 & 0.8998 $\pm$ 0.0006 \\
 \hline
 \end{tabular}
 \caption[Summary of Task Performance Results]{Results across all datasets using task-specific primary metrics: AUROC for Hateful Memes (HM), F1-Macro Score for MM-IMDb, and Accuracy for UPMC-Food101. n=3 seeds per configuration.
-Baseline 1 has no cross-attention layers, Baseline 2 has cross-attention at every layer.}
+Baseline 1 has no cross-attention layers, Baseline 2 has cross-attention at every layer.
+O-HM represents the best configuration found by Optuna for Hateful Memes, O-MM for MM-IMDb.}
 \label{tab:results_all_datasets}
 \end{table}
 
@@ -772,17 +768,17 @@ In Hateful Memes, significant divergence is observed. Therefore, these values sh
 Hateful Memes & mkNN & +0.634 & 0.091 & +0.381 & 0.352 \\
  & CKA & +0.456 & 0.256 & +0.071 & 0.867 \\
  & SVCCA & +0.709 & 0.049 & +0.405 & 0.320 \\
- & O. Procrustes & $-$0.075 & 0.860 & +0.071 & 0.867 \\
+ & OP & $-$0.075 & 0.860 & +0.071 & 0.867 \\
 \hline
 MM-IMDb & mkNN & +0.867 & 0.005 & +0.524 & 0.183 \\
  & CKA & +0.916 & 0.001 & +0.762 & 0.028 \\
  & SVCCA & +0.914 & 0.001 & +0.619 & 0.102 \\
- & O. Procrustes & $-$0.915 & 0.001 & $-$0.881 & 0.004 \\
+ & OP & $-$0.915 & 0.001 & $-$0.881 & 0.004 \\
 \hline
 UPMC-Food101 & mkNN & +0.766 & 0.027 & +0.857 & 0.007 \\
  & CKA & +0.908 & 0.002 & +0.929 & 0.001 \\
  & SVCCA & +0.939 & 0.001 & +0.976 & 0.000 \\
- & O. Procrustes & $-$0.813 & 0.014 & $-$0.905 & 0.002 \\
+ & OP& $-$0.813 & 0.014 & $-$0.905 & 0.002 \\
 \hline
 \end{tabular}
 \caption[Metric-Performance Correlation]{Correlation between alignment metrics and performance across tasks. $n=8$ per task}
@@ -861,7 +857,7 @@ Layer-wise performances plotted against RAM are shown in Figures~\ref{fig:linear
 % This finding supports the \textit{platonic representational alignment hypothesis} proposed by \cite{huh_platonic_2024}, which posits that independent unimodal processing can lead to emergent alignment in deeper layers.
 Furthermore, this effect is prominent in MM-IMDb and UPMC-Food101, the datasets with more similarity between modalities.
 These findings align with \citet{tjandrasuwita_understanding_2025} that tasks with redundant modalities exhibit higher representational alignment. This supports the hypothesis of unimodal encoders generalizing to similar learned representations, proposed by \citet{huh_platonic_2024}.
-Baseline 2 shows a pattern of two peaks in representational alignment across all datasets, as visible in b) of Figures~\ref{fig:linear-probing-hateful-memes}, \ref{fig:linear-probing-mm-imdb}, and \ref{fig:linear-probing-mm-imdb}. An initial peak occurs around layers 4-5, followed by a dip and a second peak around layers 9-11. This suggests that early cross-modal interactions facilitate initial alignment, while later interactions refine and consolidate this alignment.
+Baseline 2 shows a pattern of two peaks in representational alignment across all datasets, as visible in b) of Figures~\ref{fig:linear-probing-hateful-memes}, \ref{fig:linear-probing-mm-imdb}, and \ref{fig:linear-probing-upmc}. An initial peak occurs around layers 4-5, followed by a dip and a second peak around layers 9-11. This suggests that early cross-modal interactions facilitate initial alignment, while later interactions refine and consolidate this alignment.
 To test whether both peaks could be leveraged, we constructed hybrid architectures combining early and late placements.
 Results indicate this is not possible; hybrid models consistently underperform pure Late Fusion (e.g., 0.7585 vs. 0.7637 on Hateful Memes). This suggests that early cross-attention forces a premature collapse of the representation space, creating a bottleneck that persists even with subsequent refinement layers, thereby negating the benefits of Late Fusion.
 
@@ -1067,10 +1063,8 @@ By splitting the image into patches, semantic information is fragmented. Patches
 Figure~\ref{fig:patches} illustrates the fragmentation of the patches. A majority of the patches contain only noisy signals or background texture. The ViT model requires several layers of self-attention to extract the high-level information. This is directly related to the notion of raw and abstract modalities. While raw image patches are noisy and not really generalizable, encoded representations are more abstract.
 
 
-
-
 In Early Fusion, cross-modal attention forces these raw, low-level patches to align with high-level text tokens at layers 4--6.
-We argue that the vision stream \textbf{lacks sufficient depth} at this stage to have developed semantic parity with the text stream.
+We argue that the vision stream lacks sufficient depth at this stage to have developed semantic coupling with the text stream.
 Forced to minimize alignment loss against semantically rich text tokens, the vision stream abandons its high-dimensional feature exploration and collapses into a low-dimensional subspace.
 Late Fusion avoids this by allowing the vision stream to "mature" (layers 1--9) before interaction occurs.
 
@@ -1314,7 +1308,7 @@ After 72 trials/runs the optimization study was stopped. The following section a
   \centering
   \includegraphics[width=1\textwidth]{res/hm_acc_optuna.png}
   % \includegraphics[width=1\textwidth]{res/mmimdb_acc_optuna.png}
-  \caption[Hateful Memes Parallel Coordinate]{Hateful Memes Parallel Coordinate: shows different configurations and their results. On the left there are the negated values for accuracy, the violet marker indicates the selection of the best 50\%. One line indicates one run. }
+  \caption[Hateful Memes Parallel Coordinate]{Hateful Memes Parallel Coordinate: shows different configurations and their results. On the left there are the negated values for accuracy, the bold marker indicates the selection of the best 50\%. One line indicates one run. }
 
   \label{fig:optuna}
 \end{figure}
@@ -1404,8 +1398,8 @@ Early Fusion & 0.6807 $\pm$ 0.0065 & 0.6659 $\pm$ 0.0043 & 0.7226 $\pm$ 0.0034 \
 Middle Fusion & 0.6970 $\pm$ 0.0050 & 0.6720 $\pm$ 0.0065 & 0.7497 $\pm$ 0.0090 \\
 \textbf{Late Fusion} & \textbf{0.7019 $\pm$ 0.0096} & \textbf{0.6767 $\pm$ 0.0159} & \textbf{0.7637 $\pm$ 0.0041} \\
 Asymmetric Fusion & 0.6786 $\pm$ 0.0066 & 0.6490 $\pm$ 0.0132 & 0.7245 $\pm$ 0.0018 \\
-Optuna1 & 0.6921 $\pm$ 0.0048 & 0.6636 $\pm$ 0.0049 & 0.7460 $\pm$ 0.0025 \\
-Optuna2 & 0.6848 $\pm$ 0.0019 & 0.6505 $\pm$ 0.0049 & 0.7401 $\pm$ 0.0050 \\
+O-HM                 & 0.6921 $\pm$ 0.0048 & 0.6636 $\pm$ 0.0049 & 0.7460 $\pm$ 0.0025 \\
+O-MM & 0.6848 $\pm$ 0.0019 & 0.6505 $\pm$ 0.0049 & 0.7401 $\pm$ 0.0050 \\
 Full Cross-Attention & 0.6668 $\pm$ 0.0025 & 0.6360 $\pm$ 0.0207 & 0.7074 $\pm$ 0.0013 \\
 Early-Early Fusion & 0.6408 $\pm$ 0.0060 & 0.6219 $\pm$ 0.0086 & 0.6770 $\pm$ 0.0093 \\
 \hline
@@ -1416,8 +1410,8 @@ Early Fusion & 0.9291 $\pm$ 0.0004 & 0.5118 $\pm$ 0.0206 & 0.9108 $\pm$ 0.0002 \
 Middle Fusion & 0.9299 $\pm$ 0.0002 & 0.5334 $\pm$ 0.0075 & 0.9145 $\pm$ 0.0002 \\
 \textbf{Late Fusion} & \textbf{0.9308 $\pm$ 0.0002} & \textbf{0.5448 $\pm$ 0.0120} & \textbf{0.9153 $\pm$ 0.0005} \\
 Asymmetric Fusion & 0.9291 $\pm$ 0.0001 & 0.5274 $\pm$ 0.0050 & 0.9103 $\pm$ 0.0001 \\
-Optuna1 & 0.9296 $\pm$ 0.0002 & 0.5339 $\pm$ 0.0081 & 0.9114 $\pm$ 0.0007 \\
-Optuna2 & 0.9290 $\pm$ 0.0004 & 0.5340 $\pm$ 0.0040 & 0.9123 $\pm$ 0.0003 \\
+O-HM                 & 0.9296 $\pm$ 0.0002 & 0.5339 $\pm$ 0.0081 & 0.9114 $\pm$ 0.0007 \\
+O-MM & 0.9290 $\pm$ 0.0004 & 0.5340 $\pm$ 0.0040 & 0.9123 $\pm$ 0.0003 \\
 Full Cross-Attention & 0.9278 $\pm$ 0.0006 & 0.5283 $\pm$ 0.0036 & 0.8990 $\pm$ 0.0024 \\
 Early-Early Fusion & 0.9266 $\pm$ 0.0005 & 0.5184 $\pm$ 0.0077 & 0.9038 $\pm$ 0.0010 \\
 \hline
@@ -1428,13 +1422,14 @@ Early Fusion         & 0.8930 $\pm$ 0.0001 & 0.8921 $\pm$ 0.0001 & / \\
 Middle Fusion        & 0.9181 $\pm$ 0.0013 & 0.9174 $\pm$ 0.0014 & / \\
 \textbf{Late Fusion} & \textbf{0.9278 $\pm$ 0.0005} & \textbf{0.9272 $\pm$ 0.0006} & / \\
 Asymmetric Fusion    & 0.9010 $\pm$ 0.0002 & 0.9001 $\pm$ 0.0001 & / \\
-Optuna1              & 0.9178 $\pm$ 0.0004 & 0.9170 $\pm$ 0.0003 & / \\
-Optuna2              & 0.9215 $\pm$ 0.0010 & 0.9209 $\pm$ 0.0010 & / \\
+O-HM                 & 0.9178 $\pm$ 0.0004 & 0.9170 $\pm$ 0.0003 & / \\
+O-MM                 & 0.9215 $\pm$ 0.0010 & 0.9209 $\pm$ 0.0010 & / \\
 Full Cross-Attention & 0.9094 $\pm$ 0.0010 & 0.9088 $\pm$ 0.0008 & / \\
 Early-Early Fusion   & 0.8998 $\pm$ 0.0006 & 0.8991 $\pm$ 0.0007 & / \\
 \hline
 \end{tabular}
-\caption[Detailed Performance Results]{Comprehensive results across all datasets and architectures. For Hateful Memes, AUROC is the primary metric; for MM-IMDb, F1-Macro Score is primary; for UPMC-Food101, Accuracy is primary. All values are mean $\pm$ std across 3 seeds.}
+\caption[Detailed Performance Results]{Comprehensive results across all datasets and architectures. For Hateful Memes, AUROC is the primary metric; for MM-IMDb, F1-Macro Score is primary; for UPMC-Food101, Accuracy is primary. All values are mean $\pm$ std across 3 seeds.
+O-HM represents the best configuration found by Optuna for Hateful Memes, O-MM for MM-IMDb.}
 \label{tab:detailed_results_all}
 \end{table}
 
