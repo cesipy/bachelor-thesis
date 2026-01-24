@@ -41,7 +41,7 @@ Furthermore, we find that the correlation between representational alignment and
 
 
 \chapternn{Acknowledgments}
-Thank you to the friendly members of the IIS Team
+Thank you to my supervisors Prof. Antonio Rodriguez-Sanchez and Javier Urena. Also thank you to the members of the IIS team for the GPU resources used for this thesis.
 \label{chap:declare}
 
 \tableofcontents
@@ -1046,28 +1046,6 @@ Note that the final effective dimension for a task is quite similar across confi
 
 These findings correspond to the layer-wise comparison in Figure~\ref{fig:cka-matrices-mm-imdb} and are shown in more detail in Appendix~\ref{fig:ram}. The vision-to-vision figures for Early Fusion show highly similar latent features across layers 6-12.
 
-
-\subsubsection*{Collapse Hypothesis}
-\label{sec:collapse_hypothesis}
-We hypothesize that the observed dimensionality collapse is induced by the fundamental difference in the abstraction level of the input embeddings.
-While text embeddings are discrete and token-wise, visual embeddings are simply 16 $\times$ 16 pixel patches.
-By splitting the image into patches, semantic information is fragmented. Patches contain low-level signals instead of high level semantics.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.7\textwidth]{./res/24165_patches.png}
-\caption[ViT Patch Visualization]{ViT Patch Visualization: An example image (left) split into 16x16 patches (right) as used in Vision Transformers. Each patch contains low-level pixel information without high-level semantic context.}
-\label{fig:patches}
-\end{figure}
-
-Figure~\ref{fig:patches} illustrates the fragmentation of the patches. A majority of the patches contain only noisy signals or background texture. The ViT model requires several layers of self-attention to extract the high-level information. This is directly related to the notion of raw and abstract modalities. While raw image patches are noisy and not really generalizable, encoded representations are more abstract.
-
-
-In Early Fusion, cross-modal attention forces these raw, low-level patches to align with high-level text tokens at layers 4--6.
-We argue that the vision stream lacks sufficient depth at this stage to have developed semantic coupling with the text stream.
-Forced to minimize alignment loss against semantically rich text tokens, the vision stream abandons its high-dimensional feature exploration and collapses into a low-dimensional subspace.
-Late Fusion avoids this by allowing the vision stream to "mature" (layers 1--9) before interaction occurs.
-
 \begin{figure}[H]
   \begin{subfigure}{0.33\linewidth}
     \includegraphics[width=\linewidth]{./res/20252611_single_plots/dim_red/early_fusion.png}
@@ -1083,6 +1061,44 @@ Late Fusion avoids this by allowing the vision stream to "mature" (layers 1--9) 
 \end{figure}
 
 
+\subsubsection*{Collapse Hypothesis}
+\label{sec:collapse_hypothesis}
+We hypothesize that the observed dimensionality collapse is induced by the fundamental difference in the abstraction level of the input embeddings.
+While text embeddings are discrete and token-wise, visual embeddings are simply 16 $\times$ 16 pixel patches.
+By splitting the image into patches, semantic information is fragmented. Patches contain low-level signals instead of high level semantics.
+
+
+\begin{figure}[t!]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{./res/24165_patches.png}
+        \caption{Visual Embeddings (Patches)}
+        \label{fig:patches}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{./res/tokenizer.png}
+        \caption{Text Embeddings (Tokens)}
+        \label{fig:tokens}
+    \end{subfigure}
+    \caption[Abstraction Level Contrast]{Contrast in abstraction level. (a) A single visual patch contains low-level pixel information with high noise. (b) A single text token conveys a distinct semantic concept.}
+    \label{fig:modality_contrast}
+\end{figure}
+
+As illustrated in Figure~\ref{fig:modality_contrast}, this results in a fragmented representation for vision. A majority of the image patches contain only background texture or noise (Figure~\ref{fig:patches}). In contrast, text tokens carry specific semantic meaning immediately (Figure~\ref{fig:tokens}).
+The ViT model requires several layers of self-attention to extract the high-level information. Semantic signals embedded in the high entropy patches are extracted in the first layers.
+This is directly related to the notion of raw and abstract modalities. While raw image patches lack semantic invariance, encoded representations are more abstract.
+
+In Early Fusion, cross-modal attention forces these raw, low-level patches to align with high-level text tokens at layers 4--6.
+We argue that the vision stream lacks sufficient depth at this stage to have developed semantic coupling with the text stream.
+Forced to minimize alignment loss against semantically rich text tokens, the vision stream abandons its high-dimensional feature exploration and collapses into a low-dimensional subspace.
+Late Fusion avoids this by allowing the vision stream to "mature" (layers 1--9) before interaction occurs.
+
+As shown in Figure~\ref{fig:effective_dimensionality_baselines} in the Appendix, the vision stream naturally resides on a low-dimensional manifold \citep{goodfellow2016deep}.
+This is evidenced by Baseline 1 (no cross-modal interaction), where the vision stream maintains an effective dimensionality below 70, compared to the text stream's 150. Only through the interaction of both modalities does the dimensionality exceed these baselines.
+We hypothesize that the underlying multimodal manifold has higher dimensionality than each modality alone, and that optimal cross-attention placement is required to learn this manifold without premature collapse.
 \textbf{Implications}:
 These findings reveal that vision is fragile. While the text stream maintains robustness, Early fusion forces the vision stream early on to compress to a low-dimensional subspace. In contrast, the other configurations allow vision to develop rich, high-dimensional features before fusion.
 Late Fusion preserves both modality-specific information ($I(R_V)$, $I(R_T)$) and cross-modal information ($I(R_V; R_T)$). We hypothesize that this explains its 2-5\% performance advantage.
