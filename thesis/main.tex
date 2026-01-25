@@ -30,11 +30,11 @@
 \chapternn{Abstract}
 Multimodal transformers achieve cross-modal understanding by implicitly learning to align representations from different modalities such as vision and language.
 Dual-stream architectures utilize separate encoders for each modality before attending between hidden representations in later layers via cross-attention.
-While this architecture is flexible, the optimal depth for cross-modal correspondence in these architectures remains unclear. This thesis investigates the evolution of alignment by systematically inserting cross-attention modules at varying depths.
+While this architecture is flexible, the optimal depth for cross-modal correspondence in these architectures remains unclear. This thesis investigates the evolution of representational alignment by systematically inserting cross-attention modules at varying depths.
 We evaluate these configurations on three diverse benchmarks: Hateful Memes, MM-IMDb, and UPMC-Food101.
 To understand the internal dynamics, we quantify representational alignment using metrics such as Centered Kernel Alignment (CKA) and Singular Vector CCA (SVCCA), alongside an analysis of effective dimensionality.
 
-Our experiments consistently demonstrate that Late Fusion outperforms other strategies. Mechanistic analysis reveals that Early Fusion induces major effective dimensionality reduction in the vision stream, permanently constraining the model's capacity to extract rich features.
+Our experiments consistently demonstrate that Late Fusion outperforms other strategies. Mechanistic analysis reveals that Early Fusion induces major effective dimensionality reduction in the vision stream, permanently constraining the model's capacity to extract rich semantic features.
 In contrast, Late Fusion preserves modality-specific richness before integration.
 Furthermore, we find that the correlation between representational alignment and performance is task-dependent, being strongest for tasks with redundant modalities.
 
@@ -114,7 +114,7 @@ With the rise of encoder models such as word2vec \citep{mikolov_efficient_2013} 
   \operatorname{enc}: \mathbb{R}^n \rightarrow \mathbb{R}^m
 \end{align}
 
-that maps the data points to a vector space of dimensionality $m$. During training, the matrix $W$ and vector $b$ are learned, such that the vector for a data point is calculated using $z = W x +b$. The high-dimensional vector $z$ is referred to as the representation, latent representation or hidden representation.
+that maps the data points to a vector space of dimensionality $m$. During training, the matrix $W$ and vector $b$ are learned, such that the vector for a data point is calculated using $\mathbf{z} = \mathbf{W} \mathbf{x} + \mathbf{b}$. The high-dimensional vector $z$ is referred to as the representation, latent representation or hidden representation.
 In this work, those terms are used interchangeably.
 The learned representation is then used for a downstream task like classification, regression or databases in the form of vector databases.
 
@@ -505,11 +505,11 @@ IS: Isotropic Scaling, T: Translation.}
 
 % \chapter{Alignment}
 \chapter{Methodology}
-% \label{methodology}
+\label{methodology}
 
 
 \section{Datasets}
-For the pretraining process, the architecture was trained on a subset of the Conceptual Captions dataset \citep{sharma_conceptual_2018}. The collection contains around 3.3 million image-caption pairs scraped from the internet. This captions were generated using an alt-text algorithm, so the quality of the captions is quite noisy. However, the data corpus is large and diverse, making it suitable for pretraining multimodal models.
+For the pretraining process, the architecture was trained on a subset of the Conceptual Captions dataset \citep{sharma_conceptual_2018}. The collection contains around 3.3 million image-caption pairs scraped from the internet. These captions were generated using an alt-text algorithm, so the quality of the captions is quite noisy. However, the data corpus is large and diverse, making it suitable for pretraining multimodal models.
 The large scale and diversity are particularly important for multimodal architectures, as they enable the model to learn robust cross-modal correspondences across varied visual-textual contexts. While the encoders are pretrained on even larger sets, the diverse multimodal set allows the models to learn effective cross-modal alignment between vision and language representations.
 After data cleansing, the dataset shrank to around 2 million samples. For different training runs, a randomized subset of 500k image-text pairs was used, as the hardware was limited.
 For fine-tuning, three established multimodal benchmark datasets were used: Hateful Memes \citep{kiela_hateful_2021}, UPMC-Food101 \citep{wang_recipe_2015}, and MM-IMDb \citep{arevalo_gated_2017}. These datasets have been widely adopted in multimodal alignment research \citep{ma_are_2022,tjandrasuwita_understanding_2025,radford_learning_2021}.
@@ -647,7 +647,7 @@ L_{MIM} = -\frac{1}{N} \sum_{i=1}^{N} \log \frac{\exp(\cos(R_m^i, R_o^i) / \tau)
 \end{equation}
 $\tau$ is the temperature parameter, set to $0.1$ as suggested in \citet{radford_learning_2021}.
 
-In AP, the task objective is to predict whether a given text-image pair $(T_i, I_i)$ is aligned. For this task, pairs in the Conceptual Captions dataset were assumed aligned. As mentioned above, there are artifacts in the dataset due to the nature of the data collecting step. Formally, this task can be described by a function $\phi: I \times T \rightarrow \{0,1\}$ that predicts if a given image $I$ and text $T$ match: $\sigma(\phi(I_i, T_i)) > 0.5 \Rightarrow $ aligned. For this task, a BCE loss was used.
+In AP, the task objective is to predict whether a given text-image pair $(T_i, I_i)$ is aligned. For this task, pairs in the Conceptual Captions dataset were assumed aligned. As mentioned above, there are artifacts in the dataset due to the nature of the data collection step. Formally, this task can be described by a function $\phi: I \times T \rightarrow \{0,1\}$ that predicts if a given image $I$ and text $T$ match: $\sigma(\phi(I_i, T_i)) > 0.5 \Rightarrow $ aligned. For this task, a BCE loss was used.
 
 
 During implementation, we tested whether all three tasks are necessary to achieve good alignment, as MLM and MIM are proxy tasks and a purely AP-driven pretraining seemed more appropriate. However, smaller experiments showed that AP alone failed to converge. Details are discussed in Section~\ref{sec:explored_not_pursued}.
@@ -724,7 +724,7 @@ In addition, representational alignment metrics (RAM) are computed at each layer
 
 
 \chapter{Results}
-% \section{Results}
+\label{results}
 
 \section{Task Performance}
 Results show Late Fusion consistently outperforms other cross-attention placements across all datasets.
@@ -1116,8 +1116,8 @@ Late Fusion preserves both modality-specific information ($I(R_V)$, $I(R_T)$) an
 \section{Discussion}
 This work demonstrates that Late Fusion consistently outperforms Early- and Middle Fusion across all tested datasets, achieving 2-5\% performance gains over alternative placements. This finding is architecture-dependent and differs from prior work on other multimodal architectures.
 
-Experiments by \citet{ma_are_2022} demonstrated that Early Fusion models performed best, while our experiments show Late Fusion consistently outperforming other cross-attention placements across all datasets. \cite{ma_are_2022} utilizes a ViLT \citep{kim_vilt_2021} architecture.
-Conversely, \cite{nagrani_attention_2021} experimented with vision and audio transformers, resulting in middle fusion performing best. They used a custom fusion strategy named Multimodal Bottleneck Transformer.
+Experiments by \citet{ma_are_2022} demonstrated that Early Fusion models performed best, while our experiments show Late Fusion consistently outperforming other cross-attention placements across all datasets. \citet{ma_are_2022} utilizes a ViLT \citep{kim_vilt_2021} architecture.
+Conversely, \citet{nagrani_attention_2021} experimented with vision and audio transformers, resulting in middle fusion performing best. They used a custom fusion strategy named Multimodal Bottleneck Transformer.
 Our findings diverge from theirs and show that the optimal cross-attention placement is architecture-dependent. This implies that the distinction between Early- and Late Fusion is not equally applicable across all architectures and modalities.
 
 While \citet{guo_switch-bert_2023}'s experiments using a dynamic cross-attention placement strategy resulted in task-specific placements to handle modality misalignment, our findings offer a nuanced perspective. We found that static Early Fusion configurations induce a severe dimensionality collapse in the vision stream, where effective dimensionality drops from $\sim150$ to $\sim10-20$ dimensions (an $87\%$ reduction) immediately following cross-attention. \citet{guo_switch-bert_2023} attributes misalignment to semantic discrepancies between inputs; our mechanistic analysis confirms this, showing that forcing raw ViT patches to align early with text constrains the representational capacity of the vision encoder. Thus, while Switch-BERT proposes dynamic routing, our results suggest that for ViT-based dual-stream models, simply delaying fusion to prevent this representational collapse is a robust solution.
@@ -1172,7 +1172,7 @@ Correlation is context-dependent. We observed strong correlations ($\varrho > 0.
 \\
 
 \textbf{RQ3: What representational changes occur when cross-attention is introduced at different depths?}
-The most critical change is a "dimensionality collapse" in the vision stream. Introducing cross-attention early (layers 4-6) causes the effective dimensionality of visual representations to drop by $\sim87\%$ (from $\sim150$ to $\sim20$), permanently constraining model capacity. In contrast, Late Fusion preserves high dimensionality (150-200) deeper into the network, allowing for rich unimodal feature extraction before integration.
+The most critical change is a "dimensionality collapse" in the vision stream. Introducing cross-attention early (layers 4-6) causes the effective dimensionality of visual representations to drop by $\sim 87\%$ (from $\sim150$ to $\sim20$), permanently constraining model capacity. In contrast, Late Fusion preserves high dimensionality (150-200) deeper into the network, allowing for rich unimodal feature extraction before integration.
 \\
 
 \textbf{RQ4: How do these alignment patterns vary across tasks with different modality characteristics?}
@@ -1225,9 +1225,9 @@ iv.) Afterwards for every model the rank correlation between two numbers of samp
 \\
 Experiments showed high rank correlation for Procrustes, CKA, and mkNN across all sample sizes tested (64–2048). For the selected sample size of 1024 compared to the maximum (2048 samples):
 \begin{itemize}[noitemsep]
-  \item \textbf{Procrustes}: $\varrho = 0.9952 \pm 0.0150$, $p \approx 0.0000$
+  \item \textbf{Procrustes}: $\varrho = 0.9952 \pm 0.0150$, $p \le 0.0000$
   \item \textbf{CKA}: $\varrho = 0.9771 \pm 0.0635$, $p = 0.0010 \pm 0.0080$
-  \item \textbf{Aligned Cosine}: $\varrho = 0.9947 \pm 0.0093$, $p \approx 0.0000$
+  \item \textbf{Aligned Cosine}: $\varrho = 0.9947 \pm 0.0093$, $p \le 0.0000$
   \item \textbf{mkNN}: $\varrho = 0.9140 \pm 0.1288$, $p = 0.0071 \pm 0.0260$
   % \item SVCCA: $\varrho = 0.8636 \pm 0.1299$, $p=0.0102 \pm 0.0509$
 \end{itemize}
@@ -1295,55 +1295,12 @@ For the final analysis, \textbf{Procrustes and CKA were selected as primary metr
 While \citet{huh_platonic_2024,tjandrasuwita_understanding_2025} performed similar analyses in their paper, the analysis in this thesis was performed in order to show if the results hold for different datasets. Their work focused on more general datasets like Wikipedia-based Image Text \cite{srinivasan_wit_2021}, while this thesis focuses on more complex alignment tasks like Hateful Memes.
 In general, our findings were similar to the ones in their papers, extending their findings for our datasets.
 
-
-\section{Optuna Optimization}
+\section{Architectural Search}
 \label{sec:optuna-optim}
-The ViLBERT architecture allows for asymmetric placements for cross-attention placement. In order to get reasonable architectural co-attention placements without optimizing in the vast configuration space, a sophisticated methodology was employed. This approach requires five parameters to construct an attention placement. The parameters are optimized by the Optuna optimization framework \cite{akiba_optuna_2019}.
-The methodology follows a distributional approach based on standard normal distributions $\mathcal{N}(0, 1)$ and its percent point function (PPF).
 
-For the cumulative distribution function (CDF) $F_X: \mathbb{R} \rightarrow [0,1]$ of the standard normal distribution, the PPF $Q: [0,1] \rightarrow \mathbb R$ is defined as the inverse of $F_X$:
+To explore asymmetric cross-attention placements, we used Optuna \citep{akiba_optuna_2019} to optimize placement configurations. The search space was parameterized by five variables: the number of cross-attention layers and the mean/spread of placements for each stream. After 72 optimization trials on Hateful Memes and MM-IMDb, we selected the best-performing configurations (O-HM and O-MM in Table~\ref{tab:coattn_placements}).
 
-\begin{align*}
-  F_X(k) := P(X\leq k) &= p, \\
-  Q(p) = F_X^{-1}(p) &= k.
-  \label{eq:ppf}
-\end{align*}
-
-Given a probability $p$ this function $Q$ computes the quantile that satisfies $P(X \leq k) = p$.
-The five parameters for this approach are:
-
-\begin{itemize}[noitemsep]
-  \item $\nu$: number of co-attention layers
-  \item $\mu_T, \sigma_T$: mean and standard deviation for text stream
-  \item $\mu_V, \sigma_V$: mean and standard deviation for vision stream
-\end{itemize}
-For the desired amount of co-attentions, $\nu$, $\nu$ equidistant probabilities $p_i$ are computed in the interval $[0,1]$
-\begin{gather*}
-  p_i = \frac{i+1}{\nu + 1}, \quad i = 1, 2, \dots, \nu \\
-  t_i = \mu_T + \sigma_T \cdot Q(p_i), \quad i = 1, 2, \dots, \nu\\
-  v_i = \mu_V + \sigma_V \cdot Q(p_i), \quad i = 1, 2, \dots, \nu.
-\end{gather*}
-This process discretizes the two distributions with $\nu$ points, which are then rounded to the nearest integer and clipped to the valid range of layer indices. As the architecture is symmetric, we assert $|V| = |T|$.
-
-
-Optuna \cite{akiba_optuna_2019} was utilized to optimize the five parameters for Hateful Memes and MM-IMDb based on accuracy. This optimization run used AdamW optimizer with a learning rate of $3.4e-5$. For each task, the model was trained for 7 epochs.
-For optimization the validation accuracy after 7 epochs was used as objective to maximize.\\
-After 72 trials/runs the optimization study was stopped. The following section analyzes the results from the optimizations.
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=1\textwidth]{res/hm_acc_optuna.png}
-  % \includegraphics[width=1\textwidth]{res/mmimdb_acc_optuna.png}
-  \caption[Hateful Memes Parallel Coordinate]{Hateful Memes Parallel Coordinate: shows different configurations and their results. On the left there are the negated values for accuracy, the bold marker indicates the selection of the best 50\%. One line indicates one run. }
-
-  \label{fig:optuna}
-\end{figure}
-
-
-
-For both tasks, there is no clear best configuration as shown in Figure~\ref{fig:optuna}. This graph shows different configurations and their results. On the left there are the negated values for accuracy, the violet marker indicates the selection of the best 50\%. A line indicates one run.
-The graph for accuracy on Hateful Memes exhibits high entropy and has no clear pattern. The same is true for MM-IMDb.
-
+However, these optimized architectures did not outperform simple Late Fusion after pretraining (Table~\ref{tab:results_all_datasets}). Correlation analysis (Table~\ref{tab:optuna-correlation}) showed that for MM-IMDb, later text-stream placements correlated with higher accuracy ($\rho=0.822$, $p<0.001$), consistent with our main finding that Late Fusion is superior.
 
 \begin{table}
   \centering
@@ -1361,25 +1318,90 @@ The graph for accuracy on Hateful Memes exhibits high entropy and has no clear p
   \label{tab:optuna-correlation}
 \end{table}
 
-By computing Spearman correlations between accuracy and the five parameters, the results indicated inclinations for both tasks. While Hateful Memes is task-agnostic, MM-IMDb has clear correlations as shown in Table \ref{tab:optuna-correlation}.  The $p$-values for every parameter are $p>0.05$, hence it has no significant correlation. Conversely, for MM-IMDb $t\_center$ $v\_center$ and $num\_coattn\_layers$
-have significant correlations with $p < 0.01$. Notable is the correlation of $t\_center$ with accuracy with a high correlation of $\rho=0.822$ and high statistical significance. This finding indicates that later cross-attention placements from the text stream go hand in hand with higher accuracy.
+Note that this optimization used fine-tuning-only models due to computational constraints. The results suggest that fine-tuning performance does not reliably predict pretrain+finetune performance.
+
+
+% \section{Architectural Search}
+% \label{sec:optuna-optim}
+% The ViLBERT architecture allows for asymmetric placements for cross-attention placement. In order to get reasonable architectural co-attention placements without optimizing in the vast configuration space, a sophisticated methodology was employed. This approach requires five parameters to construct an attention placement. The parameters are optimized by the Optuna optimization framework \cite{akiba_optuna_2019}.
+% The methodology follows a distributional approach based on standard normal distributions $\mathcal{N}(0, 1)$ and its percent point function (PPF).
+
+% For the cumulative distribution function (CDF) $F_X: \mathbb{R} \rightarrow [0,1]$ of the standard normal distribution, the PPF $Q: [0,1] \rightarrow \mathbb R$ is defined as the inverse of $F_X$:
+
+% \begin{align*}
+%   F_X(k) := P(X\leq k) &= p, \\
+%   Q(p) = F_X^{-1}(p) &= k.
+%   \label{eq:ppf}
+% \end{align*}
+
+% Given a probability $p$ this function $Q$ computes the quantile that satisfies $P(X \leq k) = p$.
+% The five parameters for this approach are:
+
+% \begin{itemize}[noitemsep]
+%   \item $\nu$: number of co-attention layers
+%   \item $\mu_T, \sigma_T$: mean and standard deviation for text stream
+%   \item $\mu_V, \sigma_V$: mean and standard deviation for vision stream
+% \end{itemize}
+% For the desired amount of co-attentions, $\nu$, $\nu$ equidistant probabilities $p_i$ are computed in the interval $[0,1]$
+% \begin{gather*}
+%   p_i = \frac{i+1}{\nu + 1}, \quad i = 1, 2, \dots, \nu \\
+%   t_i = \mu_T + \sigma_T \cdot Q(p_i), \quad i = 1, 2, \dots, \nu\\
+%   v_i = \mu_V + \sigma_V \cdot Q(p_i), \quad i = 1, 2, \dots, \nu.
+% \end{gather*}
+% This process discretizes the two distributions with $\nu$ points, which are then rounded to the nearest integer and clipped to the valid range of layer indices. As the architecture is symmetric, we assert $|V| = |T|$.
+
+
+% Optuna \cite{akiba_optuna_2019} was utilized to optimize the five parameters for Hateful Memes and MM-IMDb based on accuracy. This optimization run used AdamW optimizer with a learning rate of $3.4e-5$. For each task, the model was trained for 7 epochs.
+% For optimization the validation accuracy after 7 epochs was used as objective to maximize.\\
+% After 72 trials/runs the optimization study was stopped. The following section analyzes the results from the optimizations.
+
+% % \begin{figure}[H]
+% %   \centering
+% %   \includegraphics[width=1\textwidth]{res/hm_acc_optuna.png}
+% %   % \includegraphics[width=1\textwidth]{res/mmimdb_acc_optuna.png}
+% %   \caption[Hateful Memes Parallel Coordinate]{Hateful Memes Parallel Coordinate: shows different configurations and their results. On the left there are the negated values for accuracy, the bold marker indicates the selection of the best 50\%. One line indicates one run. }
+
+% %   \label{fig:optuna}
+% % \end{figure}
+
+
+
+% % For both tasks, there is no clear best configuration as shown in Figure~\ref{fig:optuna}.
+% % This graph shows different configurations and their results. On the left there are the negated values for accuracy, the violet marker indicates the selection of the best 50\%. A line indicates one run.
+% % The graph for accuracy on Hateful Memes exhibits high entropy and has no clear pattern. The same is true for MM-IMDb.
+
+% However, the optimized architectures resulted in effectively lower performance to adhoc placements like middle and late fusion. This suggests that finetuning-only performance does not predict pretrain+finetune.
+
+
+% \begin{table}
+%   \centering
+%   \begin{tabular}{l|cc|cc}
+%     \textbf{Parameter} & \multicolumn{2}{c|}{\textbf{Hateful Memes}} & \multicolumn{2}{c}{\textbf{MM-IMDb}} \\
+%     & \textbf{$\varrho$} & \textbf{p-value} & \textbf{$\varrho$} & \textbf{p-value} \\
+%     \hline
+%     num\_coattn\_layers & -0.119 & 0.348 & -0.309 & 0.013 \\
+%     t\_center & 0.020 & 0.874 & 0.822 & <0.001 \\
+%     t\_spread & 0.218 & 0.084 & -0.021 & 0.869 \\
+%     v\_center & 0.138 & 0.279 & 0.339 & 0.006 \\
+%     v\_spread & -0.135 & 0.287 & -0.110 & 0.385 \\
+%   \end{tabular}
+%   \caption[Correlation of Hyperparameters (Optuna)]{Pearson correlation coefficients (r) and p-values between hyper-parameters and task accuracy. }
+%   \label{tab:optuna-correlation}
+% \end{table}
+
+% By computing Spearman correlations between accuracy and the five parameters, the results indicated inclinations for both tasks. While Hateful Memes is task-agnostic, MM-IMDb has clear correlations as shown in Table \ref{tab:optuna-correlation}.  The $p$-values for every parameter are $p>0.05$, hence it has no significant correlation. Conversely, for MM-IMDb $t\_center$ $v\_center$ and $num\_coattn\_layers$
+% have significant correlations with $p < 0.01$. Notable is the correlation of $t\_center$ with accuracy with a high correlation of $\rho=0.822$ and high statistical significance. This finding indicates that later cross-attention placements from the text stream go hand in hand with higher accuracy.
 
 
 
 
-Note here that the results from this optimization analysis were derived from models which were not pretrained. Due to the lack of computational resources we assumed that good performance on a fine-tuning-only model, implies good performance on a pretrained model. But there are no signs for this assumption to hold true and remains an open question.
+% Note here that the results from this optimization analysis were derived from models which were not pretrained. Due to the lack of computational resources we assumed that good performance on a fine-tuning-only model, implies good performance on a pretrained model. But there are no signs for this assumption to hold true and remains an open question.
 
 
 
 
-\section{Explored But Not Pursued}
+\section{Alternative Pretraining Approaches}
 \label{sec:explored_not_pursued}
-%mention:
-% - contrastive
-% - pretraining with different tasks => bad results
-%
-
-Throughout this thesis, various interesting avenues emerged, but most of them could not be pursued due to the limited time frame. As this research area is still in its infancy with many unsolved questions and experimenting thoroughly requires substantial time due to the nature of computational cost of training large models, some ideas had to be left out. This section mentions some of the ideas that were explored but not pursued further.
 
 
 In the pretraining phase, some experiments with only a subset of the three pretraining tasks were conducted. The idea was to see whether multimodal pretraining requires MLM and MIM, or can be performed with Alignment-Prediction (AP) only. It turned out that AP-only failed to converge. Even with sufficiently large training sets (300k of CC, for 4 epochs), no accuracy improvement was observed. The loss remained constant at $0.69 \approx log(2)$. When adding the two other objectives, training converged successfully as the AP task achieved an accuracy of around 90~\%.
@@ -1400,18 +1422,60 @@ The dual-stream approach for V\&L architectures has the drawback that there is n
 In order to utilize all the information acquired in the multimodal training process, the transformed and coordinated representations require a fusion step. Supplementary to this thesis a handful of experiments were conducted on three different methods:
 \\
 \\
-i)   Hadamard product $text \odot image$,
-ii)  Summation $text + image$ and
-iii) Concatenation $[text; image]$.
+1)   Hadamard product $text \odot image$,
+2)  Summation $text + image$ and
+3) Concatenation $[text; image]$.
 \\
 Experiments on unpretrained models on Hateful Memes showed similar downstream performance for every method. Summing and Hadamard-product had similar trajectories in terms of train- and validation loss, while concatenation required more epochs to converge.
 
 
 \chapter{Detailed Results}
-\section{Detailed Results}
-In this section all metrics are reported for each dataset in a single comprehensive table. Each evaluation clearly shows that \textbf{Late Fusion} outperforms all other fusion strategies across all datasets.
 
-\begin{table}[h]
+This appendix provides supplementary results including statistical tests, layer-wise alignment matrices, and effective dimensionality analysis across all configurations.
+
+\section{T-Test for Cross-Attention Effect}
+\label{sec:t-test-cross-attention}
+
+To statistically test the effect of cross-attention on RAM, we constructed a t-test. The Table~\ref{tab:crossattn_effect_all} details the results of this experiment. Notable is that the effect is task dependent.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lccccc}
+\hline
+\textbf{Metric} & \textbf{Mean (No CA)} & \textbf{Mean (CA)} & \textbf{$\Delta$ (No CA)} & \textbf{$\Delta$ (CA)} & \textbf{p-value} \\
+\hline
+\multicolumn{6}{c}{\textit{Hateful Memes}} \\
+\hline
+CKA         & 0.079 & 0.301 & 0.014 & 0.181 & <0.001*** \\
+mkNN        & 0.062 & 0.158 & 0.003 & 0.066 & <0.001*** \\
+SVCCA       & 0.189 & 0.419 & 0.016 & 0.158 & <0.001*** \\
+OP          & 13.38 & 22.41 & 1.74  & 5.12  & <0.001*** \\
+\textbf{AUROC} & \textbf{0.646} & \textbf{0.720} & \textbf{0.011} & \textbf{0.031} & \textbf{<0.001***} \\
+\hline
+\multicolumn{6}{c}{\textit{MM-IMDb}} \\
+\hline
+CKA         & 0.175 & 0.634 & 0.021 & 0.310 & <0.001*** \\
+mkNN        & 0.118 & 0.373 & 0.007 & 0.154 & <0.001*** \\
+SVCCA       & 0.266 & 0.681 & 0.016 & 0.188 & <0.001*** \\
+OP          & 12.38 & 15.41 & 2.80  & 2.43  & 0.416 \\
+\textbf{F1-Macro} & \textbf{0.409} & \textbf{0.531} & \textbf{0.056} & \textbf{0.023} & \textbf{0.005**} \\
+\hline
+\multicolumn{6}{c}{\textit{UPMC-Food101}} \\
+\hline
+CKA         & 0.126 & 0.488 & 0.018 & 0.196 & <0.001*** \\
+mkNN        & 0.115 & 0.320 & 0.007 & 0.104 & <0.001*** \\
+SVCCA       & 0.198 & 0.487 & 0.023 & 0.154 & <0.001*** \\
+OP          & 14.18 & 19.31 & 2.22  & 3.79  & 0.002** \\
+\textbf{Accuracy} & \textbf{0.837} & \textbf{0.897} & \textbf{0.020} & \textbf{0.017} & \textbf{0.582} \\
+\hline
+\multicolumn{6}{l}{\footnotesize CA = Cross-Attention; $\Delta$ = mean consecutive layer difference; n=117 (No CA), n=27 (CA)}\\
+\multicolumn{6}{l}{\footnotesize **p < 0.01, ***p < 0.001}\\
+\end{tabular}
+\caption[Detailed Cross-Attention's impact on Alignment]{Effect of cross-attention on alignment metrics across all datasets. Cross-attention significantly increases alignment metrics in all tasks. Note: OP shows no significant difference in MM-IMDb; performance difference not significant in UPMC-Food101 at layer-wise granularity.}
+\label{tab:crossattn_effect_all}
+\end{table}
+
+\begin{table}[htbp]
 \centering
 \begin{tabular}{lccc}
 \hline
@@ -1458,6 +1522,9 @@ Early-Early Fusion   & 0.8998 $\pm$ 0.0006 & 0.8991 $\pm$ 0.0007 & / \\
 O-HM represents the best configuration found by Optuna for Hateful Memes, O-MM for MM-IMDb.}
 \label{tab:detailed_results_all}
 \end{table}
+
+
+Table~\ref{tab:detailed_results_all} provides comprehensive performance metrics across all configurations and datasets.
 
 
 % % Baseline
@@ -1745,86 +1812,84 @@ O-HM represents the best configuration found by Optuna for Hateful Memes, O-MM f
 %   \caption{Late Fusion with CKA loss term in pretraining and fine-tuning}
 % \end{figure}
 
-\section{T-Test for Cross-Attention Effect}
-\label{sec:t-test-cross-attention}
-
-\begin{table}[h]
-\centering
-\begin{tabular}{lccccc}
-\hline
-\textbf{Metric} & \textbf{Mean (No CA)} & \textbf{Mean (CA)} & \textbf{$\Delta$ (No CA)} & \textbf{$\Delta$ (CA)} & \textbf{p-value} \\
-\hline
-\multicolumn{6}{c}{\textit{Hateful Memes}} \\
-\hline
-CKA         & 0.079 & 0.301 & 0.014 & 0.181 & <0.001*** \\
-mkNN        & 0.062 & 0.158 & 0.003 & 0.066 & <0.001*** \\
-SVCCA       & 0.189 & 0.419 & 0.016 & 0.158 & <0.001*** \\
-OP          & 13.38 & 22.41 & 1.74  & 5.12  & <0.001*** \\
-\textbf{AUROC} & \textbf{0.646} & \textbf{0.720} & \textbf{0.011} & \textbf{0.031} & \textbf{<0.001***} \\
-\hline
-\multicolumn{6}{c}{\textit{MM-IMDb}} \\
-\hline
-CKA         & 0.175 & 0.634 & 0.021 & 0.310 & <0.001*** \\
-mkNN        & 0.118 & 0.373 & 0.007 & 0.154 & <0.001*** \\
-SVCCA       & 0.266 & 0.681 & 0.016 & 0.188 & <0.001*** \\
-OP          & 12.38 & 15.41 & 2.80  & 2.43  & 0.416 \\
-\textbf{F1-Macro} & \textbf{0.409} & \textbf{0.531} & \textbf{0.056} & \textbf{0.023} & \textbf{0.005**} \\
-\hline
-\multicolumn{6}{c}{\textit{UPMC-Food101}} \\
-\hline
-CKA         & 0.126 & 0.488 & 0.018 & 0.196 & <0.001*** \\
-mkNN        & 0.115 & 0.320 & 0.007 & 0.104 & <0.001*** \\
-SVCCA       & 0.198 & 0.487 & 0.023 & 0.154 & <0.001*** \\
-OP          & 14.18 & 19.31 & 2.22  & 3.79  & 0.002** \\
-\textbf{Accuracy} & \textbf{0.837} & \textbf{0.897} & \textbf{0.020} & \textbf{0.017} & \textbf{0.582} \\
-\hline
-\multicolumn{6}{l}{\footnotesize CA = Cross-Attention; $\Delta$ = mean consecutive layer difference; n=117 (No CA), n=27 (CA)}\\
-\multicolumn{6}{l}{\footnotesize **p < 0.01, ***p < 0.001}\\
-\end{tabular}
-\caption[Detailed Cross-Attention's impact on Alignment]{Effect of cross-attention on alignment metrics across all datasets. Cross-attention significantly increases alignment metrics in all tasks. Note: Procrustes shows no significant difference in MM-IMDb; performance difference not significant in UPMC-Food101 at layer-wise granularity.}
-\label{tab:crossattn_effect_all}
-\end{table}
 
 
-\subsection{RAM Matrices}
+\clearpage
+
+
+\section{RAM Matrices}
 \label{fig:ram}
-\begin{figure}[H]
-  \begin{subfigure}{0.48\linewidth}
+These matrices show layer-to-layer CKA similarity. The left plot shows cross-modal alignment (text vs. vision layers), while the middle and right plots show intra-modal consistency. High values in the vision-to-vision plot for Early Fusion (layers 6-12) indicate representational stagnation.
+\begin{figure}[ht!]
+  \begin{subfigure}{\linewidth}
     \includegraphics[width=\linewidth]{res/20251227_ram_matrix/pretrained_early_fusion_hateful_memes/0/latefusion_hm_cka_matrices.png}
     \caption{HM: Early Fusion}
   \end{subfigure}
   \hfill
-  \begin{subfigure}{0.48\linewidth}
-    \includegraphics[width=\linewidth]{res/20251227_ram_matrix/pretrained_late_fusion_hateful_memes/0/latefusion_hm_cka_matrices.png}
-    \caption{HM: Late Fusion}
-  \end{subfigure}
-  \vspace{0.5cm}
-  \begin{subfigure}{0.48\linewidth}
+  \begin{subfigure}{\linewidth}
     \includegraphics[width=\linewidth]{res/20251227_ram_matrix/pretrained_early_fusion_mm_imdb/0/latefusion_hm_cka_matrices.png}
     \caption{MM-IMDb: Early Fusion}
   \end{subfigure}
-  \hfill
-  \begin{subfigure}{0.48\linewidth}
-    \includegraphics[width=\linewidth]{res/20251227_ram_matrix/pretrained_late_fusion_mm_imdb/0/latefusion_hm_cka_matrices.png}
-    \caption{MM-IMDb: Late Fusion}
-    \end{subfigure}
-  \vspace{0.5cm}
-  \begin{subfigure}{0.48\linewidth}
+  \begin{subfigure}{\linewidth}
     \includegraphics[width=\linewidth]{res/20251227_ram_matrix/pretrained_early_fusion_upmc_food/0/latefusion_hm_cka_matrices.png}
     \caption{UPMC-Food101: Early Fusion}
   \end{subfigure}
-  \hfill
-  \begin{subfigure}{0.48\linewidth}
+    \caption[Detailed RAM Matrices Early Fusion]{Detailed representational alignment metrics (CKA) for Early Fusion across the three tasks. Each figure shows three plots. Left: CKA matrix between all layers of both modalities; Middle: Intra-modality similarity for text; Right: Intra-modality similarity for vision.}
+\end{figure}
+
+  \begin{figure}[ht!]
+  \begin{subfigure}{\linewidth}
+    \includegraphics[width=\linewidth]{res/20251227_ram_matrix/pretrained_late_fusion_hateful_memes/0/latefusion_hm_cka_matrices.png}
+    \caption{HM: Late Fusion}
+  \end{subfigure}
+  \begin{subfigure}{\linewidth}
+    \includegraphics[width=\linewidth]{res/20251227_ram_matrix/pretrained_late_fusion_mm_imdb/0/latefusion_hm_cka_matrices.png}
+    \caption{MM-IMDb: Late Fusion}
+    \end{subfigure}
+  \begin{subfigure}{\linewidth}
     \includegraphics[width=\linewidth]{res/20251227_ram_matrix/pretrained_late_fusion_upmc_food/0/latefusion_hm_cka_matrices.png}
     \caption{UPMC-Food101: Late Fusion}
   \end{subfigure}
+      \caption[Detailed RAM Matrices Late Fusion]{Detailed representational alignment metrics (CKA) for Late Fusion across the three tasks. Each figure shows three plots. Left: CKA matrix between all layers of both modalities; Middle: Intra-modality similarity for text; Right: Intra-modality similarity for vision.}
+  \end{figure}
 
-  \caption[Detailed RAM Matrices]{Detailed representational alignment metrics (CKA) for Early Fusion (left) and Late Fusion (right) across the three tasks. Each figure shows three plots. Left: CKA matrix between all layers of both modalities; Middle: Intra-modality similarity for text; Right: Intra-modality similarity for vision.}
-\end{figure}
+% \subsection{RAM Matrices}
+% \label{fig:ram}
+% \begin{figure}[H]
+%   \begin{subfigure}{0.48\linewidth}
+%     \includegraphics[width=\linewidth]{res/20251227_ram_matrix/pretrained_early_fusion_hateful_memes/0/latefusion_hm_cka_matrices.png}
+%     \caption{HM: Early Fusion}
+%   \end{subfigure}
+%   \hfill
+%   \begin{subfigure}{0.48\linewidth}
+%     \includegraphics[width=\linewidth]{res/20251227_ram_matrix/pretrained_late_fusion_hateful_memes/0/latefusion_hm_cka_matrices.png}
+%     \caption{HM: Late Fusion}
+%   \end{subfigure}
+%   \vspace{0.5cm}
+%   \begin{subfigure}{0.48\linewidth}
+%     \includegraphics[width=\linewidth]{res/20251227_ram_matrix/pretrained_early_fusion_mm_imdb/0/latefusion_hm_cka_matrices.png}
+%     \caption{MM-IMDb: Early Fusion}
+%   \end{subfigure}
+%   \hfill
+%   \begin{subfigure}{0.48\linewidth}
+%     \includegraphics[width=\linewidth]{res/20251227_ram_matrix/pretrained_late_fusion_mm_imdb/0/latefusion_hm_cka_matrices.png}
+%     \caption{MM-IMDb: Late Fusion}
+%     \end{subfigure}
+%   \vspace{0.5cm}
+%   \begin{subfigure}{0.48\linewidth}
+%     \includegraphics[width=\linewidth]{res/20251227_ram_matrix/pretrained_early_fusion_upmc_food/0/latefusion_hm_cka_matrices.png}
+%     \caption{UPMC-Food101: Early Fusion}
+%   \end{subfigure}
+%   \hfill
+%   \begin{subfigure}{0.48\linewidth}
+%     \includegraphics[width=\linewidth]{res/20251227_ram_matrix/pretrained_late_fusion_upmc_food/0/latefusion_hm_cka_matrices.png}
+%     \caption{UPMC-Food101: Late Fusion}
+%   \end{subfigure}
 
-\subsection{Maturity Results}
 
-\begin{figure}[H]
+\section{Intra-modal CKA Evolution}
+These plots show how consecutive-layer similarity evolves across the network, revealing where major representational changes occur.
+\begin{figure}[htbp]
   \begin{subfigure}{\linewidth}
     \includegraphics[width=\linewidth]{./res/20251811_metric_evolution/pretrained_early_fusion/intra_modal_cka.png}
   \end{subfigure}
@@ -1840,11 +1905,11 @@ OP          & 14.18 & 19.31 & 2.22  & 3.79  & 0.002** \\
   \label{fig:intra_modal_cka_evolution-all_tasks}
 \end{figure}
 
-\subsection{Effective Dimensionality Results}
+\section{Effective Dimensionality Results}
 
-The computed effective dimensionality of latents has similar trends across all datasets.
+The computed effective dimensionality of representations has similar trends across all datasets. Up to the cross-modal interaction , the effective dimensionality of the vision stream rises. At the stages of cross-attention placements, both streams undergo major restructuring.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \begin{subfigure}{\linewidth}
     \includegraphics[width=\linewidth]{./res/20251811_dim_red/early_fusion/dimension_reduction.png}
   \end{subfigure}
@@ -1860,7 +1925,7 @@ The computed effective dimensionality of latents has similar trends across all d
   \label{fig:effective_dimensionality_evolution_all_tasks}
 \end{figure}
 
-\subsubsection{Baselines}
+\subsection{Baselines}
 Cross-modal interactions in Early, Middle and Late Fusion induce a dimensionality reduction.
 However, the baselines show a more nuanced picture.
 Whilst both configurations show similar trends of effective dimensionality for text, vision differs significantly and helps identify a more general pattern.
@@ -1870,7 +1935,7 @@ Baseline 1's trajectory for vision remains limited and never reaches dimensions 
 
 Baseline 2, on the other hand, is constrained by the necessity to align both modalities at all layers. This leads to coupled representations that differ from the autonomous behavior of Baseline 1. While the effective dimensionality for vision decreases steadily due to this constraint, the final representations remain higher in comparison to Baseline 1, suggesting that the continuous interaction provides structural support.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
   \begin{subfigure}{\linewidth}
     \includegraphics[width=\linewidth]{res/20251811_dim_red/baseline/dimension_reduction.png}
