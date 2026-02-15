@@ -1,0 +1,275 @@
+%% Begin slides template file
+\documentclass[11pt,t,usepdftitle=false,aspectratio=169]{beamer}
+
+\usetheme[nototalframenumber,foot,logo]{uibk}
+\usepackage{subcaption}
+\setbeamercolor{verbcolor}{fg=uibkorange}
+\setbeamertemplate{footline}{}
+
+\bibliographystyle{plain}
+
+
+%% information for the title page ('short title' is the pdf-title that is shown in viewer's titlebar)
+\title[Your Short Title Here]{Probing Layer-wise Alignment Depth in Multimodal Transformers}
+\subtitle{Final Presentation}
+% \URL{www.uibk.ac.at/statistics}
+
+\author[Cedric Immanuel Sillaber]{Cedric Immanuel Sillaber
+\hfill \small Supervisor: Prof. Antonio Rodriguez-Sanchez
+}
+%('short author' is the pdf-metadata Author)
+%% If multiple authors are required and the font size is too large you
+%% can overrule the font size of author and url by calling:
+\setbeamerfont{author}{size*={10pt}{10pt},series=\mdseries}
+%\setbeamerfont{url}{size*={10pt}{10pt},series=\mdseries}
+%\URL{}
+%\subtitle{}#
+
+
+% rough structure of final presentation:
+% - introduction: what is multimodality, what are encoders, what are transformers.
+% - dual stream architecture for multimodality learning
+% - what is the problem there? what is optimal depth
+% - experiments: datasets used, what are the goals of the tasks^
+% - results - latefusion wins, why that is also intuitive
+%    - crossattention increases similarity
+%    - but also really restructures the space
+% - further: what could cause the dimensionality collapse?
+% - conclusio.
+
+
+\date{\today}
+
+\headerimage{4}
+
+\begin{document}
+
+\maketitle
+
+\subsection{Introduction}
+
+\begin{frame}
+   \frametitle{Overview}
+   \textbf{ML Models combine different modalities}
+   % \textbf{Representation Learning:} Generate vectors from multiple modalities
+   \begin{itemize}
+      \item utilize information from two multiple modalities like text and vision
+      \item Theoretical hard to combine different formats
+      \item Transformer implicitly learn to bring modalities together
+      \item \textbf{Alignment is not well understood}
+   \end{itemize}
+
+      \begin{center}
+      \includegraphics[width=0.35\textwidth]{res/woman_reading_newspaper.png}\\
+      \tiny \color{gray} Source: \cite{piazza}
+      % \includegraphics[
+         %    width=0.5\textwidth
+         % ]{res/vqa.png}
+      \end{center}
+
+
+
+
+
+   % \textbf{The Challenge:} Models that combine images and text are "black boxes"
+   % \begin{itemize}
+   %    % \item ViLBERT and similar models use coattention at \textbf{all layers}
+   %    \item Current approach: place attention everywhere and hope for the best
+   %    \item But which layers are actually critical for cross-modal alignment?
+   % \end{itemize}
+
+
+   % \textbf{Goal:} Understand where alignment really happens
+   % \bigskip
+   % \begin{center}
+   %    \includegraphics[width=0.35\textwidth]{res/woman_reading_newspaper.png}\\
+   %    \tiny \color{gray} Source: \cite{piazza}
+   %    % \includegraphics[
+   %       %    width=0.5\textwidth
+   %       % ]{res/vqa.png}
+   %    \end{center}
+
+
+\end{frame}
+
+
+\begin{frame}
+
+   \frametitle{Representation Learning}
+      \textbf{Goal:} Generate useful vector representations from multiple modalities
+      \begin{itemize}
+         \item Vector used for downstream tasks (vector db, classification, regression, \dots)
+         \item Vectors have high dimensionality ($n=768$)
+         \item Encoder-only Transformer
+      \end{itemize}
+
+      \begin{center}
+         \includegraphics[width=0.65\textwidth]{res/representation-learning.drawio.png}
+          \tiny \color{gray} Source: \cite{piazza}
+      \end{center}
+
+
+   % \frametitle{Multimodality: Combining Different Data Types}
+
+   % \begin{block}{Multimodality}
+   %    Different ways of representing the same information: text, images, audio, etc.
+   % \end{block}
+
+   % \bigskip
+
+   % \textbf{Why this matters for AI:}
+   % \begin{itemize}
+   %    \item Humans naturally combine senses - we see, taste and feel apple => "appleness"
+   %    \item AI models struggle: text is sequential, images are spatial grids
+   %    % \item Current solution: throw attention mechanisms at everything
+   % \end{itemize}
+
+   % % \begin{center}
+   % % \includegraphics[width=0.2\textwidth]{./res/modality-human.png}\\
+   % % \tiny \color{gray} Source: \cite{piazza}
+   % % \end{center}
+
+\end{frame}
+
+
+\begin{frame}
+   \frametitle{ViLBERT Architecture}
+   \begin{itemize}
+      \item Two streams: one for each modality (vision and text)
+      \item Each stream encoded separately with transformer layers
+      \item 12 transformer blocks in each stream
+      \item Cross-attention enables flow between modalities
+   \end{itemize}
+   \begin{center}
+      \includegraphics[width=1\textwidth]{./res/multimodal-coattention.png}
+      \tiny \color{gray} Source: \cite{lu2019vilbert}
+   \end{center}
+\end{frame}
+
+\begin{frame}
+   \frametitle{Representational Alignment}
+   \textbf{Quantitative Analysis of Alignment}
+
+   \begin{itemize}
+      \item (dis)similarity metric to compare two representation spaces
+      \item used four metrics (Orthogonal Procrustes, SVCCA, mkNN, CKA)
+      \item $cka(\mathbf{R_1}, \mathbf{R_2}) \in [0, 1]$
+   \end{itemize}
+
+   \textbf{Example}: Orthogonal Procrustes: $ \min_{\mathbf{Q}} || \mathbf{R_1} \mathbf{Q} - \mathbf{R_2} ||_F$
+
+   \begin{center}
+      \includegraphics[width=0.5\textwidth]{res/o_procrustes_visualization.png} \\
+      \tiny \color{gray} Source: \cite{simon2018procrustes}
+   \end{center}
+\end{frame}
+
+
+\begin{frame}
+   \frametitle{Methodology}
+   \textbf{Pretraining:} Conceptual Captions, similar to BERT's tasks
+   \textbf{Finetuning:} Hateful Memes, MM-IMDb, UPMC-Food 101
+   \begin{itemize}
+      \item Hateful Memes (classificati
+      % \item NLVR2: Natural Language for Visual Reasoning (binary classification)
+      % \item Flickr30k: Image-Text Retrieval (ranking)
+   \end{itemize}
+
+   vary cross-attention placement: Early, Middle and Late Fusion
+
+   calculate representational alignment metrics at every layer
+
+
+
+\end{frame}
+
+\begin{frame}
+   \frametitle{Late Fusion wins 1}
+
+   \begin{table}[h]
+      \centering
+      \begin{tabular}{lc}
+      \hline
+      Model & AUROC \\
+      \hline
+      Baseline 1 & $0.6542 \pm 0.0016$ \\
+      Early Fusion & $0.7226 \pm 0.0034$ \\
+      Middle Fusion & $0.7497 \pm 0.0090$ \\
+      \textbf{Late Fusion} & $\mathbf{0.7637 \pm 0.0041}$ \\
+      Baseline 2 & $0.7074 \pm 0.0013$ \\
+      \hline
+      \end{tabular}
+      % \caption{Your caption here}
+
+   \end{table}
+
+\end{frame}
+
+\begin{frame}
+   \frametitle{Late Fusion wins 2}
+   \begin{figure}
+      \centering
+      \begin{subfigure}{0.49\linewidth}
+         \includegraphics[width=\linewidth]{./res/20251010-234252_pretrained_early_fusion/all_metrics_vs_auc_hateful_memes.png}
+         \caption{Early Fusion}
+      \end{subfigure}
+      \hfill
+      \begin{subfigure}{0.49\linewidth}
+         \includegraphics[width=\linewidth]{./res/20251013-010227_pretrained_late_fusion/all_metrics_vs_auc_hateful_memes.png}
+         \caption{Late Fusion}
+      \end{subfigure}
+      \caption[Linear Probing Early vs. Late Fusion]{\textbf{Hateful Memes:} Early vs. Late Fusion}
+   \end{figure}
+
+\end{frame}
+
+
+\begin{frame}
+   \frametitle{Why Does Late Fusion Win?}
+
+   \textbf{Key Finding:} Early Fusion causes severe dimensionality collapse
+
+   \begin{itemize}
+      \item Vision stream drops from $\sim$150 to $\sim$20 dimensions (87\% reduction)
+      \item Collapse is \textbf{permanent} - never recovers
+      \item Late Fusion preserves high dimensionality (150-200) before fusion
+   \end{itemize}
+
+   % \begin{center}
+   %    \includegraphics[width=0.8\textwidth]{./res/effective_dimensionality_comparison.png}
+   % \end{center}
+
+\end{frame}
+
+\begin{frame}
+   \frametitle{Research Question}
+   % Where is alignment between modalities happening?
+   At what depth is cross-modal alignment most effective?
+
+   \bigskip
+   \textbf{Specific Investigations:}
+   \begin{itemize}
+      \item Which layers are critical for performance?
+      \item Effect of layer depth for different downstream tasks?
+      \item Asymmetries between vision and text alignment?
+   \end{itemize}
+
+   \bigskip
+   $\Rightarrow$ \textbf{Systematic coattention depth analysis through layer manipulation}
+\end{frame}
+
+
+
+
+\begin{frame}
+   \frametitle{Summary: Probing Alignment Depth}
+
+
+\end{frame}
+
+\bibliography{bibtex.bib}
+
+\end{document}
+
+
+
