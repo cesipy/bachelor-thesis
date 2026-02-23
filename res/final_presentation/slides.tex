@@ -15,7 +15,8 @@
 % \URL{www.uibk.ac.at/statistics}
 
 \author[Cedric Immanuel Sillaber]{Cedric Immanuel Sillaber
-\hfill \small Supervisor: Prof. Antonio Rodriguez-Sanchez
+\hfill \small Supervisors: Javier Urena Santiago
+\hfill \small Prof. Antonio Rodriguez-Sanchez \\
 }
 %('short author' is the pdf-metadata Author)
 %% If multiple authors are required and the font size is too large you
@@ -107,43 +108,46 @@
          \includegraphics[width=0.65\textwidth]{res/representation-learning.drawio.png}
           \tiny \color{gray} Source: \cite{piazza}
       \end{center}
-
-
-   % \frametitle{Multimodality: Combining Different Data Types}
-
-   % \begin{block}{Multimodality}
-   %    Different ways of representing the same information: text, images, audio, etc.
-   % \end{block}
-
-   % \bigskip
-
-   % \textbf{Why this matters for AI:}
-   % \begin{itemize}
-   %    \item Humans naturally combine senses - we see, taste and feel apple => "appleness"
-   %    \item AI models struggle: text is sequential, images are spatial grids
-   %    % \item Current solution: throw attention mechanisms at everything
-   % \end{itemize}
-
-   % % \begin{center}
-   % % \includegraphics[width=0.2\textwidth]{./res/modality-human.png}\\
-   % % \tiny \color{gray} Source: \cite{piazza}
-   % % \end{center}
-
 \end{frame}
 
 
+% \begin{frame}
+%    \frametitle{ViLBERT Architecture}
+%    \begin{itemize}
+%       \item Two streams: one for each modality (vision and text)
+%       \item Each stream encoded separately with transformer layers
+%       \item 12 transformer blocks in each stream
+%       \item Cross-attention enables flow between modalities
+%    \end{itemize}
+%    \begin{center}
+%       \includegraphics[width=0.3\textwidth]{./res/vilbert-architecture.drawio.png}
+%       % \includegraphics[width=1\textwidth]{./res/multimodal-coattention.png}
+%       % \tiny \color{gray} Source: \cite{lu2019vilbert}
+%    \end{center}
+% \end{frame}
+
 \begin{frame}
-   \frametitle{ViLBERT Architecture}
-   \begin{itemize}
-      \item Two streams: one for each modality (vision and text)
-      \item Each stream encoded separately with transformer layers
-      \item 12 transformer blocks in each stream
-      \item Cross-attention enables flow between modalities
-   \end{itemize}
-   \begin{center}
-      \includegraphics[width=1\textwidth]{./res/multimodal-coattention.png}
-      \tiny \color{gray} Source: \cite{lu2019vilbert}
-   \end{center}
+   \frametitle{Dual-Stream Architecture \& Research Question}
+   \begin{columns}
+      \begin{column}{0.55\textwidth}
+         \begin{itemize}
+            \item Two streams: vision (ViT) and text (BERT)
+            \item 12 transformer blocks/stream
+            \item Cross-attention bridges the two streams
+            \item \textbf{Key question:} where should cross-attention be placed?
+            \begin{itemize}
+               \item Early Fusion: layers 4-6
+               \item Middle Fusion: layers 7-9
+               \item Late Fusion: layers 10-12
+            \end{itemize}
+         \end{itemize}
+      \end{column}
+      \begin{column}{0.45\textwidth}
+         \begin{center}
+            \includegraphics[width=0.8\textwidth]{./res/vilbert-architecture.drawio.png}
+         \end{center}
+      \end{column}
+   \end{columns}
 \end{frame}
 
 \begin{frame}
@@ -153,10 +157,10 @@
    \begin{itemize}
       \item (dis)similarity metric to compare two representation spaces
       \item used four metrics (Orthogonal Procrustes, SVCCA, mkNN, CKA)
-      \item $cka(\mathbf{R_1}, \mathbf{R_2}) \in [0, 1]$
+      \item $cka(\mathbf{A}, \mathbf{B}) \in [0, 1]$
    \end{itemize}
 
-   \textbf{Example}: Orthogonal Procrustes: $ \min_{\mathbf{Q}} || \mathbf{R_1} \mathbf{Q} - \mathbf{R_2} ||_F$
+   \textbf{Example}: Orthogonal Procrustes: $ \min_{\mathbf{Q}} || \mathbf{A} \mathbf{Q} - \mathbf{B} ||_F$
 
    \begin{center}
       \includegraphics[width=0.5\textwidth]{res/o_procrustes_visualization.png} \\
@@ -167,24 +171,23 @@
 
 \begin{frame}
    \frametitle{Methodology}
-   \textbf{Pretraining:} Conceptual Captions, similar to BERT's tasks
-   \textbf{Finetuning:} Hateful Memes, MM-IMDb, UPMC-Food 101
+   \textbf{Three datasets} with varying modality redundancy:
    \begin{itemize}
-      \item Hateful Memes (classificati
-      % \item NLVR2: Natural Language for Visual Reasoning (binary classification)
-      % \item Flickr30k: Image-Text Retrieval (ranking)
+      \item \textbf{UPMC-Food101}:  recipes + food images, high redundancy (easy)
+      \item \textbf{MM-IMDb}:  movie plots + posters, moderate redundancy
+      \item \textbf{Hateful Memes}:  text + image, often contradictory (hard)
    \end{itemize}
 
-   vary cross-attention placement: Early, Middle and Late Fusion
-
-   calculate representational alignment metrics at every layer
-
-
-
+   \textbf{Analysis:}
+   \begin{itemize}
+      \item 8 cross-attention configurations pretrained + finetuned on all three
+      \item Measure alignment metrics (CKA, SVCCA, mkNN, OP) at every layer
+      \item Layer-wise linear probing to track task performance per layer
+   \end{itemize}
 \end{frame}
 
 \begin{frame}
-   \frametitle{Late Fusion wins 1}
+   \frametitle{Late Fusion Outperforms Across All Tasks}
 
    \begin{table}[h]
       \centering
@@ -192,21 +195,24 @@
       \hline
       Model & AUROC \\
       \hline
-      Baseline 1 & $0.6542 \pm 0.0016$ \\
+      No Cross-Attention & $0.6542 \pm 0.0016$ \\
       Early Fusion & $0.7226 \pm 0.0034$ \\
       Middle Fusion & $0.7497 \pm 0.0090$ \\
       \textbf{Late Fusion} & $\mathbf{0.7637 \pm 0.0041}$ \\
-      Baseline 2 & $0.7074 \pm 0.0013$ \\
+      Full Cross-Attention & $0.7074 \pm 0.0013$ \\
       \hline
-      \end{tabular}
-      % \caption{Your caption here}
+   \end{tabular}
+   \caption{n=3 on Hateful Memes}
+
+
+
 
    \end{table}
 
 \end{frame}
 
 \begin{frame}
-   \frametitle{Late Fusion wins 2}
+   \frametitle{Cross-Attention Increases Alignment}
    \begin{figure}
       \centering
       \begin{subfigure}{0.49\linewidth}
@@ -218,53 +224,77 @@
          \includegraphics[width=\linewidth]{./res/20251013-010227_pretrained_late_fusion/all_metrics_vs_auc_hateful_memes.png}
          \caption{Late Fusion}
       \end{subfigure}
-      \caption[Linear Probing Early vs. Late Fusion]{\textbf{Hateful Memes:} Early vs. Late Fusion}
+      % \caption[Linear Probing Early vs. Late Fusion]{\textbf{Hateful Memes:} Early vs. Late Fusion}
    \end{figure}
+   \textbf{Early Fusion:} premature, noisy alignment \quad \textbf{Late Fusion:} alignment spike at layers 10--12
 
 \end{frame}
 
 
 \begin{frame}
    \frametitle{Why Does Late Fusion Win?}
-
+   \textbf{Experiment:} Dimensionality Reduction to keep 95\% of variance
    \textbf{Key Finding:} Early Fusion causes severe dimensionality collapse
 
    \begin{itemize}
       \item Vision stream drops from $\sim$150 to $\sim$20 dimensions (87\% reduction)
-      \item Collapse is \textbf{permanent} - never recovers
       \item Late Fusion preserves high dimensionality (150-200) before fusion
    \end{itemize}
 
-   % \begin{center}
-   %    \includegraphics[width=0.8\textwidth]{./res/effective_dimensionality_comparison.png}
-   % \end{center}
+   \begin{figure}
+      \centering
+      \begin{subfigure}{0.49\linewidth}
+         \includegraphics[width=0.8\textwidth]{./res/20252611_single_plots/dim_red/early_fusion.png}
+      \end{subfigure}
+      \hfill
+      \begin{subfigure}{0.49\linewidth}
+         \includegraphics[width=0.8\textwidth]{./res/20252611_single_plots/dim_red/late_fusion.png}
+      \end{subfigure}
+   \end{figure}
+
 
 \end{frame}
 
-\begin{frame}
-   \frametitle{Research Question}
-   % Where is alignment between modalities happening?
-   At what depth is cross-modal alignment most effective?
 
-   \bigskip
-   \textbf{Specific Investigations:}
+\begin{frame}
+   \frametitle{Collapse Hypothesis}
+   \textbf{Discrepancies between text and image tokenizations}
    \begin{itemize}
-      \item Which layers are critical for performance?
-      \item Effect of layer depth for different downstream tasks?
-      \item Asymmetries between vision and text alignment?
+      \item Text tokens have high semantic information, vision patches are noisy
+      \item Image patches are noisy and high entropy
+      \item ViT needs more layers to extract high-level features
+      \item Early Fusion forces alignment \textbf{before vision is ready}
    \end{itemize}
 
-   \bigskip
-   $\Rightarrow$ \textbf{Systematic coattention depth analysis through layer manipulation}
+   \begin{figure}
+      \centering
+      \begin{subfigure}[b]{0.48\textwidth}
+         \centering
+         \includegraphics[width=\linewidth]{./res/24165_patches.png}
+         \caption{Visual Embeddings (Patches)}
+      \end{subfigure}
+      \hfill
+      \begin{subfigure}[b]{0.48\textwidth}
+         \centering
+         \includegraphics[width=\linewidth]{./res/tokenizer.png}
+         \caption{Text Embeddings (Tokens)}
+      \end{subfigure}
+   %  \caption[Abstraction Level Contrast]{Contrast in abstraction level. (a) A single visual patch contains low-level pixel information with high noise. (b) A single text token conveys a distinct semantic concept.}
+   \end{figure}
+
 \end{frame}
 
 
 
 
 \begin{frame}
-   \frametitle{Summary: Probing Alignment Depth}
-
-
+   \frametitle{Summary}
+   \begin{itemize}
+      \item \textbf{Late Fusion consistently outperforms} across all tasks (2--5\% gain)
+      \item Cross-attention \textbf{sharply increases} alignment — later placement, stronger effect
+      \item Early Fusion causes \textbf{permanent dimensionality collapse} in the vision stream
+      \item Alignment--performance correlation is \textbf{task-dependent}: strong for redundant modalities, weak for complex tasks like Hateful Memes
+   \end{itemize}
 \end{frame}
 
 \bibliography{bibtex.bib}
