@@ -15,12 +15,10 @@
 % \URL{www.uibk.ac.at/statistics}
 
 \author[Cedric Immanuel Sillaber]{Cedric Immanuel Sillaber
-\hfill \small Supervisors: Javier Urena Santiago
-\hfill \small Prof. Antonio Rodriguez-Sanchez \\
+\hfill \small Supervisors: Javier Ureña Santiago\\
+\hfill \small Prof. Antonio Rodríguez-Sánchez
 }
-%('short author' is the pdf-metadata Author)
-%% If multiple authors are required and the font size is too large you
-%% can overrule the font size of author and url by calling:
+
 \setbeamerfont{author}{size*={10pt}{10pt},series=\mdseries}
 %\setbeamerfont{url}{size*={10pt}{10pt},series=\mdseries}
 %\URL{}
@@ -54,80 +52,60 @@
    \textbf{ML Models combine different modalities}
    % \textbf{Representation Learning:} Generate vectors from multiple modalities
    \begin{itemize}
-      \item utilize information from two multiple modalities like text and vision
-      \item Theoretical hard to combine different formats
-      \item Transformer implicitly learn to bring modalities together
-      \item \textbf{Alignment is not well understood}
+      \item Utilize information from multiple modalities like text and vision
+      \item Theoretically hard to combine different formats
+      \item Transformers implicitly learn to bring modalities together
+      \item \textbf{Goal of this thesis:} understand where alignment happens
+      % \item \textbf{Alignment is not well understood}
    \end{itemize}
 
-      \begin{center}
-      \includegraphics[width=0.35\textwidth]{res/woman_reading_newspaper.png}\\
-      \tiny \color{gray} Source: \cite{piazza}
-      % \includegraphics[
-         %    width=0.5\textwidth
-         % ]{res/vqa.png}
-      \end{center}
+\begin{figure}
+\centering
+\begin{subfigure}{0.3\textwidth}
+   \centering
+   \includegraphics[width=0.6\linewidth]{./res/apple_pie_1.jpg}
+\end{subfigure}
+\hspace{1cm}
+\begin{subfigure}{0.3\textwidth}
+   \centering
+    \fbox{Vegan Apple Pies: Recipe for Apple Pie}
+\end{subfigure}
+   \tiny \color{gray} \cite{wang_recipe_2015}.
 
+\end{figure}
 
-
-
-
-   % \textbf{The Challenge:} Models that combine images and text are "black boxes"
-   % \begin{itemize}
-   %    % \item ViLBERT and similar models use coattention at \textbf{all layers}
-   %    \item Current approach: place attention everywhere and hope for the best
-   %    \item But which layers are actually critical for cross-modal alignment?
-   % \end{itemize}
-
-
-   % \textbf{Goal:} Understand where alignment really happens
-   % \bigskip
-   % \begin{center}
-   %    \includegraphics[width=0.35\textwidth]{res/woman_reading_newspaper.png}\\
-   %    \tiny \color{gray} Source: \cite{piazza}
-   %    % \includegraphics[
-   %       %    width=0.5\textwidth
-   %       % ]{res/vqa.png}
-   %    \end{center}
 
 
 \end{frame}
+
 
 
 \begin{frame}
 
    \frametitle{Representation Learning}
-      \textbf{Goal:} Generate useful vector representations from multiple modalities
-      \begin{itemize}
-         \item Vector used for downstream tasks (vector db, classification, regression, \dots)
-         \item Vectors have high dimensionality ($n=768$)
-         \item Encoder-only Transformer
-      \end{itemize}
+   \textbf{Goal:} Generate useful vector representations from multiple modalities
+   \begin{itemize}
+      \item Vector used for downstream tasks (vector db, classification, regression, \dots)
+      \item Vectors have high dimensionality ($n=768$)
+      \item Encoder-only Transformer
+   \end{itemize}
 
-      \begin{center}
-         \includegraphics[width=0.65\textwidth]{res/representation-learning.drawio.png}
-          \tiny \color{gray} Source: \cite{piazza}
-      \end{center}
+   \begin{center}
+      \includegraphics[width=0.65\textwidth]{res/representation-learning.drawio.png}\\
+      \tiny \color{gray} \cite{piazza}
+   \end{center}
 \end{frame}
 
+\begin{frame}
+   \frametitle{Text and Vision Encoder}
+   \begin{figure}
+      \includegraphics[width=0.6\textwidth]{./test.pdf}
+   \end{figure}
 
-% \begin{frame}
-%    \frametitle{ViLBERT Architecture}
-%    \begin{itemize}
-%       \item Two streams: one for each modality (vision and text)
-%       \item Each stream encoded separately with transformer layers
-%       \item 12 transformer blocks in each stream
-%       \item Cross-attention enables flow between modalities
-%    \end{itemize}
-%    \begin{center}
-%       \includegraphics[width=0.3\textwidth]{./res/vilbert-architecture.drawio.png}
-%       % \includegraphics[width=1\textwidth]{./res/multimodal-coattention.png}
-%       % \tiny \color{gray} Source: \cite{lu2019vilbert}
-%    \end{center}
-% \end{frame}
+\end{frame}
 
 \begin{frame}
-   \frametitle{Dual-Stream Architecture \& Research Question}
+   \frametitle{Dual-Stream Architecture (ViLBERT)}
    \begin{columns}
       \begin{column}{0.55\textwidth}
          \begin{itemize}
@@ -150,23 +128,6 @@
    \end{columns}
 \end{frame}
 
-\begin{frame}
-   \frametitle{Representational Alignment}
-   \textbf{Quantitative Analysis of Alignment}
-
-   \begin{itemize}
-      \item (dis)similarity metric to compare two representation spaces
-      \item used four metrics (Orthogonal Procrustes, SVCCA, mkNN, CKA)
-      \item $cka(\mathbf{A}, \mathbf{B}) \in [0, 1]$
-   \end{itemize}
-
-   \textbf{Example}: Orthogonal Procrustes: $ \min_{\mathbf{Q}} || \mathbf{A} \mathbf{Q} - \mathbf{B} ||_F$
-
-   \begin{center}
-      \includegraphics[width=0.5\textwidth]{res/o_procrustes_visualization.png} \\
-      \tiny \color{gray} Source: \cite{simon2018procrustes}
-   \end{center}
-\end{frame}
 
 
 \begin{frame}
@@ -180,34 +141,49 @@
 
    \textbf{Analysis:}
    \begin{itemize}
-      \item 8 cross-attention configurations pretrained + finetuned on all three
+      \item 8 cross-attention configurations pretrained + finetuned
       \item Measure alignment metrics (CKA, SVCCA, mkNN, OP) at every layer
-      \item Layer-wise linear probing to track task performance per layer
+      \item Layer-wise linear probing to track performance
    \end{itemize}
 \end{frame}
 
 \begin{frame}
+   \frametitle{Representational Alignment}
+   \textbf{Quantitative Analysis of Alignment}
+
+   \begin{itemize}
+      \item (dis)similarity metric to compare two representation spaces
+      \item used four metrics (Orthogonal Procrustes, SVCCA, mkNN, CKA)
+      \item structural and geometric measures
+   \end{itemize}
+
+   \textbf{Example}: Orthogonal Procrustes: $ \min_{\mathbf{Q}} || \mathbf{A} \mathbf{Q} - \mathbf{B} ||_F$
+
+   \begin{center}
+      \includegraphics[width=0.5\textwidth]{res/o_procrustes_visualization.png} \\
+      \tiny \color{gray} Source: \cite{simon2018procrustes}
+   \end{center}
+\end{frame}
+
+
+\begin{frame}
    \frametitle{Late Fusion Outperforms Across All Tasks}
 
-   \begin{table}[h]
-      \centering
-      \begin{tabular}{lc}
-      \hline
-      Model & AUROC \\
-      \hline
-      No Cross-Attention & $0.6542 \pm 0.0016$ \\
-      Early Fusion & $0.7226 \pm 0.0034$ \\
-      Middle Fusion & $0.7497 \pm 0.0090$ \\
-      \textbf{Late Fusion} & $\mathbf{0.7637 \pm 0.0041}$ \\
-      Full Cross-Attention & $0.7074 \pm 0.0013$ \\
-      \hline
+\begin{table}
+   \centering
+   \begin{tabular}{lccc}
+   \hline
+   Model & HM (AUROC) & MM-IMDb (F1) & Food101 (Acc.) \\
+   \hline
+   No Cross-Attn & $0.654$ & $0.483$ & $0.887$ \\
+   Early Fusion & $0.723$ & $0.512$ & $0.893$ \\
+   Middle Fusion & $0.750$ & $0.533$ & $0.918$ \\
+   \textbf{Late Fusion} & $\mathbf{0.764}$ & $\mathbf{0.545}$ & $\mathbf{0.928}$ \\
+   Full Cross-Attn & $0.707$ & $0.528$ & $0.909$ \\
+   \hline
    \end{tabular}
-   \caption{n=3 on Hateful Memes}
-
-
-
-
-   \end{table}
+   \caption{n=3 seeds per configuration}
+\end{table}
 
 \end{frame}
 
@@ -226,19 +202,20 @@
       \end{subfigure}
       % \caption[Linear Probing Early vs. Late Fusion]{\textbf{Hateful Memes:} Early vs. Late Fusion}
    \end{figure}
-   \textbf{Early Fusion:} premature, noisy alignment \quad \textbf{Late Fusion:} alignment spike at layers 10--12
-
+\textbf{Early Fusion:} alignment rises at layers 4--6, then stagnates \\
+\textbf{Late Fusion:} sharp alignment spike at layers 10--12
+\\
+the later the fusion, the higher the alignment!
 \end{frame}
-
 
 \begin{frame}
    \frametitle{Why Does Late Fusion Win?}
-   \textbf{Experiment:} Dimensionality Reduction to keep 95\% of variance
-   \textbf{Key Finding:} Early Fusion causes severe dimensionality collapse
+   \textbf{Experiment:} Effective Dimensionality (PCA keeping 95\% of variance) \\
+   \textbf{Key Finding:} Early Fusion causes \textbf{dimensionality collapse} in the vision stream.
 
    \begin{itemize}
-      \item Vision stream drops from $\sim$150 to $\sim$20 dimensions (87\% reduction)
-      \item Late Fusion preserves high dimensionality (150-200) before fusion
+      \item \textbf{Dimensionality Drop:} Vision variance collapses from $\sim$150 to $\sim$20 principal components (87\% reduction).
+      \item \textbf{Late Fusion:} Preserves representations (150-200 dims) until both modalities are mature.
    \end{itemize}
 
    \begin{figure}
@@ -251,9 +228,33 @@
          \includegraphics[width=0.8\textwidth]{./res/20252611_single_plots/dim_red/late_fusion.png}
       \end{subfigure}
    \end{figure}
-
-
 \end{frame}
+
+% \begin{frame}
+%    \frametitle{Why Does Late Fusion Win?}
+%    \textbf{Experiment:} Dimensionality Reduction to keep 95\% of variance \\
+%    \textbf{Key Finding:} Early Fusion causes dimensionality collapse
+
+%    \begin{itemize}
+%       \item Vision stream drops from $\sim$150 to $\sim$20 dimensions (87\% reduction)
+%       \item Late Fusion preserves high dimensionality (150-200) before fusion
+%    \end{itemize}
+
+%    \begin{figure}
+%       \centering
+%       \begin{subfigure}{0.49\linewidth}
+%          \includegraphics[width=0.8\textwidth]{./res/20252611_single_plots/dim_red/early_fusion.png}
+%       \end{subfigure}
+%       \hfill
+%       \begin{subfigure}{0.49\linewidth}
+%          \includegraphics[width=0.8\textwidth]{./res/20252611_single_plots/dim_red/late_fusion.png}
+%       \end{subfigure}
+%    \end{figure}
+
+
+% \end{frame}
+
+
 
 
 \begin{frame}
@@ -286,12 +287,11 @@
 
 
 
-
 \begin{frame}
    \frametitle{Summary}
    \begin{itemize}
       \item \textbf{Late Fusion consistently outperforms} across all tasks (2--5\% gain)
-      \item Cross-attention \textbf{sharply increases} alignment — later placement, stronger effect
+      \item Cross-attention \textbf{sharply increases} alignment: later placement, stronger effect
       \item Early Fusion causes \textbf{permanent dimensionality collapse} in the vision stream
       \item Alignment--performance correlation is \textbf{task-dependent}: strong for redundant modalities, weak for complex tasks like Hateful Memes
    \end{itemize}

@@ -1,0 +1,52 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{xcolor}
+\usepackage{graphicx}
+
+\definecolor{sunfloweryellow}{HTML}{BCA836}
+\usetikzlibrary{positioning, arrows.meta, shapes.geometric}
+
+\begin{document}
+\begin{tikzpicture}[
+    node distance=1.2cm and 3cm,
+    box/.style={draw=black, thick, rectangle, rounded corners=2pt, minimum height=1.2cm, minimum width=3.5cm, align=center, fill=blue!5, font=\small\sffamily},
+    enc/.style={draw=black, thick, rectangle, minimum height=1.5cm, minimum width=3.5cm, align=center, fill=gray!15, font=\bfseries\sffamily},
+    arrow/.style={-{Stealth[scale=1.2]}, thick}
+]
+
+% ---------------- BERT (Left Column) ----------------
+\node (text_in) [font=\sffamily, align=center] {
+a picture of a \\
+\textcolor{sunfloweryellow}{sunflower}
+\\
+    };
+\node (emb_text) [box, below=1cm of text_in] {Text Embedding\\ \& Positional Enc.};
+\node (bert_enc) [enc, below=1.2cm of emb_text] {$12 \times$ Transformer\\ Blocks};
+\node (bert_out) [font=\sffamily, below=1.2cm of bert_enc] { $v \in \mathbb{R}^n$};
+
+% Arrows BERT
+\draw[arrow] (text_in) -- (emb_text);
+\draw[arrow] (emb_text) -- (bert_enc);
+\draw[arrow] (bert_enc) -- (bert_out);
+
+\node[left=1cm of bert_enc, rotate=90, font=\Large\bfseries\sffamily] {BERT};
+
+% ---------------- ViT (Right Column) ----------------
+\node (img_in) [right=4.5cm of text_in, font=\sffamily, align=center] {
+    \includegraphics[width=0.08\textwidth]{./res/sunflower.jpg}
+};
+\node (emb_img) [box, below=1cm of img_in] {Patch Projection\\ \& Positional Enc.};
+\node (vit_enc) [enc, below=1.2cm of emb_img] {$12 \times$ Transformer\\ Blocks};
+\node (vit_out) [font=\sffamily, below=1.2cm of vit_enc] {$v \in \mathbb{R}^n$};
+
+% Arrows ViT
+\draw[arrow] (img_in) -- (emb_img);
+\draw[arrow] (emb_img) -- (vit_enc);
+\draw[arrow] (vit_enc) -- (vit_out);
+
+\node[right=1cm of vit_enc, rotate=-90, font=\Large\bfseries\sffamily] {ViT};
+
+\end{tikzpicture}
+\end{document}
